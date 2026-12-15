@@ -5,9 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="color-scheme" content="dark" />
   <title>D壹 - Collaborative Campaign Relationship Mapper</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Noto Serif TC for crisp Traditional Chinese '壹' -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
@@ -32,12 +30,8 @@
     }
   </script>
   <style>
-    :root {
-      color-scheme: dark;
-    }
-    * {
-      box-sizing: border-box;
-    }
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
@@ -48,10 +42,7 @@
       font-family: 'Inter', sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-
-    /* Strictly zero glow, zero drop-shadow, zero filter on D20 + 壹 Emblem */
-    .d20-emblem-wrap,
-    .d20-emblem-wrap * {
+    .d20-emblem-wrap, .d20-emblem-wrap * {
       filter: none !important;
       text-shadow: none !important;
       box-shadow: none !important;
@@ -61,8 +52,6 @@
       font-weight: 900;
       fill: #ffffff;
     }
-
-    /* Layered Deep Indigo Surfaces & Crisp Borders */
     .indigo-panel {
       background-color: #141742;
       border: 1px solid rgba(129, 140, 248, 0.32);
@@ -86,12 +75,7 @@
       border: 1px solid rgba(255, 255, 255, 0.72);
       color: #ffffff;
     }
-
-    input::placeholder {
-      color: rgba(255, 255, 255, 0.48) !important;
-    }
-
-    /* Deep Astral Indigo Backdrop matching the Mapper Canvas */
+    input::placeholder { color: rgba(255, 255, 255, 0.48) !important; }
     .astral-backdrop {
       background-color: #0b0d2b;
       background-image:
@@ -105,7 +89,6 @@
 </head>
 <body class="astral-backdrop flex flex-col justify-between selection:bg-indigoControl selection:text-white">
 
-  <!-- ==================== TOP BAR ==================== -->
   <header class="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-2 flex items-center justify-between">
     <a href="index.html" class="flex items-center gap-3 group">
       <div class="d20-emblem-wrap shrink-0 flex items-center justify-center">
@@ -130,7 +113,6 @@
       </div>
     </a>
 
-    <!-- 5 Category Legend Pills -->
     <div class="hidden md:flex items-center gap-2 indigo-panel px-3 py-1.5 rounded-full text-[11px] font-semibold text-white/90">
       <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#ff3b7f]"></span>People</span>
       <span class="text-white/25">•</span>
@@ -144,10 +126,7 @@
     </div>
   </header>
 
-  <!-- ==================== HERO & CREATE / JOIN CARDS ==================== -->
   <main class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 flex-1 flex flex-col justify-center">
-    
-    <!-- Hero Title -->
     <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10 space-y-3">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigoPanel border border-white/20 text-[11px] font-semibold text-white/90">
         <span class="w-2 h-2 rounded-full bg-[#00d285]"></span>
@@ -161,7 +140,6 @@
       </p>
     </div>
 
-    <!-- Error / Status Alert Banner -->
     <div id="alertBanner" class="hidden max-w-3xl mx-auto w-full mb-5 indigo-panel border-[#ff3b7f] px-4 py-3 rounded-2xl flex items-center justify-between gap-3 text-xs">
       <div class="flex items-center gap-2.5">
         <span class="w-2.5 h-2.5 rounded-full bg-[#ff3b7f] shrink-0"></span>
@@ -170,10 +148,7 @@
       <button id="btnCloseAlert" type="button" class="text-white/75 hover:text-white font-bold px-1.5">✕</button>
     </div>
 
-    <!-- Two-Column Create / Join Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-3xl mx-auto w-full">
-      
-      <!-- CARD 1: CREATE NEW MAPPER -->
       <section class="indigo-panel rounded-2xl p-6 flex flex-col justify-between shadow-2xl">
         <div class="space-y-4">
           <div class="flex items-center justify-between">
@@ -198,13 +173,7 @@
               <label for="campaignTitleInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
                 Campaign Name (Optional)
               </label>
-              <input
-                id="campaignTitleInput"
-                type="text"
-                maxlength="40"
-                placeholder="e.g. Icewind Dale, Arc 2"
-                class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition"
-              />
+              <input id="campaignTitleInput" type="text" maxlength="40" placeholder="e.g. Icewind Dale, Arc 2" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition" />
             </div>
 
             <div>
@@ -212,29 +181,12 @@
                 Campaign Password *
               </label>
               <div class="relative">
-                <input
-                  id="campaignPasswordInput"
-                  type="password"
-                  required
-                  maxlength="64"
-                  placeholder="Set a password for players to join"
-                  class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl pl-3.5 pr-12 py-2.5 text-sm text-white outline-none transition"
-                />
-                <button
-                  type="button"
-                  data-toggle-pw="campaignPasswordInput"
-                  class="toggle-pw-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-white/70 hover:text-white px-1.5 py-0.5"
-                >
-                  Show
-                </button>
+                <input id="campaignPasswordInput" type="password" required maxlength="64" placeholder="Set a password for players to join" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl pl-3.5 pr-12 py-2.5 text-sm text-white outline-none transition" />
+                <button type="button" data-toggle-pw="campaignPasswordInput" class="toggle-pw-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-white/70 hover:text-white px-1.5 py-0.5">Show</button>
               </div>
             </div>
 
-            <button
-              id="btnCreateRoom"
-              type="submit"
-              class="w-full indigo-control-active hover:bg-indigoHover py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
-            >
+            <button id="btnCreateRoom" type="submit" class="w-full indigo-control-active hover:bg-indigoHover py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
               <span>Create &amp; Enter Mapper</span>
               <span>→</span>
             </button>
@@ -242,7 +194,6 @@
         </div>
       </section>
 
-      <!-- CARD 2: JOIN EXISTING MAPPER -->
       <section class="indigo-panel rounded-2xl p-6 flex flex-col justify-between shadow-2xl">
         <div class="space-y-4">
           <div class="flex items-center justify-between">
@@ -269,13 +220,7 @@
               <label for="joinCodeInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
                 Room Code or Invite Link *
               </label>
-              <input
-                id="joinCodeInput"
-                type="text"
-                required
-                placeholder="e.g. A7K9M2"
-                class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold tracking-widest uppercase text-white outline-none transition"
-              />
+              <input id="joinCodeInput" type="text" required placeholder="e.g. A7K9M2" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold tracking-widest uppercase text-white outline-none transition" />
             </div>
 
             <div>
@@ -283,28 +228,12 @@
                 Campaign Password *
               </label>
               <div class="relative">
-                <input
-                  id="joinPasswordInput"
-                  type="password"
-                  maxlength="64"
-                  placeholder="Enter room password"
-                  class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl pl-3.5 pr-12 py-2.5 text-sm text-white outline-none transition"
-                />
-                <button
-                  type="button"
-                  data-toggle-pw="joinPasswordInput"
-                  class="toggle-pw-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-white/70 hover:text-white px-1.5 py-0.5"
-                >
-                  Show
-                </button>
+                <input id="joinPasswordInput" type="password" maxlength="64" placeholder="Enter room password" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl pl-3.5 pr-12 py-2.5 text-sm text-white outline-none transition" />
+                <button type="button" data-toggle-pw="joinPasswordInput" class="toggle-pw-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-white/70 hover:text-white px-1.5 py-0.5">Show</button>
               </div>
             </div>
 
-            <button
-              id="btnJoinRoom"
-              type="submit"
-              class="w-full indigo-control py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
-            >
+            <button id="btnJoinRoom" type="submit" class="w-full indigo-control py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
               <span>Join Campaign Room</span>
               <span>→</span>
             </button>
@@ -313,20 +242,15 @@
       </section>
     </div>
 
-    <!-- RECENT ROOMS SECTION -->
     <section id="recentRoomsSection" class="hidden max-w-3xl mx-auto w-full mt-7 space-y-2.5">
       <div class="flex items-center justify-between px-1">
         <h3 class="text-xs font-bold uppercase tracking-wider text-white/80">Recent Campaign Rooms</h3>
         <span class="text-[11px] text-white/55">Click to unlock &amp; rejoin</span>
       </div>
-      <div id="recentRoomsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <!-- Populated dynamically -->
-      </div>
+      <div id="recentRoomsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
     </section>
-
   </main>
 
-  <!-- ==================== MODAL: PASSWORD VERIFICATION PROMPT ==================== -->
   <div id="passwordPromptModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="indigo-panel rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
       <div class="px-5 py-3.5 bg-indigoCard border-b border-white/20 flex items-center justify-between">
@@ -342,9 +266,7 @@
             <div id="pwModalRoomTitle" class="text-xs font-bold text-white truncate">Campaign Room</div>
             <div class="text-[11px] text-white/70">Enter password to unlock mapper</div>
           </div>
-          <span id="pwModalRoomCode" class="px-2.5 py-1 rounded-lg bg-indigoPanel border border-white/25 font-mono text-xs font-bold tracking-wider text-white shrink-0">
-            ------
-          </span>
+          <span id="pwModalRoomCode" class="px-2.5 py-1 rounded-lg bg-indigoPanel border border-white/25 font-mono text-xs font-bold tracking-wider text-white shrink-0">------</span>
         </div>
 
         <div id="pwModalErrorBox" class="hidden rounded-xl bg-[#ff3b7f]/15 border border-[#ff3b7f] px-3 py-2 text-xs text-white font-medium">
@@ -356,21 +278,8 @@
             Campaign Password *
           </label>
           <div class="relative">
-            <input
-              id="pwModalInput"
-              type="password"
-              required
-              maxlength="64"
-              placeholder="Enter room password"
-              class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl pl-3.5 pr-12 py-2.5 text-sm text-white outline-none transition"
-            />
-            <button
-              type="button"
-              data-toggle-pw="pwModalInput"
-              class="toggle-pw-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-white/70 hover:text-white px-1.5 py-0.5"
-            >
-              Show
-            </button>
+            <input id="pwModalInput" type="password" required maxlength="64" placeholder="Enter room password" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl pl-3.5 pr-12 py-2.5 text-sm text-white outline-none transition" />
+            <button type="button" data-toggle-pw="pwModalInput" class="toggle-pw-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-white/70 hover:text-white px-1.5 py-0.5">Show</button>
           </div>
         </div>
 
@@ -382,12 +291,10 @@
     </div>
   </div>
 
-  <!-- ==================== FOOTER ==================== -->
   <footer class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 text-center text-[11px] text-white/55">
     Powered by Cloudflare Pages &amp; D1 • Password-protected collaborative campaign mapping
   </footer>
 
-  <!-- ==================== HOME PAGE LOGIC ==================== -->
   <script>
     (function () {
       'use strict';
@@ -396,22 +303,30 @@
       const MAPPER_PAGE = 'd_collaborative_relationship_mapper.html';
       let pendingModalRoomCode = '';
 
+      function isOnMapperPath() {
+        const p = window.location.pathname.toLowerCase();
+        return p.endsWith('/' + MAPPER_PAGE) || p.endsWith('/d_collaborative_relationship_mapper');
+      }
+
+      function navigateToMapper(url) {
+        const resolved = new URL(url, window.location.href);
+        if (resolved.pathname.toLowerCase() === window.location.pathname.toLowerCase()) {
+          showAlert(`Cannot open mapper: "${MAPPER_PAGE}" was not found on your server. Make sure "${MAPPER_PAGE}" is uploaded to the root of your GitHub repository.`);
+          return;
+        }
+        window.location.href = resolved.href;
+      }
+
       function getSessionPasswordKey(code) {
         return `dnd_yi_room_pw_${code}`;
       }
 
       function saveSessionPassword(code, password) {
-        try {
-          sessionStorage.setItem(getSessionPasswordKey(code), password || '');
-        } catch (_) {}
+        try { sessionStorage.setItem(getSessionPasswordKey(code), password || ''); } catch (_) {}
       }
 
       function getSessionPassword(code) {
-        try {
-          return sessionStorage.getItem(getSessionPasswordKey(code)) || '';
-        } catch (_) {
-          return '';
-        }
+        try { return sessionStorage.getItem(getSessionPasswordKey(code)) || ''; } catch (_) { return ''; }
       }
 
       function extractRoomCode(rawInput) {
@@ -430,9 +345,7 @@
       function generateLocalRoomCode() {
         const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
         let code = '';
-        for (let i = 0; i < 6; i++) {
-          code += chars.charAt(Math.floor(Math.random() * chars.length));
-        }
+        for (let i = 0; i < 6; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
         return code;
       }
 
@@ -441,9 +354,7 @@
           const raw = localStorage.getItem(RECENT_ROOMS_KEY);
           const list = raw ? JSON.parse(raw) : [];
           return Array.isArray(list) ? list : [];
-        } catch (_) {
-          return [];
-        }
+        } catch (_) { return []; }
       }
 
       function saveRecentRoom(code, title) {
@@ -455,23 +366,18 @@
           title: (title || 'Untitled Campaign').trim() || 'Untitled Campaign',
           lastVisited: Date.now()
         });
-        try {
-          localStorage.setItem(RECENT_ROOMS_KEY, JSON.stringify(existing.slice(0, 8)));
-        } catch (_) {}
+        try { localStorage.setItem(RECENT_ROOMS_KEY, JSON.stringify(existing.slice(0, 8))); } catch (_) {}
       }
 
       function removeRecentRoom(code) {
         const updated = getRecentRooms().filter(r => r.code !== code);
-        try {
-          localStorage.setItem(RECENT_ROOMS_KEY, JSON.stringify(updated));
-        } catch (_) {}
+        try { localStorage.setItem(RECENT_ROOMS_KEY, JSON.stringify(updated)); } catch (_) {}
         renderRecentRooms();
       }
 
       function showAlert(msg) {
         const banner = document.getElementById('alertBanner');
-        const text = document.getElementById('alertBannerText');
-        text.textContent = msg;
+        document.getElementById('alertBannerText').textContent = msg;
         banner.classList.remove('hidden');
       }
 
@@ -517,20 +423,14 @@
           body: JSON.stringify({ password })
         });
 
-        if (res.status === 404) {
-          return { status: 'not_found' };
-        }
-        if (res.status === 401) {
-          return { status: 'wrong_password' };
-        }
-        if (!res.ok) {
-          throw new Error('Server error ' + res.status);
-        }
+        if (res.status === 404) return { status: 'not_found' };
+        if (res.status === 401) return { status: 'wrong_password' };
+        if (!res.ok) throw new Error('Server error ' + res.status);
 
         const roomData = await res.json();
         saveSessionPassword(code, password);
         saveRecentRoom(code, roomData.title || `Campaign ${code}`);
-        window.location.href = `${MAPPER_PAGE}?room=${encodeURIComponent(code)}`;
+        navigateToMapper(`${MAPPER_PAGE}?room=${encodeURIComponent(code)}`);
         return { status: 'ok' };
       }
 
@@ -548,7 +448,6 @@
         joinBtn.innerHTML = '<span>Checking Room...</span>';
 
         try {
-          // If password was already typed in the Join card, verify directly
           if (passwordInput) {
             const result = await verifyAndEnterRoom(code, passwordInput);
             if (result.status === 'not_found') {
@@ -562,7 +461,6 @@
             return;
           }
 
-          // Otherwise check room metadata first
           const infoRes = await fetch(`/api/rooms/${encodeURIComponent(code)}/info`);
           if (infoRes.status === 404) {
             showAlert(`Room "${code}" does not exist. Check the code or create a new campaign map.`);
@@ -570,36 +468,38 @@
             joinBtn.innerHTML = '<span>Join Campaign Room</span><span>→</span>';
             return;
           }
-          if (!infoRes.ok) {
-            throw new Error('Server error ' + infoRes.status);
-          }
+          if (!infoRes.ok) throw new Error('Server error ' + infoRes.status);
 
           const info = await infoRes.json();
 
-          // If room has no password, enter immediately
           if (!info.requiresPassword) {
             saveSessionPassword(code, '');
             saveRecentRoom(code, info.title || `Campaign ${code}`);
-            window.location.href = `${MAPPER_PAGE}?room=${encodeURIComponent(code)}`;
+            navigateToMapper(`${MAPPER_PAGE}?room=${encodeURIComponent(code)}`);
+            joinBtn.disabled = false;
+            joinBtn.innerHTML = '<span>Join Campaign Room</span><span>→</span>';
             return;
           }
 
-          // If this browser tab already verified this room's password in sessionStorage, try it automatically
           const cachedPw = getSessionPassword(code);
           if (cachedPw) {
             const cachedResult = await verifyAndEnterRoom(code, cachedPw);
-            if (cachedResult.status === 'ok') return;
+            if (cachedResult.status === 'ok') {
+              joinBtn.disabled = false;
+              joinBtn.innerHTML = '<span>Join Campaign Room</span><span>→</span>';
+              return;
+            }
           }
 
-          // Otherwise open the password prompt modal
           joinBtn.disabled = false;
           joinBtn.innerHTML = '<span>Join Campaign Room</span><span>→</span>';
           openPasswordPromptModal(code, info.title);
         } catch (err) {
-          // Local preview fallback if Cloudflare Functions are not running locally
           saveSessionPassword(code, passwordInput || '');
           saveRecentRoom(code, `Campaign ${code}`);
-          window.location.href = `${MAPPER_PAGE}?room=${encodeURIComponent(code)}&local=1`;
+          navigateToMapper(`${MAPPER_PAGE}?room=${encodeURIComponent(code)}&local=1`);
+          joinBtn.disabled = false;
+          joinBtn.innerHTML = '<span>Join Campaign Room</span><span>→</span>';
         }
       }
 
@@ -648,7 +548,6 @@
         });
       }
 
-      // Show / Hide Password Toggle Buttons
       document.querySelectorAll('.toggle-pw-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const targetId = btn.getAttribute('data-toggle-pw');
@@ -660,7 +559,6 @@
         });
       });
 
-      // CREATE ROOM HANDLER
       document.getElementById('createRoomForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         hideAlert();
@@ -685,24 +583,24 @@
             body: JSON.stringify({ title, password })
           });
 
-          if (!res.ok) {
-            throw new Error('API returned ' + res.status);
-          }
+          if (!res.ok) throw new Error('API returned ' + res.status);
 
           const created = await res.json();
           const code = extractRoomCode(created.code);
           saveSessionPassword(code, password);
           saveRecentRoom(code, created.title || title);
-          window.location.href = `${MAPPER_PAGE}?room=${encodeURIComponent(code)}`;
+          navigateToMapper(`${MAPPER_PAGE}?room=${encodeURIComponent(code)}`);
         } catch (err) {
           const fallbackCode = generateLocalRoomCode();
           saveSessionPassword(fallbackCode, password);
           saveRecentRoom(fallbackCode, title);
-          window.location.href = `${MAPPER_PAGE}?room=${encodeURIComponent(fallbackCode)}&local=1`;
+          navigateToMapper(`${MAPPER_PAGE}?room=${encodeURIComponent(fallbackCode)}&local=1`);
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<span>Create &amp; Enter Mapper</span><span>→</span>';
         }
       });
 
-      // JOIN ROOM FORM HANDLER
       document.getElementById('joinRoomForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const rawCode = document.getElementById('joinCodeInput').value;
@@ -710,7 +608,6 @@
         beginJoinFlow(rawCode, password);
       });
 
-      // PASSWORD PROMPT MODAL SUBMIT HANDLER
       document.getElementById('passwordPromptForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!pendingModalRoomCode) return;
@@ -746,9 +643,10 @@
       document.getElementById('btnCancelPwModal').addEventListener('click', closePasswordPromptModal);
       document.getElementById('btnCloseAlert').addEventListener('click', hideAlert);
 
-      // Handle URL query parameters (?error=not_found or ?room=CODE)
       const params = new URLSearchParams(window.location.search);
-      if (params.get('error') === 'not_found') {
+      if (isOnMapperPath()) {
+        showAlert(`Cannot open mapper: "${MAPPER_PAGE}" was not found on your server. Make sure "${MAPPER_PAGE}" exists in the root of your GitHub repository.`);
+      } else if (params.get('error') === 'not_found') {
         const missingCode = params.get('code') || '';
         showAlert(`Campaign room ${missingCode ? '"' + missingCode + '"' : ''} was not found.`);
       } else if (params.get('room')) {
