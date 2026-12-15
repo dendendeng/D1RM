@@ -253,7 +253,6 @@
         <button id="btnZoomIn" type="button" title="Zoom In" class="indigo-control w-10 h-9 sm:w-9 sm:h-8 rounded-lg font-bold text-base sm:text-sm flex items-center justify-center">+</button>
         <button id="btnZoomOut" type="button" title="Zoom Out" class="indigo-control w-10 h-9 sm:w-9 sm:h-8 rounded-lg font-bold text-base sm:text-sm flex items-center justify-center">−</button>
         <button id="btnZoomFit" type="button" title="Fit View" class="indigo-control px-3 sm:px-2.5 h-9 sm:h-8 rounded-lg font-semibold text-xs sm:text-[11px] flex items-center justify-center">Fit</button>
-        <button id="btnTidyLayout" type="button" title="Auto-Arrange & Untangle Boxes" class="indigo-control px-3 sm:px-2.5 h-9 sm:h-8 rounded-lg font-semibold text-xs sm:text-[11px] flex items-center justify-center">Tidy</button>
       </div>
     </section>
 
@@ -646,7 +645,7 @@
       const ROOM_CODE = (urlParams.get('room') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
       const STORAGE_KEY = ROOM_CODE ? `dnd_yi_campaign_room_${ROOM_CODE}` : 'dnd_yi_campaign_v1';
 
-      // Layout & Box Constants (Option 2A)
+      // Layout & Box Constants
       const MAX_NAME_LENGTH = 24;
       const MAX_STATUS_LENGTH = 20;
       const MAX_NAME_PILL_WIDTH = 176;
@@ -655,7 +654,7 @@
       const BOX_PAD_Y = 14;
       const SPRING_REST_LENGTH = 245;
 
-      // Adaptive D1 Sync Constants (Option 3A)
+      // Adaptive D1 Sync Constants
       const TOMBSTONE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
       const ACTIVE_POLL_MS = 5000;
       const IDLE_POLL_MS = 20000;
@@ -923,7 +922,6 @@
         };
       }
 
-      // Option 3A: Debounced single-PUT D1 writer (zero extra pre-write GET reads)
       function scheduleD1Sync(delayMs = DEBOUNCE_EDIT_MS) {
         if (!syncState.roomCode || syncState.isLocked) return;
         markUserActive();
@@ -969,7 +967,6 @@
           if (result.data) {
             const serverData = typeof result.data === 'string' ? JSON.parse(result.data) : result.data;
             const { changedFromRemote } = applyRemoteCampaignData(serverData, result.revision, result.title, { silent: true });
-            // If server returned concurrent updates from another device that merged with local edits, persist merged result once
             if (changedFromRemote && !syncState.hasPendingPush) {
               syncState.hasPendingPush = true;
               clearTimeout(syncState.pushTimer);
@@ -999,6 +996,7 @@
         }
 
         const prevPositions = new Map(state.nodes.map(n => [n.id, { x: n.x, y: n.y, vx: n.vx, vy: n.vy }]));
+        const prevEdgeAnchors = new Map(state.edges.map(e => [e.id, { _mx: e._mx, _my: e._my }]));
         const localSnapshot = buildSerializablePayload();
         const { data: merged, changedFromRemote } = mergeCampaignStates(localSnapshot, remoteData);
 
@@ -1028,7 +1026,14 @@
           computeNodeMetrics(n);
         });
 
-        merged.edges.forEach(computeEdgeMetrics);
+        merged.edges.forEach(e => {
+          computeEdgeMetrics(e);
+          const prevA = prevEdgeAnchors.get(e.id);
+          if (prevA && typeof prevA._mx === 'number') {
+            e._mx = prevA._mx;
+            e._my = prevA._my;
+          }
+        });
 
         if (isTypingInInspector && state.selectedEdgeId) {
           const mergedEdge = merged.edges.find(e => e.id === state.selectedEdgeId);
@@ -1108,7 +1113,6 @@
         }
       }
 
-      // Option 3A: Adaptive Poll Scheduler (5s active -> 20s idle -> 0 when hidden)
       function getAdaptivePollDelay() {
         return (Date.now() - syncState.lastActivityAt) > IDLE_THRESHOLD_MS ? IDLE_POLL_MS : ACTIVE_POLL_MS;
       }
@@ -1175,8 +1179,9 @@
         mouseWorld: { x: 0, y: 0 },
         camera: { x: 0, y: 0, scale: 1 },
         cameraAnim: null,
-        simEnergy: 0,
+        clearFrames: 0,
         isSimAwake: false,
+        edgesSettling: false,
         renderRequested: true,
         draggingNodeId: null,
         dragStartWorld: { x: 0, y: 0 },
@@ -1194,7 +1199,6 @@
         return measureCanvasCtx;
       }
 
-      // Option 1A + 2A: Cache text box metrics on mutation instead of per-frame
       function computeNodeMetrics(node) {
         if (!node) return null;
         const ctx = getMeasureContext();
@@ -1253,8 +1257,8 @@
         state.renderRequested = true;
       }
 
-      function wakeSimulation(energy = 0.65) {
-        state.simEnergy = Math.max(state.simEnergy, energy);
+      function wakeSimulation() {
+        state.clearFrames = 0;
         state.isSimAwake = true;
         requestRender();
       }
@@ -1296,7 +1300,9 @@
           tone: validTones.includes(mappedTone) ? mappedTone : 'neutral',
           bidirectional: Boolean(raw.bidirectional),
           notes: raw.notes || '',
-          updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : Date.now()
+          updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : Date.now(),
+          _mx: null,
+          _my: null
         };
         computeEdgeMetrics(edge);
         return edge;
@@ -1385,13 +1391,14 @@
         overlay.classList.toggle('hidden', !(state.nodes.length === 0 && state.viewMode === 'web'));
       }
 
-      // Option 2A: 2D Rectangular Bounding-Box Repulsion with Velocity Damping
+      // Smooth proportional 2D bounding-box separation (returns whether any clash remains)
       function resolveBoxCollisions() {
         const nodes = state.nodes;
         const count = nodes.length;
-        if (count < 2) return;
+        if (count < 2) return false;
+        let hasClash = false;
 
-        for (let pass = 0; pass < 4; pass++) {
+        for (let pass = 0; pass < 3; pass++) {
           for (let i = 0; i < count; i++) {
             const a = nodes[i];
             const boxA = getNodeBoxBounds(a);
@@ -1400,19 +1407,20 @@
               const boxB = getNodeBoxBounds(b);
 
               const overlapX = (boxA.halfW + boxB.halfW) - Math.abs(boxA.cx - boxB.cx);
-              if (overlapX <= 0) continue;
+              if (overlapX <= 0.25) continue;
 
               const overlapY = (boxA.halfH + boxB.halfH) - Math.abs(boxA.cy - boxB.cy);
-              if (overlapY <= 0) continue;
+              if (overlapY <= 0.25) continue;
 
+              hasClash = true;
               let pushX = 0;
               let pushY = 0;
               if (overlapX < overlapY) {
                 const dir = boxA.cx <= boxB.cx ? -1 : 1;
-                pushX = dir * (overlapX * 0.5 + 1.5);
+                pushX = dir * (overlapX * 0.42);
               } else {
                 const dir = boxA.cy <= boxB.cy ? -1 : 1;
-                pushY = dir * (overlapY * 0.5 + 1.5);
+                pushY = dir * (overlapY * 0.42);
               }
 
               const aDrag = state.draggingNodeId === a.id;
@@ -1421,112 +1429,133 @@
               if (aDrag && !bDrag) {
                 b.x -= pushX * 2;
                 b.y -= pushY * 2;
-                b.vx *= 0.4;
-                b.vy *= 0.4;
+                b.vx = b.vx * 0.5 - pushX * 0.16;
+                b.vy = b.vy * 0.5 - pushY * 0.16;
               } else if (bDrag && !aDrag) {
                 a.x += pushX * 2;
                 a.y += pushY * 2;
-                a.vx *= 0.4;
-                a.vy *= 0.4;
+                a.vx = a.vx * 0.5 + pushX * 0.16;
+                a.vy = a.vy * 0.5 + pushY * 0.16;
               } else if (!aDrag && !bDrag) {
                 a.x += pushX;
                 a.y += pushY;
                 b.x -= pushX;
                 b.y -= pushY;
-                if (pushX !== 0) { a.vx *= 0.35; b.vx *= 0.35; }
-                if (pushY !== 0) { a.vy *= 0.35; b.vy *= 0.35; }
+                a.vx = a.vx * 0.55 + pushX * 0.14;
+                a.vy = a.vy * 0.55 + pushY * 0.14;
+                b.vx = b.vx * 0.55 - pushX * 0.14;
+                b.vy = b.vy * 0.55 - pushY * 0.14;
               }
             }
           }
         }
+        return hasClash;
       }
 
-      // Option 1A: Settle-and-Sleep Force Layout (0% CPU when equilibrium reached)
+      // Settle-and-sleep physics with progressive coast-down once clashes clear
       function stepForceLayout() {
         const nodes = state.nodes;
         if (nodes.length === 0) {
           state.isSimAwake = false;
-          state.simEnergy = 0;
+          state.clearFrames = 0;
           return;
         }
 
-        let sumX = 0, sumY = 0;
-        for (let i = 0; i < nodes.length; i++) { sumX += nodes[i].x; sumY += nodes[i].y; }
-        const centerX = sumX / nodes.length;
-        const centerY = sumY / nodes.length;
+        const hasClash = resolveBoxCollisions();
+        state.clearFrames = hasClash ? 0 : (state.clearFrames + 1);
 
-        // Pairwise soft repulsion for breathing room
-        for (let i = 0; i < nodes.length; i++) {
-          const a = nodes[i];
-          for (let j = i + 1; j < nodes.length; j++) {
-            const b = nodes[j];
-            let dx = b.x - a.x;
-            let dy = b.y - a.y;
-            let distSq = dx * dx + dy * dy;
-            if (distSq < 1) {
-              dx = Math.cos(i + j + 0.5) * 6;
-              dy = Math.sin(i + j + 0.5) * 6;
-              distSq = dx * dx + dy * dy;
-            }
-            const dist = Math.sqrt(distSq);
-            if (dist < 360) {
-              const force = Math.min(14, 18000 / distSq);
-              const fx = (dx / dist) * force;
-              const fy = (dy / dist) * force;
-              a.vx -= fx; a.vy -= fy;
-              b.vx += fx; b.vy += fy;
+        // Once boxes are no longer clashing, smoothly attenuate forces and tighten damping over ~40 frames
+        const coastProgress = hasClash ? 0 : Math.min(1, state.clearFrames / 40);
+        const forceAttenuation = 1 - coastProgress;
+
+        if (forceAttenuation > 0.01) {
+          let sumX = 0, sumY = 0;
+          for (let i = 0; i < nodes.length; i++) { sumX += nodes[i].x; sumY += nodes[i].y; }
+          const centerX = sumX / nodes.length;
+          const centerY = sumY / nodes.length;
+
+          // Pairwise soft repulsion for breathing room
+          for (let i = 0; i < nodes.length; i++) {
+            const a = nodes[i];
+            const mA = a._metrics || computeNodeMetrics(a);
+            for (let j = i + 1; j < nodes.length; j++) {
+              const b = nodes[j];
+              const mB = b._metrics || computeNodeMetrics(b);
+              let dx = b.x - a.x;
+              let dy = b.y - a.y;
+              let distSq = dx * dx + dy * dy;
+              if (distSq < 1) {
+                dx = Math.cos(i + j + 0.5) * 6;
+                dy = Math.sin(i + j + 0.5) * 6;
+                distSq = dx * dx + dy * dy;
+              }
+              const dist = Math.sqrt(distSq);
+              const reach = Math.max(330, mA.halfW + mB.halfW + 40);
+              if (dist < reach) {
+                const force = Math.min(10, 14000 / distSq) * forceAttenuation;
+                const fx = (dx / dist) * force;
+                const fy = (dy / dist) * force;
+                a.vx -= fx; a.vy -= fy;
+                b.vx += fx; b.vy += fy;
+              }
             }
           }
+
+          // Harmonized springs: rest length always exceeds combined box half-widths so springs never cause clashes
+          const nodeMap = new Map(nodes.map(n => [n.id, n]));
+          state.edges.forEach(edge => {
+            const s = nodeMap.get(edge.source);
+            const t = nodeMap.get(edge.target);
+            if (!s || !t) return;
+            const mS = s._metrics || computeNodeMetrics(s);
+            const mT = t._metrics || computeNodeMetrics(t);
+            const dx = t.x - s.x;
+            const dy = t.y - s.y;
+            const dist = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+            const extraSpan = ((edge._labelW || 60) > 100) ? 30 : 0;
+            const minClearSpan = mS.halfW + mT.halfW + 44;
+            const restLen = Math.max(SPRING_REST_LENGTH + extraSpan, minClearSpan);
+            const diff = dist - restLen;
+            if (Math.abs(diff) > 6) {
+              const fx = (dx / dist) * diff * 0.012 * forceAttenuation;
+              const fy = (dy / dist) * diff * 0.012 * forceAttenuation;
+              s.vx += fx; s.vy += fy;
+              t.vx -= fx; t.vy -= fy;
+            }
+          });
+
+          nodes.forEach(n => {
+            if (n.id === state.draggingNodeId || n.pinned) return;
+            n.vx += (centerX - n.x) * 0.0011 * forceAttenuation;
+            n.vy += (centerY - n.y) * 0.0011 * forceAttenuation;
+          });
         }
 
-        // Longer springs (Option 2A) so stacked pills + edge label fit without clashing
-        const nodeMap = new Map(nodes.map(n => [n.id, n]));
-        state.edges.forEach(edge => {
-          const s = nodeMap.get(edge.source);
-          const t = nodeMap.get(edge.target);
-          if (!s || !t) return;
-          const dx = t.x - s.x;
-          const dy = t.y - s.y;
-          const dist = Math.max(1, Math.sqrt(dx * dx + dy * dy));
-          const extraSpan = ((edge._labelW || 60) > 100) ? 30 : 0;
-          const restLen = SPRING_REST_LENGTH + extraSpan;
-          const diff = dist - restLen;
-          const fx = (dx / dist) * diff * 0.015;
-          const fy = (dy / dist) * diff * 0.015;
-          s.vx += fx; s.vy += fy;
-          t.vx -= fx; t.vy -= fy;
-        });
-
+        // Progressive velocity damping ("debounce"): smoothly glides to 0 once no clashes remain
+        const damping = hasClash ? 0.78 : (0.88 - coastProgress * 0.24);
         let maxSpeed = 0;
+
         nodes.forEach(n => {
           if (n.id === state.draggingNodeId) {
             n.vx = 0;
             n.vy = 0;
             return;
           }
-          if (n.pinned) {
-            n.vx *= 0.5;
-            n.vy *= 0.5;
-          } else {
-            const pullX = (centerX - n.x) * 0.0014;
-            const pullY = (centerY - n.y) * 0.0014;
-            n.vx = (n.vx + pullX) * 0.72;
-            n.vy = (n.vy + pullY) * 0.72;
-          }
+          const nodeDamp = n.pinned ? Math.min(damping, 0.55) : damping;
+          n.vx *= nodeDamp;
+          n.vy *= nodeDamp;
           n.x += n.vx;
           n.y += n.vy;
           const speed = Math.hypot(n.vx, n.vy);
           if (speed > maxSpeed) maxSpeed = speed;
         });
 
-        resolveBoxCollisions();
+        const stillClashing = resolveBoxCollisions();
+        if (stillClashing) state.clearFrames = 0;
 
-        state.simEnergy *= 0.94;
-        if (!state.draggingNodeId && maxSpeed < 0.08 && state.simEnergy < 0.02) {
+        if (!state.draggingNodeId && !stillClashing && maxSpeed < 0.04 && state.clearFrames >= 32) {
           nodes.forEach(n => { n.vx = 0; n.vy = 0; });
-          state.simEnergy = 0;
           state.isSimAwake = false;
-          // Persist settled layout locally without burning D1 writes
           saveToStorage({ sync: false });
         }
       }
@@ -1588,26 +1617,6 @@
         else animateCameraTo(targetX, targetY, scale, 300);
       }
 
-      function tidyAndUntangleLayout() {
-        if (state.nodes.length === 0) return;
-        const count = state.nodes.length;
-        const radius = Math.max(190, count * 38);
-        state.nodes.forEach((n, idx) => {
-          n.pinned = false;
-          const angle = (idx / count) * Math.PI * 2;
-          n.x = Math.cos(angle) * radius;
-          n.y = Math.sin(angle) * radius;
-          n.vx = 0;
-          n.vy = 0;
-          touchNode(n);
-        });
-        wakeSimulation(1.0);
-        for (let i = 0; i < 45; i++) stepForceLayout();
-        fitAndRecenterCamera(false);
-        saveToStorage({ sync: true, delayMs: DEBOUNCE_EDIT_MS });
-        showToast('Web layout untangled');
-      }
-
       function screenToWorld(clientX, clientY) {
         const rect = canvas.getBoundingClientRect();
         return {
@@ -1654,7 +1663,7 @@
         ctx.restore();
       }
 
-      // Option 2A: Route edge label pills clear of node bounding boxes & sibling labels
+      // Twitch-free edge label layout with smooth temporal damping
       function buildEdgeLabelLayouts(edges, nodeMap) {
         const layouts = new Map();
         const boxes = [];
@@ -1678,9 +1687,12 @@
           const nx = -dy / dist, ny = dx / dist;
           const spreadOffset = countInGroup > 1 ? (idxInGroup - (countInGroup - 1) / 2) * 38 * (edge.source < edge.target ? 1 : -1) : 0;
           const item = {
+            edge,
             edgeId: edge.id,
             mx: (s.x + t.x) * 0.5 + nx * spreadOffset,
             my: (s.y + t.y) * 0.5 + ny * spreadOffset,
+            nx,
+            ny,
             w: edge._labelW || computeEdgeMetrics(edge),
             h: 20
           };
@@ -1689,7 +1701,7 @@
         });
 
         const nodeObstacles = Array.from(nodeMap.values()).map(getNodeBoxBounds);
-        for (let iter = 0; iter < 5; iter++) {
+        for (let iter = 0; iter < 6; iter++) {
           for (let i = 0; i < boxes.length; i++) {
             const box = boxes[i];
             for (let j = i + 1; j < boxes.length; j++) {
@@ -1697,21 +1709,61 @@
               const ox = (box.w * 0.5 + b.w * 0.5 + 10) - Math.abs(box.mx - b.mx);
               const oy = (box.h * 0.5 + b.h * 0.5 + 8) - Math.abs(box.my - b.my);
               if (ox > 0 && oy > 0) {
-                if (ox < oy) { const d = box.mx <= b.mx ? -1 : 1; box.mx += d * (ox * 0.5 + 1); b.mx -= d * (ox * 0.5 + 1); }
-                else { const d = box.my <= b.my ? -1 : 1; box.my += d * (oy * 0.5 + 1); b.my -= d * (oy * 0.5 + 1); }
+                if (ox < oy) {
+                  const d = box.mx <= b.mx ? -1 : 1;
+                  box.mx += d * ox * 0.25;
+                  b.mx -= d * ox * 0.25;
+                } else {
+                  const d = box.my <= b.my ? -1 : 1;
+                  box.my += d * oy * 0.25;
+                  b.my -= d * oy * 0.25;
+                }
               }
             }
             for (let k = 0; k < nodeObstacles.length; k++) {
               const ob = nodeObstacles[k];
-              const ox = (box.w * 0.5 + ob.halfW + 12) - Math.abs(box.mx - ob.cx);
-              const oy = (box.h * 0.5 + ob.halfH + 12) - Math.abs(box.my - ob.cy);
+              const spanX = box.w * 0.5 + ob.halfW + 10;
+              const spanY = box.h * 0.5 + ob.halfH + 10;
+              const ox = spanX - Math.abs(box.mx - ob.cx);
+              const oy = spanY - Math.abs(box.my - ob.cy);
               if (ox > 0 && oy > 0) {
-                if (ox < oy) box.mx += (box.mx <= ob.cx ? -1 : 1) * (ox + 2);
-                else box.my += (box.my <= ob.cy ? -1 : 1) * (oy + 2);
+                const penX = ox / spanX;
+                const penY = oy / spanY;
+                if (penX < penY) {
+                  const d = box.mx <= ob.cx ? -1 : 1;
+                  box.mx += d * ox * 0.45;
+                } else {
+                  const d = box.my <= ob.cy ? -1 : 1;
+                  box.my += d * oy * 0.45;
+                }
               }
             }
           }
         }
+
+        // Low-pass filter target anchor positions so lines never snap or twitch
+        let anySettling = false;
+        boxes.forEach(item => {
+          const e = item.edge;
+          if (typeof e._mx !== 'number' || typeof e._my !== 'number') {
+            e._mx = item.mx;
+            e._my = item.my;
+          } else {
+            const diffX = item.mx - e._mx;
+            const diffY = item.my - e._my;
+            if (Math.hypot(diffX, diffY) < 0.15) {
+              e._mx = item.mx;
+              e._my = item.my;
+            } else {
+              e._mx += diffX * 0.26;
+              e._my += diffY * 0.26;
+              anySettling = true;
+            }
+          }
+          item.mx = e._mx;
+          item.my = e._my;
+        });
+        state.edgesSettling = anySettling;
         return layouts;
       }
 
@@ -1763,7 +1815,7 @@
           const my = layout ? layout.my : (s.y + t.y) * 0.5;
           const cx = 2 * mx - 0.5 * (s.x + t.x);
           const cy = 2 * my - 0.5 * (s.y + t.y);
-          const isCurved = Math.hypot(mx - (s.x + t.x) * 0.5, my - (s.y + t.y) * 0.5) > 2;
+          const isCurved = Math.hypot(mx - (s.x + t.x) * 0.5, my - (s.y + t.y) * 0.5) > 0.6;
 
           const isSelected = state.selectedEdgeId === edge.id;
           const isHovered = state.hoveredEdgeId === edge.id;
@@ -1786,8 +1838,7 @@
 
           ctx.strokeStyle = isSelected ? '#ffffff' : grad;
           ctx.lineWidth = isSelected || isHovered ? 3.2 : (isFocusRelated ? 2.6 : 2);
-          if (tone.dashed) { ctx.setLineDash([6, 6]); ctx.lineDashOffset = -timeSec * 14; }
-          else ctx.setLineDash([]);
+          ctx.setLineDash(tone.dashed ? [6, 6] : []);
 
           ctx.beginPath();
           ctx.moveTo(s.x, s.y);
@@ -2488,7 +2539,6 @@
         document.getElementById('btnZoomIn').addEventListener('click', () => zoomCameraBy(1.24));
         document.getElementById('btnZoomOut').addEventListener('click', () => zoomCameraBy(0.8));
         document.getElementById('btnZoomFit').addEventListener('click', () => fitAndRecenterCamera(false));
-        document.getElementById('btnTidyLayout').addEventListener('click', tidyAndUntangleLayout);
 
         const openNewEntryModal = () => {
           document.getElementById('newEntryForm').reset();
@@ -2539,7 +2589,7 @@
           });
 
           state.nodes.push(created);
-          wakeSimulation(0.85);
+          wakeSimulation();
           saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
           document.getElementById('newEntryModal').classList.add('hidden');
           openNodeInspector(created.id);
@@ -2579,7 +2629,7 @@
             tone,
             updatedAt: Date.now()
           }));
-          wakeSimulation(0.65);
+          wakeSimulation();
           saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
           document.getElementById('linkModal').classList.add('hidden');
           exitLinkMode();
@@ -2618,7 +2668,7 @@
               state.nodes.forEach(n => { delete state.deleted[n.id]; });
               state.edges.forEach(ed => { delete state.deleted[ed.id]; });
               closeInspector();
-              wakeSimulation(0.8);
+              wakeSimulation();
               saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
               fitAndRecenterCamera(false);
               showToast(`Imported ${state.nodes.length} entries`);
@@ -2639,7 +2689,7 @@
           computeNodeMetrics(node);
           touchNode(node);
           updateInspectorPreviewCard(node);
-          wakeSimulation(0.25);
+          wakeSimulation();
           saveToStorage({ sync: true, delayMs: DEBOUNCE_EDIT_MS });
         });
 
@@ -2653,7 +2703,7 @@
           computeNodeMetrics(node);
           touchNode(node);
           updateInspectorPreviewCard(node);
-          wakeSimulation(0.25);
+          wakeSimulation();
           saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
         });
 
@@ -2665,6 +2715,7 @@
           touchNode(node);
           updateInspectorRoleButtons('npc');
           updateInspectorPreviewCard(node);
+          wakeSimulation();
           saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
         });
 
@@ -2676,6 +2727,7 @@
           touchNode(node);
           updateInspectorRoleButtons('player');
           updateInspectorPreviewCard(node);
+          wakeSimulation();
           saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
         });
 
@@ -2688,7 +2740,7 @@
           computeNodeMetrics(node);
           touchNode(node);
           updateInspectorPreviewCard(node);
-          wakeSimulation(0.25);
+          wakeSimulation();
           saveToStorage({ sync: true, delayMs: DEBOUNCE_EDIT_MS });
         });
 
@@ -2807,7 +2859,7 @@
             updatedAt: Date.now()
           }));
           document.getElementById('quickLinkLabelInput').value = '';
-          wakeSimulation(0.75);
+          wakeSimulation();
           saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
           renderInspectorConnections(srcNode.id);
           showToast('Quick link added');
@@ -2937,7 +2989,7 @@
               node.x = world.x;
               node.y = world.y;
               node.pinned = true;
-              wakeSimulation(0.35);
+              wakeSimulation();
             }
             return;
           }
@@ -2972,7 +3024,7 @@
           if (wasDraggingNode && state.pointerMoved) {
             const movedNode = state.nodes.find(n => n.id === draggedId);
             if (movedNode) touchNode(movedNode);
-            wakeSimulation(0.3);
+            wakeSimulation();
             saveToStorage({ sync: true, delayMs: DEBOUNCE_EDIT_MS });
             return;
           }
@@ -3041,9 +3093,9 @@
       }
 
       function hasActiveVisualAnimation() {
-        if (state.isSimAwake || state.cameraAnim || state.draggingNodeId || state.isPanning || state.linkMode) return true;
+        if (state.isSimAwake || state.edgesSettling || state.cameraAnim || state.draggingNodeId || state.isPanning || state.linkMode) return true;
         if (state.selectedNodeId || state.selectedEdgeId || state.hoveredEdgeId) return true;
-        return state.edges.some(e => e.tone === 'secret');
+        return false;
       }
 
       function mainLoop(now) {
@@ -3077,7 +3129,7 @@
           await pullLatestFromD1({ silent: true, forceFull: true });
           startCollaboratorPolling();
         }
-        wakeSimulation(0.5);
+        wakeSimulation();
         fitAndRecenterCamera(true);
         requestAnimationFrame(mainLoop);
       }
