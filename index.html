@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="color-scheme" content="dark" />
-  <title>D壹 - Collaborative Campaign Relationship Mapper</title>
+  <title>D壹 - Campaign Relationship Mapper</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,7 +35,7 @@
     html, body {
       margin: 0;
       padding: 0;
-      min-height: 100vh;
+      min-height: 100%;
       min-height: 100dvh;
       background-color: #0b0d2b;
       color: #ffffff;
@@ -64,7 +64,7 @@
       background-color: #23286b;
       border: 1px solid rgba(129, 140, 248, 0.32);
       color: #ffffff;
-      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
     .indigo-control:hover {
       background-color: #2d3382;
@@ -72,27 +72,28 @@
     }
     .indigo-control-active {
       background-color: #2d3382;
-      border: 1px solid rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.65);
       color: #ffffff;
     }
     input::placeholder { color: rgba(255, 255, 255, 0.48) !important; }
-    .astral-backdrop {
+    .astral-canvas-bg {
       background-color: #0b0d2b;
       background-image:
-        radial-gradient(circle at 20% 20%, rgba(45, 51, 130, 0.32) 0%, transparent 50%),
-        radial-gradient(circle at 80% 80%, rgba(35, 40, 107, 0.30) 0%, transparent 52%),
+        radial-gradient(circle at 20% 25%, rgba(45, 51, 130, 0.28) 0%, transparent 52%),
+        radial-gradient(circle at 80% 75%, rgba(35, 40, 107, 0.28) 0%, transparent 55%),
         linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
       background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
     }
   </style>
 </head>
-<body class="astral-backdrop flex flex-col justify-between selection:bg-indigoControl selection:text-white">
+<body class="min-h-screen min-h-[100dvh] flex flex-col bg-indigoBg text-white astral-canvas-bg">
 
-  <header class="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-2 flex items-center justify-between">
-    <a href="index.html" class="flex items-center gap-3 group">
-      <div class="d20-emblem-wrap shrink-0 flex items-center justify-center">
-        <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Top Header -->
+  <header class="indigo-panel border-t-0 border-x-0 px-4 sm:px-6 py-3 flex items-center justify-between gap-4 shrink-0">
+    <div class="flex items-center gap-2.5 sm:gap-3">
+      <a href="index.html" class="d20-emblem-wrap shrink-0 flex items-center justify-center" title="D壹 - Campaign Relationship Mapper">
+        <svg class="w-9 h-9 sm:w-11 sm:h-11" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M 50 7 L 87 28.5 L 87 71.5 L 50 93 L 13 71.5 L 13 28.5 Z" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" fill="none" />
           <path d="M 50 20 L 22 67.5 L 78 67.5 Z" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" fill="none" />
           <line x1="50" y1="7" x2="50" y2="20" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" />
@@ -106,193 +107,111 @@
           <line x1="78" y1="67.5" x2="50" y2="93" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" />
           <text x="50" y="50" dy="1" text-anchor="middle" dominant-baseline="central" font-size="31" class="d20-yi-text">壹</text>
         </svg>
-      </div>
-      <div>
-        <div class="text-sm sm:text-base font-extrabold tracking-tight text-white">D壹 Campaign Mapper</div>
-        <div class="text-[11px] text-white/70">Cloudflare D1 Live Synced Relationship Web</div>
-      </div>
-    </a>
-
-    <div class="hidden md:flex items-center gap-2 indigo-panel px-3 py-1.5 rounded-full text-[11px] font-semibold text-white/90">
-      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#ff3b7f]"></span>People</span>
-      <span class="text-white/25">•</span>
-      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#00d285]"></span>Places</span>
-      <span class="text-white/25">•</span>
-      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#ffb703]"></span>Missions</span>
-      <span class="text-white/25">•</span>
-      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#9d4edd]"></span>Factions</span>
-      <span class="text-white/25">•</span>
-      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#00b4d8]"></span>Items</span>
+      </a>
+      <span class="font-extrabold text-base sm:text-lg tracking-tight text-white">D壹 — Campaign Relationship Mapper</span>
     </div>
   </header>
 
-  <main class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 flex-1 flex flex-col justify-center">
-    <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10 space-y-3">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigoPanel border border-white/20 text-[11px] font-semibold text-white/90">
-        <span class="w-2 h-2 rounded-full bg-[#00d285]"></span>
-        <span>Multi-User Collaborative Worldbuilding</span>
+  <!-- Main Lobby Content -->
+  <main class="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-8 sm:py-12">
+    <div class="w-full max-w-4xl space-y-7 sm:space-y-8">
+
+      <!-- Middle Description -->
+      <div class="max-w-2xl mx-auto text-center">
+        <p class="text-sm sm:text-base text-white/90 leading-relaxed">
+          Create a password-protected campaign room or join your party with a room code. Every new entry, link, note, and node position syncs automatically to Cloud when edited.
+        </p>
       </div>
-      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
-        Chart Your Campaign Web Together
-      </h1>
-      <p class="text-xs sm:text-sm text-white/75 leading-relaxed">
-        Create a password-protected campaign room or join your party with a room code. Every new entry, link, note, and node position syncs automatically to Cloudflare D1 when edited.
-      </p>
-    </div>
 
-    <div id="alertBanner" class="hidden max-w-3xl mx-auto w-full mb-5 indigo-panel border-[#ff3b7f] px-4 py-3 rounded-2xl flex items-center justify-between gap-3 text-xs">
-      <div class="flex items-center gap-2.5">
-        <span class="w-2.5 h-2.5 rounded-full bg-[#ff3b7f] shrink-0"></span>
-        <span id="alertBannerText" class="text-white font-medium">Room not found.</span>
-      </div>
-      <button id="btnCloseAlert" type="button" class="text-white/75 hover:text-white font-bold px-1.5">✕</button>
-    </div>
+      <!-- Global Alert Banner -->
+      <div id="lobbyAlertBanner" class="hidden max-w-2xl mx-auto rounded-2xl bg-[#ff3b7f]/15 border border-[#ff3b7f] px-4 py-3 text-xs sm:text-sm text-white font-medium text-center"></div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-3xl mx-auto w-full">
-      <section class="indigo-panel rounded-2xl p-6 flex flex-col justify-between shadow-2xl">
-        <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <div class="w-10 h-10 rounded-xl bg-indigoCard border border-white/25 flex items-center justify-center">
-              <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-              </svg>
-            </div>
-            <span class="px-2.5 py-0.5 rounded-md bg-indigoCard border border-white/20 text-[10px] font-bold uppercase tracking-wider text-white/85">New Room</span>
+      <!-- Create & Join Room Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+
+        <!-- Create Room Card -->
+        <section class="indigo-panel rounded-2xl overflow-hidden shadow-2xl flex flex-col">
+          <div class="px-5 py-3.5 bg-indigoCard border-b border-white/20 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#00d285]"></span>
+            <h2 class="font-bold text-sm text-white">Create Campaign Room</h2>
           </div>
-
-          <div>
-            <h2 class="text-lg font-bold text-white">Create Campaign Map</h2>
-            <p class="text-xs text-white/75 mt-1 leading-relaxed">
-              Generate a fresh relationship canvas protected by a room password and a unique 6-character invite code.
-            </p>
-          </div>
-
-          <form id="createRoomForm" class="space-y-3 pt-1">
-            <div>
-              <label for="campaignTitleInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
-                Campaign Name (Optional)
-              </label>
-              <input id="campaignTitleInput" type="text" maxlength="40" placeholder="e.g. Icewind Dale, Arc 2" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition" />
-            </div>
-
-            <div>
-              <label for="campaignPasswordInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
-                Campaign Password *
-              </label>
-              <div class="relative">
-                <input id="campaignPasswordInput" type="password" required maxlength="64" placeholder="Set a password for players to join" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl pl-3.5 pr-12 py-2.5 text-sm text-white outline-none transition" />
-                <button type="button" data-toggle-pw="campaignPasswordInput" class="toggle-pw-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-white/70 hover:text-white px-1.5 py-0.5">Show</button>
+          <form id="createRoomForm" class="p-5 sm:p-6 space-y-4 flex-1 flex flex-col justify-between">
+            <div class="space-y-4">
+              <div>
+                <label for="createTitleInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
+                  Campaign Title
+                </label>
+                <input id="createTitleInput" type="text" maxlength="60" placeholder="e.g. Icewind Dale: Rime of the Frostmaiden" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition" />
               </div>
+
+              <div>
+                <label for="createPasswordInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
+                  Room Password *
+                </label>
+                <input id="createPasswordInput" type="password" required maxlength="64" placeholder="Set a shared party password" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition" />
+              </div>
+
+              <div id="createErrorBox" class="hidden rounded-xl bg-[#ff3b7f]/15 border border-[#ff3b7f] px-3 py-2 text-xs text-white font-medium"></div>
             </div>
 
-            <button id="btnCreateRoom" type="submit" class="w-full indigo-control-active hover:bg-indigoHover py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
-              <span>Create &amp; Enter Mapper</span>
-              <span>→</span>
+            <button id="btnCreateRoom" type="submit" class="indigo-control-active hover:bg-indigoHover w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-lg transition">
+              Create Room →
             </button>
           </form>
-        </div>
-      </section>
+        </section>
 
-      <section class="indigo-panel rounded-2xl p-6 flex flex-col justify-between shadow-2xl">
-        <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <div class="w-10 h-10 rounded-xl bg-indigoCard border border-white/25 flex items-center justify-center">
-              <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                <circle cx="9" cy="7" r="4"></circle>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-              </svg>
-            </div>
-            <span class="px-2.5 py-0.5 rounded-md bg-indigoCard border border-white/20 text-[10px] font-bold uppercase tracking-wider text-white/85">Collaborate</span>
+        <!-- Join Room Card -->
+        <section class="indigo-panel rounded-2xl overflow-hidden shadow-2xl flex flex-col">
+          <div class="px-5 py-3.5 bg-indigoCard border-b border-white/20 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#ffb703]"></span>
+            <h2 class="font-bold text-sm text-white">Join Existing Room</h2>
           </div>
-
-          <div>
-            <h2 class="text-lg font-bold text-white">Join Existing Map</h2>
-            <p class="text-xs text-white/75 mt-1 leading-relaxed">
-              Enter the 6-character room code (or paste an invite link) and the campaign password to collaborate live.
-            </p>
-          </div>
-
-          <form id="joinRoomForm" class="space-y-3 pt-1">
-            <div>
-              <label for="joinCodeInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
-                Room Code or Invite Link *
-              </label>
-              <input id="joinCodeInput" type="text" required placeholder="e.g. A7K9M2" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold tracking-widest uppercase text-white outline-none transition" />
-            </div>
-
-            <div>
-              <label for="joinPasswordInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
-                Campaign Password *
-              </label>
-              <div class="relative">
-                <input id="joinPasswordInput" type="password" maxlength="64" placeholder="Enter room password" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl pl-3.5 pr-12 py-2.5 text-sm text-white outline-none transition" />
-                <button type="button" data-toggle-pw="joinPasswordInput" class="toggle-pw-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-white/70 hover:text-white px-1.5 py-0.5">Show</button>
+          <form id="joinRoomForm" class="p-5 sm:p-6 space-y-4 flex-1 flex flex-col justify-between">
+            <div class="space-y-4">
+              <div>
+                <label for="joinCodeInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
+                  Room Code *
+                </label>
+                <input id="joinCodeInput" type="text" required maxlength="12" placeholder="e.g. A7K92P" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase tracking-wider text-white outline-none transition" />
               </div>
+
+              <div>
+                <label for="joinPasswordInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
+                  Room Password *
+                </label>
+                <input id="joinPasswordInput" type="password" required maxlength="64" placeholder="Enter room password" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition" />
+              </div>
+
+              <div id="joinErrorBox" class="hidden rounded-xl bg-[#ff3b7f]/15 border border-[#ff3b7f] px-3 py-2 text-xs text-white font-medium"></div>
             </div>
 
-            <button id="btnJoinRoom" type="submit" class="w-full indigo-control py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
-              <span>Join Campaign Room</span>
-              <span>→</span>
+            <button id="btnJoinRoom" type="submit" class="indigo-control-active hover:bg-indigoHover w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-lg transition">
+              Enter Room →
             </button>
           </form>
-        </div>
-      </section>
-    </div>
+        </section>
 
-    <section id="recentRoomsSection" class="hidden max-w-3xl mx-auto w-full mt-7 space-y-2.5">
-      <div class="flex items-center justify-between px-1">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-white/80">Recent Campaign Rooms</h3>
-        <span class="text-[11px] text-white/55">Click to unlock &amp; rejoin</span>
       </div>
-      <div id="recentRoomsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-    </section>
+
+      <!-- Recent Rooms & Local Mode -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+        <div id="recentRoomsContainer" class="hidden flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
+          <span class="text-[11px] font-semibold text-white/60 mr-1">Recent:</span>
+          <div id="recentRoomsList" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div class="sm:ml-auto">
+          <a href="mapper.html" class="text-xs text-white/65 hover:text-white underline underline-offset-4 transition">
+            Open Local Sandbox (No Cloud Sync)
+          </a>
+        </div>
+      </div>
+
+    </div>
   </main>
 
-  <div id="passwordPromptModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="indigo-panel rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
-      <div class="px-5 py-3.5 bg-indigoCard border-b border-white/20 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-[#ffb703]"></span>
-          <h3 class="font-bold text-sm text-white">Room Password Required</h3>
-        </div>
-        <button id="btnClosePwModal" type="button" class="text-white/80 hover:text-white text-sm font-bold">✕</button>
-      </div>
-      <form id="passwordPromptForm" class="p-5 space-y-4">
-        <div class="indigo-card rounded-xl p-3 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div id="pwModalRoomTitle" class="text-xs font-bold text-white truncate">Campaign Room</div>
-            <div class="text-[11px] text-white/70">Enter password to unlock mapper</div>
-          </div>
-          <span id="pwModalRoomCode" class="px-2.5 py-1 rounded-lg bg-indigoPanel border border-white/25 font-mono text-xs font-bold tracking-wider text-white shrink-0">------</span>
-        </div>
-
-        <div id="pwModalErrorBox" class="hidden rounded-xl bg-[#ff3b7f]/15 border border-[#ff3b7f] px-3 py-2 text-xs text-white font-medium">
-          Incorrect campaign password.
-        </div>
-
-        <div>
-          <label for="pwModalInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
-            Campaign Password *
-          </label>
-          <div class="relative">
-            <input id="pwModalInput" type="password" required maxlength="64" placeholder="Enter room password" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl pl-3.5 pr-12 py-2.5 text-sm text-white outline-none transition" />
-            <button type="button" data-toggle-pw="pwModalInput" class="toggle-pw-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-white/70 hover:text-white px-1.5 py-0.5">Show</button>
-          </div>
-        </div>
-
-        <div class="flex justify-end gap-2 pt-1">
-          <button id="btnCancelPwModal" type="button" class="indigo-control px-4 py-2 rounded-xl text-xs font-semibold">Cancel</button>
-          <button id="btnSubmitPwModal" type="submit" class="indigo-control-active hover:bg-indigoHover px-4 py-2 rounded-xl text-xs font-bold">Unlock &amp; Enter →</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <footer class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 text-center text-[11px] text-white/55">
-    Powered by Cloudflare Pages &amp; D1 • Password-protected collaborative campaign mapping
+  <!-- Bottom Footer -->
+  <footer class="indigo-panel border-b-0 border-x-0 px-4 py-3.5 text-center text-xs text-white/75 shrink-0">
+    Powered by Cloudflare  • Password-protected collaborative campaign mapping presented by DualTrigger
   </footer>
 
   <script>
@@ -300,281 +219,115 @@
       'use strict';
 
       const RECENT_ROOMS_KEY = 'dnd_yi_recent_rooms_v1';
-      const MAPPER_PAGE = 'd_collaborative_relationship_mapper.html';
-      let pendingModalRoomCode = '';
+      const MAPPER_PAGE = 'mapper.html';
 
-      function isOnMapperPath() {
-        const p = window.location.pathname.toLowerCase();
-        return p.endsWith('/' + MAPPER_PAGE) || p.endsWith('/d_collaborative_relationship_mapper');
+      function normalizeRoomCode(raw) {
+        return String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
       }
 
-      function navigateToMapper(url) {
-        const resolved = new URL(url, window.location.href);
-        if (resolved.pathname.toLowerCase() === window.location.pathname.toLowerCase()) {
-          showAlert(`Cannot open mapper: "${MAPPER_PAGE}" was not found on your server. Make sure "${MAPPER_PAGE}" is uploaded to the root of your GitHub repository.`);
-          return;
-        }
-        window.location.href = resolved.href;
-      }
-
-      function getSessionPasswordKey(code) {
-        return `dnd_yi_room_pw_${code}`;
-      }
-
-      function saveSessionPassword(code, password) {
-        try { sessionStorage.setItem(getSessionPasswordKey(code), password || ''); } catch (_) {}
-      }
-
-      function getSessionPassword(code) {
-        try { return sessionStorage.getItem(getSessionPasswordKey(code)) || ''; } catch (_) { return ''; }
-      }
-
-      function extractRoomCode(rawInput) {
-        const trimmed = String(rawInput || '').trim();
-        if (!trimmed) return '';
+      function saveRoomPassword(code, password) {
+        if (!code) return;
         try {
-          if (trimmed.includes('://') || trimmed.includes('room=')) {
-            const url = new URL(trimmed.startsWith('http') ? trimmed : 'https://placeholder.local/' + trimmed.replace(/^\/+/, ''));
-            const param = url.searchParams.get('room');
-            if (param) return param.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
-          }
+          sessionStorage.setItem(`dnd_yi_room_pw_${code}`, password || '');
         } catch (_) {}
-        return trimmed.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
-      }
-
-      function generateLocalRoomCode() {
-        const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-        let code = '';
-        for (let i = 0; i < 6; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
-        return code;
-      }
-
-      function getRecentRooms() {
-        try {
-          const raw = localStorage.getItem(RECENT_ROOMS_KEY);
-          const list = raw ? JSON.parse(raw) : [];
-          return Array.isArray(list) ? list : [];
-        } catch (_) { return []; }
       }
 
       function saveRecentRoom(code, title) {
-        const cleanCode = extractRoomCode(code);
-        if (!cleanCode) return;
-        const existing = getRecentRooms().filter(r => r.code !== cleanCode);
-        existing.unshift({
-          code: cleanCode,
-          title: (title || 'Untitled Campaign').trim() || 'Untitled Campaign',
-          lastVisited: Date.now()
-        });
-        try { localStorage.setItem(RECENT_ROOMS_KEY, JSON.stringify(existing.slice(0, 8))); } catch (_) {}
-      }
-
-      function removeRecentRoom(code) {
-        const updated = getRecentRooms().filter(r => r.code !== code);
-        try { localStorage.setItem(RECENT_ROOMS_KEY, JSON.stringify(updated)); } catch (_) {}
-        renderRecentRooms();
-      }
-
-      function showAlert(msg) {
-        const banner = document.getElementById('alertBanner');
-        document.getElementById('alertBannerText').textContent = msg;
-        banner.classList.remove('hidden');
-      }
-
-      function hideAlert() {
-        document.getElementById('alertBanner').classList.add('hidden');
-      }
-
-      function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
-      function openPasswordPromptModal(code, title, errorMessage = '') {
-        pendingModalRoomCode = code;
-        document.getElementById('pwModalRoomCode').textContent = code;
-        document.getElementById('pwModalRoomTitle').textContent = title || `Campaign ${code}`;
-        document.getElementById('pwModalInput').value = '';
-
-        const errBox = document.getElementById('pwModalErrorBox');
-        if (errorMessage) {
-          errBox.textContent = errorMessage;
-          errBox.classList.remove('hidden');
-        } else {
-          errBox.classList.add('hidden');
-        }
-
-        document.getElementById('passwordPromptModal').classList.remove('hidden');
-        setTimeout(() => document.getElementById('pwModalInput').focus(), 40);
-      }
-
-      function closePasswordPromptModal() {
-        pendingModalRoomCode = '';
-        document.getElementById('passwordPromptModal').classList.add('hidden');
-      }
-
-      async function verifyAndEnterRoom(code, password) {
-        const res = await fetch(`/api/rooms/${encodeURIComponent(code)}/verify`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ password })
-        });
-
-        if (res.status === 404) return { status: 'not_found' };
-        if (res.status === 401) return { status: 'wrong_password' };
-        if (!res.ok) throw new Error('Server error ' + res.status);
-
-        const roomData = await res.json();
-        saveSessionPassword(code, password);
-        saveRecentRoom(code, roomData.title || `Campaign ${code}`);
-        navigateToMapper(`${MAPPER_PAGE}?room=${encodeURIComponent(code)}`);
-        return { status: 'ok' };
-      }
-
-      async function beginJoinFlow(rawCodeInput, passwordInput = '') {
-        hideAlert();
-        const code = extractRoomCode(rawCodeInput);
-
-        if (!code || code.length < 4) {
-          showAlert('Please enter a valid room code or invite link.');
-          return;
-        }
-
-        const joinBtn = document.getElementById('btnJoinRoom');
-        joinBtn.disabled = true;
-        joinBtn.innerHTML = '<span>Checking Room...</span>';
-
+        if (!code) return;
         try {
-          if (passwordInput) {
-            const result = await verifyAndEnterRoom(code, passwordInput);
-            if (result.status === 'not_found') {
-              showAlert(`Room "${code}" does not exist. Check the code or create a new campaign map.`);
-            } else if (result.status === 'wrong_password') {
-              showAlert(`Incorrect password for room "${code}".`);
-              document.getElementById('joinPasswordInput').focus();
-            }
-            joinBtn.disabled = false;
-            joinBtn.innerHTML = '<span>Join Campaign Room</span><span>→</span>';
-            return;
-          }
-
-          const infoRes = await fetch(`/api/rooms/${encodeURIComponent(code)}/info`);
-          if (infoRes.status === 404) {
-            showAlert(`Room "${code}" does not exist. Check the code or create a new campaign map.`);
-            joinBtn.disabled = false;
-            joinBtn.innerHTML = '<span>Join Campaign Room</span><span>→</span>';
-            return;
-          }
-          if (!infoRes.ok) throw new Error('Server error ' + infoRes.status);
-
-          const info = await infoRes.json();
-
-          if (!info.requiresPassword) {
-            saveSessionPassword(code, '');
-            saveRecentRoom(code, info.title || `Campaign ${code}`);
-            navigateToMapper(`${MAPPER_PAGE}?room=${encodeURIComponent(code)}`);
-            joinBtn.disabled = false;
-            joinBtn.innerHTML = '<span>Join Campaign Room</span><span>→</span>';
-            return;
-          }
-
-          const cachedPw = getSessionPassword(code);
-          if (cachedPw) {
-            const cachedResult = await verifyAndEnterRoom(code, cachedPw);
-            if (cachedResult.status === 'ok') {
-              joinBtn.disabled = false;
-              joinBtn.innerHTML = '<span>Join Campaign Room</span><span>→</span>';
-              return;
-            }
-          }
-
-          joinBtn.disabled = false;
-          joinBtn.innerHTML = '<span>Join Campaign Room</span><span>→</span>';
-          openPasswordPromptModal(code, info.title);
-        } catch (err) {
-          saveSessionPassword(code, passwordInput || '');
-          saveRecentRoom(code, `Campaign ${code}`);
-          navigateToMapper(`${MAPPER_PAGE}?room=${encodeURIComponent(code)}&local=1`);
-          joinBtn.disabled = false;
-          joinBtn.innerHTML = '<span>Join Campaign Room</span><span>→</span>';
-        }
+          const existing = JSON.parse(localStorage.getItem(RECENT_ROOMS_KEY) || '[]');
+          const filtered = Array.isArray(existing) ? existing.filter(r => r && r.code !== code) : [];
+          filtered.unshift({ code, title: title || code, updatedAt: Date.now() });
+          localStorage.setItem(RECENT_ROOMS_KEY, JSON.stringify(filtered.slice(0, 6)));
+        } catch (_) {}
       }
 
       function renderRecentRooms() {
-        const rooms = getRecentRooms();
-        const section = document.getElementById('recentRoomsSection');
-        const grid = document.getElementById('recentRoomsGrid');
+        const container = document.getElementById('recentRoomsContainer');
+        const list = document.getElementById('recentRoomsList');
+        if (!container || !list) return;
+        try {
+          const recent = JSON.parse(localStorage.getItem(RECENT_ROOMS_KEY) || '[]');
+          if (!Array.isArray(recent) || recent.length === 0) {
+            container.classList.add('hidden');
+            return;
+          }
+          container.classList.remove('hidden');
+          list.innerHTML = recent.map(item => {
+            const safeCode = normalizeRoomCode(item.code);
+            const safeTitle = String(item.title || safeCode)
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+              .replace(/"/g, '&quot;');
+            return `
+              <button type="button" data-fill-code="${safeCode}" class="recent-room-chip indigo-control px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1.5">
+                <span class="font-mono font-bold text-white">#${safeCode}</span>
+                ${safeTitle !== safeCode ? `<span class="text-white/75 truncate max-w-[130px]">${safeTitle}</span>` : ''}
+              </button>`;
+          }).join('');
 
-        if (rooms.length === 0) {
-          section.classList.add('hidden');
-          return;
-        }
-
-        section.classList.remove('hidden');
-        grid.innerHTML = rooms.map(r => {
-          const dateStr = new Date(r.lastVisited).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-          return `
-            <div class="indigo-card hover:border-white/60 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 transition">
-              <button type="button" data-rejoin-room="${escapeHtml(r.code)}" class="rejoin-room-btn flex-1 min-w-0 flex items-center justify-between gap-2 text-left cursor-pointer">
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-white truncate">${escapeHtml(r.title)}</div>
-                  <div class="text-[10px] text-white/65">Last opened ${escapeHtml(dateStr)}</div>
-                </div>
-                <span class="px-2 py-0.5 rounded-md bg-indigoPanel border border-white/25 font-mono text-xs font-bold tracking-wider text-white shrink-0">
-                  ${escapeHtml(r.code)}
-                </span>
-              </button>
-              <button type="button" data-remove-room="${escapeHtml(r.code)}" title="Remove from list" class="text-white/55 hover:text-white text-xs font-bold px-1.5 py-1">✕</button>
-            </div>
-          `;
-        }).join('');
-
-        grid.querySelectorAll('.rejoin-room-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const code = btn.getAttribute('data-rejoin-room');
-            if (code) beginJoinFlow(code, '');
+          list.querySelectorAll('.recent-room-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const code = btn.getAttribute('data-fill-code') || '';
+              const joinInput = document.getElementById('joinCodeInput');
+              joinInput.value = code;
+              document.getElementById('joinPasswordInput').focus();
+            });
           });
-        });
-
-        grid.querySelectorAll('[data-remove-room]').forEach(btn => {
-          btn.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            removeRecentRoom(btn.getAttribute('data-remove-room'));
-          });
-        });
+        } catch (_) {}
       }
 
-      document.querySelectorAll('.toggle-pw-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const targetId = btn.getAttribute('data-toggle-pw');
-          const input = document.getElementById(targetId);
-          if (!input) return;
-          const isHidden = input.type === 'password';
-          input.type = isHidden ? 'text' : 'password';
-          btn.textContent = isHidden ? 'Hide' : 'Show';
-        });
+      function showBoxError(boxId, message) {
+        const el = document.getElementById(boxId);
+        if (!el) return;
+        if (message) {
+          el.textContent = message;
+          el.classList.remove('hidden');
+        } else {
+          el.textContent = '';
+          el.classList.add('hidden');
+        }
+      }
+
+      // Handle query params (e.g., ?error=not_found&code=XXXXXX or ?room=XXXXXX)
+      const params = new URLSearchParams(window.location.search);
+      const errType = params.get('error');
+      const queryCode = normalizeRoomCode(params.get('code') || params.get('room') || '');
+      if (queryCode) {
+        document.getElementById('joinCodeInput').value = queryCode;
+      }
+      if (errType === 'not_found') {
+        const banner = document.getElementById('lobbyAlertBanner');
+        banner.textContent = queryCode
+          ? `Campaign room #${queryCode} was not found. Check the room code or create a new room.`
+          : 'Campaign room was not found. Check the room code or create a new room.';
+        banner.classList.remove('hidden');
+      }
+
+      // Auto-uppercase Room Code input
+      const joinCodeInput = document.getElementById('joinCodeInput');
+      joinCodeInput.addEventListener('input', () => {
+        const pos = joinCodeInput.selectionStart;
+        joinCodeInput.value = normalizeRoomCode(joinCodeInput.value);
+        try { joinCodeInput.setSelectionRange(pos, pos); } catch (_) {}
       });
 
+      // Create Room Handler
       document.getElementById('createRoomForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        hideAlert();
+        showBoxError('createErrorBox', '');
 
-        const btn = document.getElementById('btnCreateRoom');
-        const title = document.getElementById('campaignTitleInput').value.trim() || 'Untitled Campaign';
-        const password = document.getElementById('campaignPasswordInput').value.trim();
-
+        const title = document.getElementById('createTitleInput').value.trim() || 'Untitled Campaign';
+        const password = document.getElementById('createPasswordInput').value.trim();
         if (!password) {
-          showAlert('Please set a campaign password before creating the room.');
-          document.getElementById('campaignPasswordInput').focus();
+          showBoxError('createErrorBox', 'Please enter a room password.');
           return;
         }
 
+        const btn = document.getElementById('btnCreateRoom');
         btn.disabled = true;
-        btn.innerHTML = '<span>Creating Room...</span>';
+        btn.textContent = 'Creating Room...';
 
         try {
           const res = await fetch('/api/rooms', {
@@ -583,79 +336,72 @@
             body: JSON.stringify({ title, password })
           });
 
-          if (!res.ok) throw new Error('API returned ' + res.status);
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.error || `Could not create room (HTTP ${res.status})`);
+          }
 
-          const created = await res.json();
-          const code = extractRoomCode(created.code);
-          saveSessionPassword(code, password);
-          saveRecentRoom(code, created.title || title);
-          navigateToMapper(`${MAPPER_PAGE}?room=${encodeURIComponent(code)}`);
+          const code = normalizeRoomCode(data.code || data.roomCode || '');
+          if (!code) {
+            throw new Error('Server did not return a valid room code.');
+          }
+
+          saveRoomPassword(code, password);
+          saveRecentRoom(code, data.title || title);
+          window.location.href = `${MAPPER_PAGE}?room=${encodeURIComponent(code)}`;
         } catch (err) {
-          const fallbackCode = generateLocalRoomCode();
-          saveSessionPassword(fallbackCode, password);
-          saveRecentRoom(fallbackCode, title);
-          navigateToMapper(`${MAPPER_PAGE}?room=${encodeURIComponent(fallbackCode)}&local=1`);
-        } finally {
+          showBoxError('createErrorBox', err.message || 'Failed to create room. Please try again.');
           btn.disabled = false;
-          btn.innerHTML = '<span>Create &amp; Enter Mapper</span><span>→</span>';
+          btn.textContent = 'Create Room →';
         }
       });
 
-      document.getElementById('joinRoomForm').addEventListener('submit', (e) => {
+      // Join Room Handler
+      document.getElementById('joinRoomForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const rawCode = document.getElementById('joinCodeInput').value;
+        showBoxError('joinErrorBox', '');
+
+        const code = normalizeRoomCode(joinCodeInput.value);
         const password = document.getElementById('joinPasswordInput').value.trim();
-        beginJoinFlow(rawCode, password);
-      });
 
-      document.getElementById('passwordPromptForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!pendingModalRoomCode) return;
+        if (!code) {
+          showBoxError('joinErrorBox', 'Please enter a valid room code.');
+          return;
+        }
+        if (!password) {
+          showBoxError('joinErrorBox', 'Please enter the room password.');
+          return;
+        }
 
-        const submitBtn = document.getElementById('btnSubmitPwModal');
-        const errBox = document.getElementById('pwModalErrorBox');
-        const password = document.getElementById('pwModalInput').value.trim();
-
-        errBox.classList.add('hidden');
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Verifying...';
+        const btn = document.getElementById('btnJoinRoom');
+        btn.disabled = true;
+        btn.textContent = 'Verifying...';
 
         try {
-          const result = await verifyAndEnterRoom(pendingModalRoomCode, password);
-          if (result.status === 'not_found') {
-            closePasswordPromptModal();
-            showAlert(`Room "${pendingModalRoomCode}" does not exist.`);
-          } else if (result.status === 'wrong_password') {
-            errBox.textContent = 'Incorrect campaign password. Please try again.';
-            errBox.classList.remove('hidden');
-            document.getElementById('pwModalInput').select();
+          const res = await fetch(`/api/rooms/${encodeURIComponent(code)}?since=0`, {
+            headers: { 'X-Room-Password': password }
+          });
+
+          if (res.status === 404) {
+            throw new Error(`Room #${code} was not found.`);
           }
-        } catch (_) {
-          errBox.textContent = 'Unable to reach server. Please try again.';
-          errBox.classList.remove('hidden');
-        } finally {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Unlock & Enter →';
+          if (res.status === 401) {
+            throw new Error('Incorrect room password.');
+          }
+          if (!res.ok) {
+            throw new Error(`Unable to join room (HTTP ${res.status}).`);
+          }
+
+          const payload = await res.json().catch(() => ({}));
+          saveRoomPassword(code, password);
+          saveRecentRoom(code, payload.title || code);
+          window.location.href = `${MAPPER_PAGE}?room=${encodeURIComponent(code)}`;
+        } catch (err) {
+          showBoxError('joinErrorBox', err.message || 'Failed to join room.');
+          btn.disabled = false;
+          btn.textContent = 'Enter Room →';
         }
       });
-
-      document.getElementById('btnClosePwModal').addEventListener('click', closePasswordPromptModal);
-      document.getElementById('btnCancelPwModal').addEventListener('click', closePasswordPromptModal);
-      document.getElementById('btnCloseAlert').addEventListener('click', hideAlert);
-
-      const params = new URLSearchParams(window.location.search);
-      if (isOnMapperPath()) {
-        showAlert(`Cannot open mapper: "${MAPPER_PAGE}" was not found on your server. Make sure "${MAPPER_PAGE}" exists in the root of your GitHub repository.`);
-      } else if (params.get('error') === 'not_found') {
-        const missingCode = params.get('code') || '';
-        showAlert(`Campaign room ${missingCode ? '"' + missingCode + '"' : ''} was not found.`);
-      } else if (params.get('room')) {
-        const inviteCode = extractRoomCode(params.get('room'));
-        if (inviteCode) {
-          document.getElementById('joinCodeInput').value = inviteCode;
-          beginJoinFlow(inviteCode, '');
-        }
-      }
 
       renderRecentRooms();
     })();
