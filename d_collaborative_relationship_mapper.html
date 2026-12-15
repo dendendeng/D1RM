@@ -154,7 +154,7 @@
         <button id="btnCopyRoomInvite" type="button" title="Copy Room Invite Link" class="indigo-control px-2 sm:px-2.5 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 shrink-0">
           <span id="roomCodeBadge" class="font-mono font-bold tracking-wider text-white">LOCAL</span>
         </button>
-        <button id="btnSyncNow" type="button" title="Live Sync Status (Click to Sync Now)" class="indigo-control px-2 sm:px-2.5 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 shrink-0">
+        <button id="btnSyncNow" type="button" title="Adaptive D1 Sync (5s Active / 20s Idle) — Click to Sync Now" class="indigo-control px-2 sm:px-2.5 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 shrink-0">
           <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-[#00d285] shrink-0"></span>
           <span id="syncStatusText" class="text-[10px] text-white/90 font-semibold">Live</span>
         </button>
@@ -253,6 +253,7 @@
         <button id="btnZoomIn" type="button" title="Zoom In" class="indigo-control w-10 h-9 sm:w-9 sm:h-8 rounded-lg font-bold text-base sm:text-sm flex items-center justify-center">+</button>
         <button id="btnZoomOut" type="button" title="Zoom Out" class="indigo-control w-10 h-9 sm:w-9 sm:h-8 rounded-lg font-bold text-base sm:text-sm flex items-center justify-center">−</button>
         <button id="btnZoomFit" type="button" title="Fit View" class="indigo-control px-3 sm:px-2.5 h-9 sm:h-8 rounded-lg font-semibold text-xs sm:text-[11px] flex items-center justify-center">Fit</button>
+        <button id="btnTidyLayout" type="button" title="Auto-Arrange & Untangle Boxes" class="indigo-control px-3 sm:px-2.5 h-9 sm:h-8 rounded-lg font-semibold text-xs sm:text-[11px] flex items-center justify-center">Tidy</button>
       </div>
     </section>
 
@@ -644,12 +645,23 @@
       const urlParams = new URLSearchParams(window.location.search);
       const ROOM_CODE = (urlParams.get('room') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
       const STORAGE_KEY = ROOM_CODE ? `dnd_yi_campaign_room_${ROOM_CODE}` : 'dnd_yi_campaign_v1';
+
+      // Layout & Box Constants (Option 2A)
       const MAX_NAME_LENGTH = 24;
       const MAX_STATUS_LENGTH = 20;
       const MAX_NAME_PILL_WIDTH = 176;
       const MAX_STATUS_PILL_WIDTH = 140;
+      const BOX_PAD_X = 16;
+      const BOX_PAD_Y = 14;
+      const SPRING_REST_LENGTH = 245;
+
+      // Adaptive D1 Sync Constants (Option 3A)
       const TOMBSTONE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-      const POLL_INTERVAL_MS = 1800;
+      const ACTIVE_POLL_MS = 5000;
+      const IDLE_POLL_MS = 20000;
+      const IDLE_THRESHOLD_MS = 30000;
+      const DEBOUNCE_EDIT_MS = 1500;
+      const DEBOUNCE_STRUCTURAL_MS = 450;
 
       function getRoomPassword() {
         if (!ROOM_CODE) return '';
@@ -695,8 +707,17 @@
         isPushing: false,
         isPulling: false,
         pushTimer: null,
-        pollTimer: null
+        pollTimer: null,
+        lastActivityAt: Date.now()
       };
+
+      function markUserActive() {
+        const wasIdle = (Date.now() - syncState.lastActivityAt) > IDLE_THRESHOLD_MS;
+        syncState.lastActivityAt = Date.now();
+        if (wasIdle && syncState.roomCode && !syncState.isLocked && !document.hidden) {
+          scheduleNextAdaptivePoll(800);
+        }
+      }
 
       function setSyncStatus(mode, label) {
         const dot = document.getElementById('syncStatusDot');
@@ -705,6 +726,9 @@
         text.textContent = label;
         if (mode === 'synced') {
           dot.style.backgroundColor = '#00d285';
+          dot.classList.remove('animate-pulse');
+        } else if (mode === 'idle') {
+          dot.style.backgroundColor = '#60a5fa';
           dot.classList.remove('animate-pulse');
         } else if (mode === 'syncing') {
           dot.style.backgroundColor = '#ffb703';
@@ -899,48 +923,38 @@
         };
       }
 
-      function scheduleD1Sync() {
+      // Option 3A: Debounced single-PUT D1 writer (zero extra pre-write GET reads)
+      function scheduleD1Sync(delayMs = DEBOUNCE_EDIT_MS) {
         if (!syncState.roomCode || syncState.isLocked) return;
+        markUserActive();
         syncState.hasPendingPush = true;
-        setSyncStatus('syncing', 'Syncing...');
+        setSyncStatus('syncing', 'Queued...');
         clearTimeout(syncState.pushTimer);
-        syncState.pushTimer = setTimeout(flushD1Sync, 380);
+        syncState.pushTimer = setTimeout(() => flushD1Sync(false), delayMs);
       }
 
-      async function flushD1Sync() {
+      async function flushD1Sync(isUnload = false) {
         if (!syncState.roomCode || !syncState.hasPendingPush || syncState.isLocked) return;
-        if (syncState.isPushing) {
+        if (syncState.isPushing && !isUnload) {
           clearTimeout(syncState.pushTimer);
-          syncState.pushTimer = setTimeout(flushD1Sync, 260);
+          syncState.pushTimer = setTimeout(() => flushD1Sync(false), 350);
           return;
         }
 
         syncState.isPushing = true;
         syncState.hasPendingPush = false;
+        if (!isUnload) setSyncStatus('syncing', 'Saving...');
 
         try {
-          // Pull latest remote state first if needed so concurrent edits from other devices merge cleanly
-          const latestRes = await fetch(`/api/rooms/${encodeURIComponent(syncState.roomCode)}?since=${syncState.revision}`, {
-            headers: buildApiHeaders(false)
-          });
-          if (latestRes.status === 401) {
-            showRoomGateModal('Session password required to save changes.');
-            return;
-          }
-          if (latestRes.ok) {
-            const latestPayload = await latestRes.json();
-            if (!latestPayload.unchanged && latestPayload.data) {
-              const parsedRemote = typeof latestPayload.data === 'string' ? JSON.parse(latestPayload.data) : latestPayload.data;
-              applyRemoteCampaignData(parsedRemote, latestPayload.revision, latestPayload.title, { silent: true });
-            }
-          }
-
           const payloadToPush = buildSerializablePayload();
           const res = await fetch(`/api/rooms/${encodeURIComponent(syncState.roomCode)}`, {
             method: 'PUT',
             headers: buildApiHeaders(true),
-            body: JSON.stringify({ data: payloadToPush, baseRevision: syncState.revision })
+            body: JSON.stringify({ data: payloadToPush, baseRevision: syncState.revision }),
+            keepalive: isUnload
           });
+
+          if (isUnload) return;
 
           if (res.status === 401) {
             showRoomGateModal('Session password required to save changes.');
@@ -954,14 +968,22 @@
           }
           if (result.data) {
             const serverData = typeof result.data === 'string' ? JSON.parse(result.data) : result.data;
-            applyRemoteCampaignData(serverData, result.revision, result.title, { silent: true });
+            const { changedFromRemote } = applyRemoteCampaignData(serverData, result.revision, result.title, { silent: true });
+            // If server returned concurrent updates from another device that merged with local edits, persist merged result once
+            if (changedFromRemote && !syncState.hasPendingPush) {
+              syncState.hasPendingPush = true;
+              clearTimeout(syncState.pushTimer);
+              syncState.pushTimer = setTimeout(() => flushD1Sync(false), 400);
+            }
           }
           syncState.cloudAvailable = true;
           if (!syncState.hasPendingPush) setSyncStatus('synced', 'Live');
         } catch (err) {
-          syncState.cloudAvailable = false;
-          syncState.hasPendingPush = true; // Keep dirty flag so next cycle retries automatically
-          setSyncStatus('error', 'Retrying...');
+          if (!isUnload) {
+            syncState.cloudAvailable = false;
+            syncState.hasPendingPush = true;
+            setSyncStatus('error', 'Retrying...');
+          }
         } finally {
           syncState.isPushing = false;
         }
@@ -990,11 +1012,10 @@
             if (localDragging) { n.x = localDragging.x; n.y = localDragging.y; n.pinned = true; }
           } else if (prevPositions.has(n.id)) {
             const prev = prevPositions.get(n.id);
-            n.vx = prev.vx * 0.5;
-            n.vy = prev.vy * 0.5;
+            n.vx = prev.vx * 0.4;
+            n.vy = prev.vy * 0.4;
           }
 
-          // Protect active text field if user is typing on this exact node
           if (isTypingInInspector && n.id === state.selectedNodeId) {
             const localCurrent = state.nodes.find(ln => ln.id === n.id);
             if (localCurrent) {
@@ -1004,7 +1025,10 @@
               if (activeEl.id === 'inspNotesInput') n.notes = localCurrent.notes;
             }
           }
+          computeNodeMetrics(n);
         });
+
+        merged.edges.forEach(computeEdgeMetrics);
 
         if (isTypingInInspector && state.selectedEdgeId) {
           const mergedEdge = merged.edges.find(e => e.id === state.selectedEdgeId);
@@ -1012,6 +1036,7 @@
           if (mergedEdge && localEdge) {
             if (activeEl.id === 'edgeLabelInput') mergedEdge.label = localEdge.label;
             if (activeEl.id === 'edgeNotesInput') mergedEdge.notes = localEdge.notes;
+            computeEdgeMetrics(mergedEdge);
           }
         }
 
@@ -1030,9 +1055,12 @@
           }
         }
 
-        if (changedFromRemote && !options.silent) {
-          showToast('Synced update from party');
+        if (changedFromRemote) {
+          syncState.lastActivityAt = Date.now();
+          wakeSimulation(0.35);
+          if (!options.silent) showToast('Synced update from party');
         }
+        return { changedFromRemote };
       }
 
       async function pullLatestFromD1(options = { silent: false, forceFull: false }) {
@@ -1065,9 +1093,10 @@
           }
 
           if (syncState.hasPendingPush) {
-            flushD1Sync();
+            flushD1Sync(false);
           } else {
-            setSyncStatus('synced', 'Live');
+            const isIdle = (Date.now() - syncState.lastActivityAt) > IDLE_THRESHOLD_MS;
+            setSyncStatus(isIdle ? 'idle' : 'synced', isIdle ? 'Idle · 20s' : 'Live');
           }
           return true;
         } catch (err) {
@@ -1079,28 +1108,44 @@
         }
       }
 
+      // Option 3A: Adaptive Poll Scheduler (5s active -> 20s idle -> 0 when hidden)
+      function getAdaptivePollDelay() {
+        return (Date.now() - syncState.lastActivityAt) > IDLE_THRESHOLD_MS ? IDLE_POLL_MS : ACTIVE_POLL_MS;
+      }
+
+      function scheduleNextAdaptivePoll(overrideMs = null) {
+        if (!syncState.roomCode) return;
+        clearTimeout(syncState.pollTimer);
+        if (document.hidden || syncState.isLocked) return;
+
+        const delay = overrideMs !== null ? overrideMs : getAdaptivePollDelay();
+        syncState.pollTimer = setTimeout(async () => {
+          if (document.hidden || syncState.isLocked) return;
+          if (syncState.hasPendingPush && !syncState.isPushing) {
+            await flushD1Sync(false);
+          } else {
+            await pullLatestFromD1({ silent: false, forceFull: false });
+          }
+          scheduleNextAdaptivePoll();
+        }, delay);
+      }
+
       function startCollaboratorPolling() {
         if (!syncState.roomCode) return;
-        clearInterval(syncState.pollTimer);
-        syncState.pollTimer = setInterval(() => {
-          if (syncState.isLocked || document.hidden) return;
-          if (syncState.hasPendingPush && !syncState.isPushing) {
-            flushD1Sync();
-            return;
-          }
-          pullLatestFromD1({ silent: false, forceFull: false });
-        }, POLL_INTERVAL_MS);
+        scheduleNextAdaptivePoll();
 
         document.addEventListener('visibilitychange', () => {
-          if (!document.hidden && syncState.roomCode && !syncState.isLocked) {
-            pullLatestFromD1({ silent: false, forceFull: false });
+          if (document.hidden) {
+            clearTimeout(syncState.pollTimer);
+            if (syncState.hasPendingPush) flushD1Sync(true);
+          } else if (syncState.roomCode && !syncState.isLocked) {
+            markUserActive();
+            pullLatestFromD1({ silent: false, forceFull: false }).then(() => scheduleNextAdaptivePoll());
           }
         });
 
-        window.addEventListener('focus', () => {
-          if (syncState.roomCode && !syncState.isLocked) {
-            pullLatestFromD1({ silent: false, forceFull: false });
-          }
+        window.addEventListener('pagehide', () => {
+          if (syncState.hasPendingPush) flushD1Sync(true);
         });
       }
 
@@ -1131,6 +1176,8 @@
         camera: { x: 0, y: 0, scale: 1 },
         cameraAnim: null,
         simEnergy: 0,
+        isSimAwake: false,
+        renderRequested: true,
         draggingNodeId: null,
         dragStartWorld: { x: 0, y: 0 },
         isPanning: false,
@@ -1142,12 +1189,82 @@
       let edgeHitCache = [];
       let measureCanvasCtx = null;
 
+      function getMeasureContext() {
+        if (!measureCanvasCtx) measureCanvasCtx = document.createElement('canvas').getContext('2d');
+        return measureCanvasCtx;
+      }
+
+      // Option 1A + 2A: Cache text box metrics on mutation instead of per-frame
+      function computeNodeMetrics(node) {
+        if (!node) return null;
+        const ctx = getMeasureContext();
+        ctx.font = '700 12px Inter, sans-serif';
+        const displayName = (node.name || '').slice(0, MAX_NAME_LENGTH);
+        const nameW = Math.min(MAX_NAME_PILL_WIDTH - 18, Math.max(54, ctx.measureText(displayName).width));
+        const pillW = nameW + 18;
+        const pillH = 22;
+
+        let extraH = 0;
+        let maxSubW = 0;
+        const trimmedStatus = (node.status || '').trim().slice(0, MAX_STATUS_LENGTH);
+        if (node.category === 'person') {
+          maxSubW = Math.max(maxSubW, 54);
+          extraH += 20;
+        }
+        if (trimmedStatus) {
+          ctx.font = '600 9.5px Inter, sans-serif';
+          maxSubW = Math.max(maxSubW, Math.min(MAX_STATUS_PILL_WIDTH, ctx.measureText(trimmedStatus).width + 14));
+          extraH += 20;
+        }
+
+        const radius = node.category === 'person' && node.role === 'player' ? 30 : 26;
+        const halfW = Math.max(radius, pillW * 0.5, maxSubW * 0.5) + BOX_PAD_X;
+        const topOffset = -radius - BOX_PAD_Y;
+        const bottomOffset = 33 + pillH + extraH + BOX_PAD_Y;
+        node._metrics = { halfW, topOffset, bottomOffset, radius, pillW, pillH };
+        return node._metrics;
+      }
+
+      function computeEdgeMetrics(edge) {
+        if (!edge) return 60;
+        const ctx = getMeasureContext();
+        ctx.font = '600 10.5px Inter, sans-serif';
+        edge._labelW = ctx.measureText(edge.label || '').width + 18;
+        return edge._labelW;
+      }
+
+      function getNodeBoxBounds(node) {
+        const m = node._metrics || computeNodeMetrics(node);
+        const top = node.y + m.topOffset;
+        const bottom = node.y + m.bottomOffset;
+        return {
+          left: node.x - m.halfW,
+          right: node.x + m.halfW,
+          top,
+          bottom,
+          cx: node.x,
+          cy: (top + bottom) * 0.5,
+          halfW: m.halfW,
+          halfH: (bottom - top) * 0.5
+        };
+      }
+
+      function requestRender() {
+        state.renderRequested = true;
+      }
+
+      function wakeSimulation(energy = 0.65) {
+        state.simEnergy = Math.max(state.simEnergy, energy);
+        state.isSimAwake = true;
+        requestRender();
+      }
+
       function sanitizeNode(raw) {
         const validCats = ['person', 'place', 'mission', 'faction', 'item'];
         let category = raw.category === 'people' ? 'person' : raw.category;
         category = validCats.includes(category) ? category : 'person';
         const rawRole = String(raw.role || raw.personRole || 'npc').toLowerCase();
-        return {
+        const node = {
           id: raw.id || ('n_' + Math.random().toString(36).slice(2, 9)),
           name: String(raw.name || 'Unnamed Entry').slice(0, MAX_NAME_LENGTH),
           category,
@@ -1164,12 +1281,14 @@
           pinned: Boolean(raw.pinned),
           updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : Date.now()
         };
+        computeNodeMetrics(node);
+        return node;
       }
 
       function sanitizeEdge(raw) {
         const validTones = ['allied', 'neutral', 'hostile', 'quest', 'secret'];
         const mappedTone = raw.tone === 'ally' ? 'allied' : raw.tone;
-        return {
+        const edge = {
           id: raw.id || ('e_' + Math.random().toString(36).slice(2, 9)),
           source: raw.source,
           target: raw.target,
@@ -1179,18 +1298,23 @@
           notes: raw.notes || '',
           updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : Date.now()
         };
+        computeEdgeMetrics(edge);
+        return edge;
       }
 
-      function saveToStorage(options = { sync: true }) {
+      function saveToStorage(options = { sync: true, delayMs: DEBOUNCE_EDIT_MS }) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(buildSerializablePayload()));
         } catch (err) {
           showToast('Storage quota warning: try a smaller background image.');
         }
-        if (options && options.sync !== false) scheduleD1Sync();
+        if (options && options.sync) {
+          scheduleD1Sync(typeof options.delayMs === 'number' ? options.delayMs : DEBOUNCE_EDIT_MS);
+        }
         updateCategoryCounts();
         if (state.viewMode === 'directory') renderDirectory();
         updateEmptyOverlay();
+        requestRender();
       }
 
       function loadFromLocalStorage() {
@@ -1261,125 +1385,150 @@
         overlay.classList.toggle('hidden', !(state.nodes.length === 0 && state.viewMode === 'web'));
       }
 
-      function getMeasureContext() {
-        if (!measureCanvasCtx) measureCanvasCtx = document.createElement('canvas').getContext('2d');
-        return measureCanvasCtx;
-      }
-
-      function getNodeBoxBounds(node) {
-        const ctx = getMeasureContext();
-        ctx.font = '700 12px Inter, sans-serif';
-        const displayName = (node.name || '').slice(0, MAX_NAME_LENGTH);
-        const nameW = Math.min(MAX_NAME_PILL_WIDTH - 18, Math.max(54, ctx.measureText(displayName).width));
-        const pillW = nameW + 18;
-        const pillH = 22;
-
-        let extraH = 0;
-        let maxSubW = 0;
-        const trimmedStatus = (node.status || '').trim().slice(0, MAX_STATUS_LENGTH);
-        if (node.category === 'person') { maxSubW = Math.max(maxSubW, 54); extraH += 20; }
-        if (trimmedStatus) {
-          ctx.font = '600 9.5px Inter, sans-serif';
-          maxSubW = Math.max(maxSubW, Math.min(MAX_STATUS_PILL_WIDTH, ctx.measureText(trimmedStatus).width + 14));
-          extraH += 20;
-        }
-
-        const radius = node.category === 'person' && node.role === 'player' ? 30 : 26;
-        const halfW = Math.max(radius, pillW / 2, maxSubW / 2) + 10;
-        const top = node.y - radius - 8;
-        const bottom = node.y + 33 + pillH + extraH + 8;
-        return { left: node.x - halfW, right: node.x + halfW, top, bottom, cx: node.x, cy: (top + bottom) * 0.5, halfW, halfH: (bottom - top) * 0.5 };
-      }
-
+      // Option 2A: 2D Rectangular Bounding-Box Repulsion with Velocity Damping
       function resolveBoxCollisions() {
         const nodes = state.nodes;
         const count = nodes.length;
         if (count < 2) return;
 
-        for (let pass = 0; pass < 6; pass++) {
+        for (let pass = 0; pass < 4; pass++) {
           for (let i = 0; i < count; i++) {
+            const a = nodes[i];
+            const boxA = getNodeBoxBounds(a);
             for (let j = i + 1; j < count; j++) {
-              const a = nodes[i], b = nodes[j];
-              const boxA = getNodeBoxBounds(a), boxB = getNodeBoxBounds(b);
-              const dx = b.x - a.x, dy = b.y - a.y;
-              const dist = Math.hypot(dx, dy);
-
-              if (dist < 86) {
-                const angle = dist > 0.01 ? Math.atan2(dy, dx) : ((i * 1.7 + j * 2.3) % (Math.PI * 2));
-                const push = (86 - dist) * 0.5 + 1;
-                const px = Math.cos(angle) * push, py = Math.sin(angle) * push;
-                const aDrag = state.draggingNodeId === a.id, bDrag = state.draggingNodeId === b.id;
-                if (aDrag && !bDrag) { b.x += px * 2; b.y += py * 2; }
-                else if (bDrag && !aDrag) { a.x -= px * 2; a.y -= py * 2; }
-                else { a.x -= px; a.y -= py; b.x += px; b.y += py; }
-              }
+              const b = nodes[j];
+              const boxB = getNodeBoxBounds(b);
 
               const overlapX = (boxA.halfW + boxB.halfW) - Math.abs(boxA.cx - boxB.cx);
-              const overlapY = (boxA.halfH + boxB.halfH) - Math.abs(boxA.cy - boxB.cy);
-              if (overlapX > 0 && overlapY > 0) {
-                let pushX = 0, pushY = 0;
-                if (overlapX < overlapY) pushX = (boxA.cx <= boxB.cx ? -1 : 1) * (overlapX * 0.5 + 2);
-                else pushY = (boxA.cy <= boxB.cy ? -1 : 1) * (overlapY * 0.5 + 2);
+              if (overlapX <= 0) continue;
 
-                const aDrag = state.draggingNodeId === a.id, bDrag = state.draggingNodeId === b.id;
-                if (aDrag && !bDrag) { b.x -= pushX * 2; b.y -= pushY * 2; }
-                else if (bDrag && !aDrag) { a.x += pushX * 2; a.y += pushY * 2; }
-                else { a.x += pushX; a.y += pushY; b.x -= pushX; b.y -= pushY; }
+              const overlapY = (boxA.halfH + boxB.halfH) - Math.abs(boxA.cy - boxB.cy);
+              if (overlapY <= 0) continue;
+
+              let pushX = 0;
+              let pushY = 0;
+              if (overlapX < overlapY) {
+                const dir = boxA.cx <= boxB.cx ? -1 : 1;
+                pushX = dir * (overlapX * 0.5 + 1.5);
+              } else {
+                const dir = boxA.cy <= boxB.cy ? -1 : 1;
+                pushY = dir * (overlapY * 0.5 + 1.5);
+              }
+
+              const aDrag = state.draggingNodeId === a.id;
+              const bDrag = state.draggingNodeId === b.id;
+
+              if (aDrag && !bDrag) {
+                b.x -= pushX * 2;
+                b.y -= pushY * 2;
+                b.vx *= 0.4;
+                b.vy *= 0.4;
+              } else if (bDrag && !aDrag) {
+                a.x += pushX * 2;
+                a.y += pushY * 2;
+                a.vx *= 0.4;
+                a.vy *= 0.4;
+              } else if (!aDrag && !bDrag) {
+                a.x += pushX;
+                a.y += pushY;
+                b.x -= pushX;
+                b.y -= pushY;
+                if (pushX !== 0) { a.vx *= 0.35; b.vx *= 0.35; }
+                if (pushY !== 0) { a.vy *= 0.35; b.vy *= 0.35; }
               }
             }
           }
         }
       }
 
-      function stepForceLayout(now = performance.now()) {
+      // Option 1A: Settle-and-Sleep Force Layout (0% CPU when equilibrium reached)
+      function stepForceLayout() {
         const nodes = state.nodes;
-        if (nodes.length === 0) return;
-        const timeSec = now * 0.001;
+        if (nodes.length === 0) {
+          state.isSimAwake = false;
+          state.simEnergy = 0;
+          return;
+        }
+
         let sumX = 0, sumY = 0;
         for (let i = 0; i < nodes.length; i++) { sumX += nodes[i].x; sumY += nodes[i].y; }
-        const centerX = sumX / nodes.length, centerY = sumY / nodes.length;
+        const centerX = sumX / nodes.length;
+        const centerY = sumY / nodes.length;
 
+        // Pairwise soft repulsion for breathing room
         for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
           for (let j = i + 1; j < nodes.length; j++) {
-            const a = nodes[i], b = nodes[j];
-            let dx = b.x - a.x, dy = b.y - a.y, distSq = dx * dx + dy * dy;
-            if (distSq < 1) { dx = Math.cos(i + j) * 4; dy = Math.sin(i + j) * 4; distSq = dx * dx + dy * dy; }
+            const b = nodes[j];
+            let dx = b.x - a.x;
+            let dy = b.y - a.y;
+            let distSq = dx * dx + dy * dy;
+            if (distSq < 1) {
+              dx = Math.cos(i + j + 0.5) * 6;
+              dy = Math.sin(i + j + 0.5) * 6;
+              distSq = dx * dx + dy * dy;
+            }
             const dist = Math.sqrt(distSq);
-            if (dist < 295) {
-              const force = Math.min(18, 13500 / distSq);
-              const fx = (dx / dist) * force, fy = (dy / dist) * force;
-              a.vx -= fx; a.vy -= fy; b.vx += fx; b.vy += fy;
+            if (dist < 360) {
+              const force = Math.min(14, 18000 / distSq);
+              const fx = (dx / dist) * force;
+              const fy = (dy / dist) * force;
+              a.vx -= fx; a.vy -= fy;
+              b.vx += fx; b.vy += fy;
             }
           }
         }
 
+        // Longer springs (Option 2A) so stacked pills + edge label fit without clashing
         const nodeMap = new Map(nodes.map(n => [n.id, n]));
         state.edges.forEach(edge => {
-          const s = nodeMap.get(edge.source), t = nodeMap.get(edge.target);
+          const s = nodeMap.get(edge.source);
+          const t = nodeMap.get(edge.target);
           if (!s || !t) return;
-          const dx = t.x - s.x, dy = t.y - s.y;
+          const dx = t.x - s.x;
+          const dy = t.y - s.y;
           const dist = Math.max(1, Math.sqrt(dx * dx + dy * dy));
-          const diff = dist - 170;
-          const fx = (dx / dist) * diff * 0.016, fy = (dy / dist) * diff * 0.016;
-          s.vx += fx; s.vy += fy; t.vx -= fx; t.vy -= fy;
+          const extraSpan = ((edge._labelW || 60) > 100) ? 30 : 0;
+          const restLen = SPRING_REST_LENGTH + extraSpan;
+          const diff = dist - restLen;
+          const fx = (dx / dist) * diff * 0.015;
+          const fy = (dy / dist) * diff * 0.015;
+          s.vx += fx; s.vy += fy;
+          t.vx -= fx; t.vy -= fy;
         });
 
-        nodes.forEach((n, idx) => {
-          if (n.id === state.draggingNodeId) { n.vx = 0; n.vy = 0; return; }
-          const floatX = Math.cos(timeSec * 0.42 + idx * 1.9) * 0.011;
-          const floatY = Math.sin(timeSec * 0.35 + idx * 2.4) * 0.011;
-          const pullX = n.pinned ? 0 : (centerX - n.x) * 0.0018;
-          const pullY = n.pinned ? 0 : (centerY - n.y) * 0.0018;
-          if (n.pinned) { n.vx = (n.vx + floatX) * 0.65; n.vy = (n.vy + floatY) * 0.65; }
-          else { n.vx = (n.vx + floatX + pullX) * 0.78; n.vy = (n.vy + floatY + pullY) * 0.78; }
-          n.x += n.vx; n.y += n.vy;
+        let maxSpeed = 0;
+        nodes.forEach(n => {
+          if (n.id === state.draggingNodeId) {
+            n.vx = 0;
+            n.vy = 0;
+            return;
+          }
+          if (n.pinned) {
+            n.vx *= 0.5;
+            n.vy *= 0.5;
+          } else {
+            const pullX = (centerX - n.x) * 0.0014;
+            const pullY = (centerY - n.y) * 0.0014;
+            n.vx = (n.vx + pullX) * 0.72;
+            n.vy = (n.vy + pullY) * 0.72;
+          }
+          n.x += n.vx;
+          n.y += n.vy;
+          const speed = Math.hypot(n.vx, n.vy);
+          if (speed > maxSpeed) maxSpeed = speed;
         });
 
-        if (state.simEnergy > 0.01) {
-          state.simEnergy *= 0.96;
-          if (state.simEnergy <= 0.01) { state.simEnergy = 0; saveToStorage({ sync: true }); }
-        }
         resolveBoxCollisions();
+
+        state.simEnergy *= 0.94;
+        if (!state.draggingNodeId && maxSpeed < 0.08 && state.simEnergy < 0.02) {
+          nodes.forEach(n => { n.vx = 0; n.vy = 0; });
+          state.simEnergy = 0;
+          state.isSimAwake = false;
+          // Persist settled layout locally without burning D1 writes
+          saveToStorage({ sync: false });
+        }
       }
 
       const canvas = document.getElementById('webCanvas');
@@ -1391,6 +1540,7 @@
           targetX, targetY, targetScale: Math.min(2.6, Math.max(0.28, targetScale)),
           startTime: performance.now(), duration: durationMs
         };
+        requestRender();
       }
 
       function stepCameraAnimation(now) {
@@ -1419,7 +1569,7 @@
         const rect = canvas.getBoundingClientRect();
         if (rect.width === 0 || rect.height === 0) return;
         if (state.nodes.length === 0) {
-          if (instant) { state.camera = { x: 0, y: 0, scale: 1 }; state.cameraAnim = null; }
+          if (instant) { state.camera = { x: 0, y: 0, scale: 1 }; state.cameraAnim = null; requestRender(); }
           else animateCameraTo(0, 0, 1, 280);
           return;
         }
@@ -1429,13 +1579,33 @@
           minX = Math.min(minX, b.left); minY = Math.min(minY, b.top);
           maxX = Math.max(maxX, b.right); maxY = Math.max(maxY, b.bottom);
         });
-        const contentW = Math.max(160, (maxX - minX) + 140);
-        const contentH = Math.max(160, (maxY - minY) + 140);
+        const contentW = Math.max(180, (maxX - minX) + 140);
+        const contentH = Math.max(180, (maxY - minY) + 140);
         const scale = Math.min(1.35, Math.max(0.32, Math.min(rect.width / contentW, rect.height / contentH)));
         const targetX = rect.width * 0.5 - ((minX + maxX) * 0.5) * scale;
         const targetY = rect.height * 0.5 - ((minY + maxY) * 0.5) * scale;
-        if (instant) { state.camera = { x: targetX, y: targetY, scale }; state.cameraAnim = null; }
+        if (instant) { state.camera = { x: targetX, y: targetY, scale }; state.cameraAnim = null; requestRender(); }
         else animateCameraTo(targetX, targetY, scale, 300);
+      }
+
+      function tidyAndUntangleLayout() {
+        if (state.nodes.length === 0) return;
+        const count = state.nodes.length;
+        const radius = Math.max(190, count * 38);
+        state.nodes.forEach((n, idx) => {
+          n.pinned = false;
+          const angle = (idx / count) * Math.PI * 2;
+          n.x = Math.cos(angle) * radius;
+          n.y = Math.sin(angle) * radius;
+          n.vx = 0;
+          n.vy = 0;
+          touchNode(n);
+        });
+        wakeSimulation(1.0);
+        for (let i = 0; i < 45; i++) stepForceLayout();
+        fitAndRecenterCamera(false);
+        saveToStorage({ sync: true, delayMs: DEBOUNCE_EDIT_MS });
+        showToast('Web layout untangled');
       }
 
       function screenToWorld(clientX, clientY) {
@@ -1484,6 +1654,7 @@
         ctx.restore();
       }
 
+      // Option 2A: Route edge label pills clear of node bounding boxes & sibling labels
       function buildEdgeLabelLayouts(edges, nodeMap) {
         const layouts = new Map();
         const boxes = [];
@@ -1496,8 +1667,6 @@
           pairGroups.get(pairKey).push(edge);
         });
 
-        ctx.font = '600 10.5px Inter, sans-serif';
-
         edges.forEach(edge => {
           const s = nodeMap.get(edge.source), t = nodeMap.get(edge.target);
           if (!s || !t) return;
@@ -1507,35 +1676,35 @@
           const dx = t.x - s.x, dy = t.y - s.y;
           const dist = Math.max(1, Math.sqrt(dx * dx + dy * dy));
           const nx = -dy / dist, ny = dx / dist;
-          const spreadOffset = countInGroup > 1 ? (idxInGroup - (countInGroup - 1) / 2) * 34 * (edge.source < edge.target ? 1 : -1) : 0;
+          const spreadOffset = countInGroup > 1 ? (idxInGroup - (countInGroup - 1) / 2) * 38 * (edge.source < edge.target ? 1 : -1) : 0;
           const item = {
             edgeId: edge.id,
             mx: (s.x + t.x) * 0.5 + nx * spreadOffset,
             my: (s.y + t.y) * 0.5 + ny * spreadOffset,
-            w: ctx.measureText(edge.label).width + 18,
-            h: 19
+            w: edge._labelW || computeEdgeMetrics(edge),
+            h: 20
           };
           layouts.set(edge.id, item);
           boxes.push(item);
         });
 
         const nodeObstacles = Array.from(nodeMap.values()).map(getNodeBoxBounds);
-        for (let iter = 0; iter < 6; iter++) {
+        for (let iter = 0; iter < 5; iter++) {
           for (let i = 0; i < boxes.length; i++) {
+            const box = boxes[i];
             for (let j = i + 1; j < boxes.length; j++) {
-              const a = boxes[i], b = boxes[j];
-              const ox = (a.w * 0.5 + b.w * 0.5 + 8) - Math.abs(a.mx - b.mx);
-              const oy = (a.h * 0.5 + b.h * 0.5 + 6) - Math.abs(a.my - b.my);
+              const b = boxes[j];
+              const ox = (box.w * 0.5 + b.w * 0.5 + 10) - Math.abs(box.mx - b.mx);
+              const oy = (box.h * 0.5 + b.h * 0.5 + 8) - Math.abs(box.my - b.my);
               if (ox > 0 && oy > 0) {
-                if (ox < oy) { const d = a.mx <= b.mx ? -1 : 1; a.mx += d * (ox * 0.5 + 1); b.mx -= d * (ox * 0.5 + 1); }
-                else { const d = a.my <= b.my ? -1 : 1; a.my += d * (oy * 0.5 + 1); b.my -= d * (oy * 0.5 + 1); }
+                if (ox < oy) { const d = box.mx <= b.mx ? -1 : 1; box.mx += d * (ox * 0.5 + 1); b.mx -= d * (ox * 0.5 + 1); }
+                else { const d = box.my <= b.my ? -1 : 1; box.my += d * (oy * 0.5 + 1); b.my -= d * (oy * 0.5 + 1); }
               }
             }
-            const box = boxes[i];
             for (let k = 0; k < nodeObstacles.length; k++) {
               const ob = nodeObstacles[k];
-              const ox = (box.w * 0.5 + ob.halfW + 4) - Math.abs(box.mx - ob.cx);
-              const oy = (box.h * 0.5 + ob.halfH + 4) - Math.abs(box.my - ob.cy);
+              const ox = (box.w * 0.5 + ob.halfW + 12) - Math.abs(box.mx - ob.cx);
+              const oy = (box.h * 0.5 + ob.halfH + 12) - Math.abs(box.my - ob.cy);
               if (ox > 0 && oy > 0) {
                 if (ox < oy) box.mx += (box.mx <= ob.cx ? -1 : 1) * (ox + 2);
                 else box.my += (box.my <= ob.cy ? -1 : 1) * (oy + 2);
@@ -1559,7 +1728,7 @@
 
         const timeSec = now * 0.001;
         stars.forEach(star => {
-          ctx.fillStyle = `rgba(255, 255, 255, ${(0.14 + 0.12 * Math.sin(timeSec * 1.1 + star.phase)).toFixed(3)})`;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
           ctx.beginPath();
           ctx.arc(star.rx * rect.width, star.ry * rect.height, star.size, 0, Math.PI * 2);
           ctx.fill();
@@ -1602,7 +1771,7 @@
           const isFilterDimmed = hasActiveFilter && (!matchingIds.has(s.id) && !matchingIds.has(t.id));
           const isFocusDimmed = state.selectedNodeId && !isFocusRelated && !isSelected;
 
-          let edgeAlpha = (isFilterDimmed || isFocusDimmed) ? 0.16 : ((isSelected || isHovered || isFocusRelated) ? 1 : 0.85);
+          const edgeAlpha = (isFilterDimmed || isFocusDimmed) ? 0.16 : ((isSelected || isHovered || isFocusRelated) ? 1 : 0.85);
           const tone = TONES[edge.tone] || TONES.neutral;
           const sCat = CATEGORIES[s.category] || CATEGORIES.person;
           const tCat = CATEGORIES[t.category] || CATEGORIES.person;
@@ -1656,9 +1825,9 @@
             ctx.fill();
           }
 
-          const pillW = layout ? layout.w : 60, pillH = layout ? layout.h : 19;
+          const pillW = layout ? layout.w : 60, pillH = layout ? layout.h : 20;
           const pillX = mx - pillW * 0.5, pillY = my - pillH * 0.5;
-          drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 9.5);
+          drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 10);
           ctx.fillStyle = isSelected ? '#2d3382' : '#141742';
           ctx.fill();
           ctx.lineWidth = isSelected || isHovered ? 1.5 : 1;
@@ -1687,6 +1856,7 @@
 
         state.nodes.forEach(node => {
           const cat = CATEGORIES[node.category] || CATEGORIES.person;
+          const m = node._metrics || computeNodeMetrics(node);
           const isSelected = state.selectedNodeId === node.id;
           const isHovered = state.hoveredNodeId === node.id;
           const isLinkSource = state.linkMode && state.linkSourceId === node.id;
@@ -1697,7 +1867,7 @@
           ctx.save();
           ctx.globalAlpha = (isFilterDimmed || isFocusDimmed) ? 0.22 : 1;
 
-          const auraRadius = (isPlayer ? 33 : 29) + Math.sin(timeSec * 1.6 + node.x * 0.01) * 1.8;
+          const auraRadius = isPlayer ? 33 : 29;
           const auraGrad = ctx.createRadialGradient(node.x, node.y, 12, node.x, node.y, auraRadius + 10);
           auraGrad.addColorStop(0, isPlayer ? 'rgba(255, 209, 102, 0.35)' : cat.glow);
           auraGrad.addColorStop(1, 'rgba(11, 13, 43, 0)');
@@ -1719,8 +1889,7 @@
 
           ctx.font = '700 12px Inter, sans-serif';
           const displayName = (node.name || '').slice(0, MAX_NAME_LENGTH);
-          const nameW = Math.min(MAX_NAME_PILL_WIDTH - 18, Math.max(54, ctx.measureText(displayName).width));
-          const pillW = nameW + 18, pillH = 22;
+          const pillW = m.pillW, pillH = m.pillH;
           const pillX = node.x - pillW * 0.5, pillY = node.y + 33;
 
           drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 11);
@@ -1752,7 +1921,7 @@
           const trimmedStatus = (node.status || '').trim().slice(0, MAX_STATUS_LENGTH);
           if (trimmedStatus) {
             ctx.font = '600 9.5px Inter, sans-serif';
-            const subW = Math.min(MAX_STATUS_PILL_WIDTH, ctx.measureText(trimmedStatus).width + 14);
+            const subW = Math.min(MAX_STATUS_PILL_WIDTH, (m.halfW - BOX_PAD_X) * 2);
             drawRoundedRectPath(ctx, node.x - subW * 0.5, nextSubY, subW, 16, 8);
             ctx.fillStyle = '#1b1f54';
             ctx.fill();
@@ -2018,7 +2187,7 @@
               if (!eid) return;
               recordDeleted(eid);
               state.edges = state.edges.filter(e => e.id !== eid);
-              saveToStorage({ sync: true });
+              saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
               renderInspectorConnections(nodeId);
               showToast('Connection removed');
             });
@@ -2039,6 +2208,7 @@
         const wasAlreadyOpen = state.selectedNodeId === node.id && !document.getElementById('inspectorDrawer').classList.contains('hidden');
         state.selectedNodeId = node.id;
         state.selectedEdgeId = null;
+        requestRender();
 
         const drawer = document.getElementById('inspectorDrawer');
         document.getElementById('inspectorHeaderLabel').textContent = 'Entity Inspector';
@@ -2080,6 +2250,7 @@
         const wasAlreadyOpen = state.selectedEdgeId === edge.id && !document.getElementById('inspectorDrawer').classList.contains('hidden');
         state.selectedEdgeId = edge.id;
         state.selectedNodeId = null;
+        requestRender();
 
         const drawer = document.getElementById('inspectorDrawer');
         document.getElementById('inspectorHeaderLabel').textContent = 'Relationship Inspector';
@@ -2124,6 +2295,7 @@
         state.selectedNodeId = null;
         state.selectedEdgeId = null;
         document.getElementById('inspectorDrawer').classList.add('hidden');
+        requestRender();
       }
 
       function enterLinkMode(presetSourceId = null) {
@@ -2141,6 +2313,7 @@
           text.innerHTML = `Link Mode: Select the <strong class="underline">Source</strong> node...`;
         }
         canvas.style.cursor = 'crosshair';
+        requestRender();
       }
 
       function exitLinkMode() {
@@ -2149,6 +2322,7 @@
         document.getElementById('btnLinkEntries').className = 'indigo-control px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5';
         document.getElementById('linkModeBanner').classList.add('hidden');
         canvas.style.cursor = 'grab';
+        requestRender();
       }
 
       function openForgeLinkModal(sourceId, targetId) {
@@ -2217,7 +2391,10 @@
           if (!ok && syncState.isLocked) {
             showRoomGateModal('Incorrect campaign password. Please try again.');
             document.getElementById('gatePasswordInput').select();
-          } else fitAndRecenterCamera(false);
+          } else {
+            fitAndRecenterCamera(false);
+            scheduleNextAdaptivePoll();
+          }
         });
 
         document.getElementById('btnCopyRoomInvite').addEventListener('click', async () => {
@@ -2231,12 +2408,17 @@
             showToast('Local mode: open or create a room on Home to sync across devices');
             return;
           }
+          markUserActive();
           setSyncStatus('syncing', 'Syncing...');
           if (syncState.hasPendingPush) {
-            await flushD1Sync();
+            clearTimeout(syncState.pushTimer);
+            await flushD1Sync(false);
           }
           const ok = await pullLatestFromD1({ silent: true, forceFull: true });
-          if (ok) showToast(`Synced with room #${ROOM_CODE}`);
+          if (ok) {
+            scheduleNextAdaptivePoll();
+            showToast(`Synced with room #${ROOM_CODE}`);
+          }
         });
 
         const btnWeb = document.getElementById('btnViewWeb');
@@ -2250,6 +2432,7 @@
           btnDir.className = 'px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 text-white/80 hover:text-white transition';
           webSec.classList.remove('hidden'); dirSec.classList.add('hidden');
           updateEmptyOverlay();
+          requestRender();
         });
 
         btnDir.addEventListener('click', () => {
@@ -2266,10 +2449,12 @@
           state.searchQuery = searchInput.value;
           clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
           if (state.viewMode === 'directory') renderDirectory();
+          requestRender();
         });
         clearSearchBtn.addEventListener('click', () => {
           state.searchQuery = ''; searchInput.value = ''; clearSearchBtn.classList.add('hidden');
           if (state.viewMode === 'directory') renderDirectory();
+          requestRender();
         });
 
         document.querySelectorAll('.cat-pill').forEach(btn => {
@@ -2282,6 +2467,7 @@
                 : 'cat-pill px-2.5 py-1 rounded-lg text-xs font-medium text-white/85 hover:text-white hover:bg-indigoHover flex items-center gap-1.5 shrink-0';
             });
             if (state.viewMode === 'directory') renderDirectory();
+            requestRender();
           });
         });
 
@@ -2295,12 +2481,14 @@
                 : 'role-pill px-2.5 py-0.5 rounded-lg text-[11px] font-medium text-white/85 hover:text-white';
             });
             if (state.viewMode === 'directory') renderDirectory();
+            requestRender();
           });
         });
 
         document.getElementById('btnZoomIn').addEventListener('click', () => zoomCameraBy(1.24));
         document.getElementById('btnZoomOut').addEventListener('click', () => zoomCameraBy(0.8));
         document.getElementById('btnZoomFit').addEventListener('click', () => fitAndRecenterCamera(false));
+        document.getElementById('btnTidyLayout').addEventListener('click', tidyAndUntangleLayout);
 
         const openNewEntryModal = () => {
           document.getElementById('newEntryForm').reset();
@@ -2345,14 +2533,14 @@
           const rect = canvas.getBoundingClientRect();
           const created = sanitizeNode({
             name, category, role: category === 'person' ? state.newModalRole : undefined, status, tags, notes,
-            x: (rect.width * 0.5 - state.camera.x) / state.camera.scale + (Math.random() - 0.5) * 65,
-            y: (rect.height * 0.5 - state.camera.y) / state.camera.scale + (Math.random() - 0.5) * 65,
+            x: (rect.width * 0.5 - state.camera.x) / state.camera.scale + (Math.random() - 0.5) * 90,
+            y: (rect.height * 0.5 - state.camera.y) / state.camera.scale + (Math.random() - 0.5) * 90,
             updatedAt: Date.now()
           });
 
           state.nodes.push(created);
-          state.simEnergy = Math.max(state.simEnergy, 0.55);
-          saveToStorage({ sync: true });
+          wakeSimulation(0.85);
+          saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
           document.getElementById('newEntryModal').classList.add('hidden');
           openNodeInspector(created.id);
           showToast(`Added "${created.name}"`);
@@ -2391,8 +2579,8 @@
             tone,
             updatedAt: Date.now()
           }));
-          state.simEnergy = Math.max(state.simEnergy, 0.45);
-          saveToStorage({ sync: true });
+          wakeSimulation(0.65);
+          saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
           document.getElementById('linkModal').classList.add('hidden');
           exitLinkMode();
           if (state.selectedNodeId) renderInspectorConnections(state.selectedNodeId);
@@ -2430,7 +2618,8 @@
               state.nodes.forEach(n => { delete state.deleted[n.id]; });
               state.edges.forEach(ed => { delete state.deleted[ed.id]; });
               closeInspector();
-              saveToStorage({ sync: true });
+              wakeSimulation(0.8);
+              saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
               fitAndRecenterCamera(false);
               showToast(`Imported ${state.nodes.length} entries`);
             } catch (_) { showToast('Failed to import JSON file'); }
@@ -2447,9 +2636,11 @@
           if (e.target.value.length > MAX_NAME_LENGTH) e.target.value = e.target.value.slice(0, MAX_NAME_LENGTH);
           document.getElementById('inspNameCount').textContent = `${e.target.value.length} / ${MAX_NAME_LENGTH}`;
           node.name = e.target.value;
+          computeNodeMetrics(node);
           touchNode(node);
           updateInspectorPreviewCard(node);
-          saveToStorage({ sync: true });
+          wakeSimulation(0.25);
+          saveToStorage({ sync: true, delayMs: DEBOUNCE_EDIT_MS });
         });
 
         document.getElementById('inspCategorySelect').addEventListener('change', (e) => {
@@ -2459,29 +2650,33 @@
           if (node.category === 'person' && !node.role) node.role = 'npc';
           document.getElementById('inspPersonRoleSection').classList.toggle('hidden', node.category !== 'person');
           if (node.category === 'person') updateInspectorRoleButtons(node.role);
+          computeNodeMetrics(node);
           touchNode(node);
           updateInspectorPreviewCard(node);
-          saveToStorage({ sync: true });
+          wakeSimulation(0.25);
+          saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
         });
 
         document.getElementById('inspRoleNpcBtn').addEventListener('click', () => {
           const node = state.nodes.find(n => n.id === state.selectedNodeId);
           if (!node || node.role === 'npc') return;
           node.role = 'npc';
+          computeNodeMetrics(node);
           touchNode(node);
           updateInspectorRoleButtons('npc');
           updateInspectorPreviewCard(node);
-          saveToStorage({ sync: true });
+          saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
         });
 
         document.getElementById('inspRolePlayerBtn').addEventListener('click', () => {
           const node = state.nodes.find(n => n.id === state.selectedNodeId);
           if (!node || node.role === 'player') return;
           node.role = 'player';
+          computeNodeMetrics(node);
           touchNode(node);
           updateInspectorRoleButtons('player');
           updateInspectorPreviewCard(node);
-          saveToStorage({ sync: true });
+          saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
         });
 
         document.getElementById('inspStatusInput').addEventListener('input', (e) => {
@@ -2490,9 +2685,11 @@
           if (e.target.value.length > MAX_STATUS_LENGTH) e.target.value = e.target.value.slice(0, MAX_STATUS_LENGTH);
           document.getElementById('inspStatusCount').textContent = `${e.target.value.length} / ${MAX_STATUS_LENGTH}`;
           node.status = e.target.value;
+          computeNodeMetrics(node);
           touchNode(node);
           updateInspectorPreviewCard(node);
-          saveToStorage({ sync: true });
+          wakeSimulation(0.25);
+          saveToStorage({ sync: true, delayMs: DEBOUNCE_EDIT_MS });
         });
 
         document.getElementById('inspTagsInput').addEventListener('input', (e) => {
@@ -2500,7 +2697,7 @@
           if (!node) return;
           node.tags = e.target.value.split(',').map(t => t.trim()).filter(Boolean);
           touchNode(node);
-          saveToStorage({ sync: true });
+          saveToStorage({ sync: true, delayMs: DEBOUNCE_EDIT_MS });
         });
 
         document.getElementById('inspNotesInput').addEventListener('input', (e) => {
@@ -2508,7 +2705,7 @@
           if (!node) return;
           node.notes = e.target.value;
           touchNode(node);
-          saveToStorage({ sync: true });
+          saveToStorage({ sync: true, delayMs: DEBOUNCE_EDIT_MS });
         });
 
         document.getElementById('cardBgFileInput').addEventListener('change', async (e) => {
@@ -2519,7 +2716,7 @@
             node.bgImage = await compressUploadedImage(file, 720, 0.78);
             touchNode(node);
             updateInspectorPreviewCard(node);
-            saveToStorage({ sync: true });
+            saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
             showToast('Card background updated');
           } catch (_) { showToast('Could not load image'); }
           e.target.value = '';
@@ -2532,7 +2729,7 @@
           node.bgImage = document.getElementById('cardBgUrlInput').value.trim();
           touchNode(node);
           updateInspectorPreviewCard(node);
-          saveToStorage({ sync: true });
+          saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
           showToast(node.bgImage ? 'Card background applied' : 'Card background cleared');
         });
         document.getElementById('btnRemoveCardPicture').addEventListener('click', () => {
@@ -2542,7 +2739,7 @@
           document.getElementById('cardBgUrlInput').value = '';
           touchNode(node);
           updateInspectorPreviewCard(node);
-          saveToStorage({ sync: true });
+          saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
           showToast('Background picture removed');
         });
         document.getElementById('cardBgOpacitySlider').addEventListener('input', (e) => {
@@ -2551,7 +2748,7 @@
           node.bgOpacity = Math.min(95, Math.max(10, Number(e.target.value) || 35)) / 100;
           touchNode(node);
           updateInspectorPreviewCard(node);
-          saveToStorage({ sync: true });
+          saveToStorage({ sync: true, delayMs: DEBOUNCE_EDIT_MS });
         });
 
         let quickMode = 'existing';
@@ -2593,8 +2790,8 @@
               name: newName,
               category: newCat,
               role: newCat === 'person' ? document.getElementById('quickNewRoleSelect').value : undefined,
-              x: srcNode.x + Math.cos(angle) * 145,
-              y: srcNode.y + Math.sin(angle) * 145,
+              x: srcNode.x + Math.cos(angle) * SPRING_REST_LENGTH,
+              y: srcNode.y + Math.sin(angle) * SPRING_REST_LENGTH,
               updatedAt: Date.now()
             });
             state.nodes.push(created);
@@ -2610,8 +2807,8 @@
             updatedAt: Date.now()
           }));
           document.getElementById('quickLinkLabelInput').value = '';
-          state.simEnergy = Math.max(state.simEnergy, 0.5);
-          saveToStorage({ sync: true });
+          wakeSimulation(0.75);
+          saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
           renderInspectorConnections(srcNode.id);
           showToast('Quick link added');
         });
@@ -2627,14 +2824,19 @@
             state.nodes = state.nodes.filter(n => n.id !== node.id);
             state.edges = state.edges.filter(ed => ed.source !== node.id && ed.target !== node.id);
             closeInspector();
-            saveToStorage({ sync: true });
+            saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
             showToast('Entry deleted');
           });
         });
 
         document.getElementById('edgeLabelInput').addEventListener('input', (e) => {
           const edge = state.edges.find(ed => ed.id === state.selectedEdgeId);
-          if (edge) { edge.label = e.target.value; touchEdge(edge); saveToStorage({ sync: true }); }
+          if (edge) {
+            edge.label = e.target.value;
+            computeEdgeMetrics(edge);
+            touchEdge(edge);
+            saveToStorage({ sync: true, delayMs: DEBOUNCE_EDIT_MS });
+          }
         });
         document.getElementById('edgeToneSelect').addEventListener('change', (e) => {
           const edge = state.edges.find(ed => ed.id === state.selectedEdgeId);
@@ -2642,19 +2844,19 @@
             edge.tone = e.target.value;
             touchEdge(edge);
             document.getElementById('inspectorCatDot').style.backgroundColor = (TONES[edge.tone] || TONES.neutral).stroke;
-            saveToStorage({ sync: true });
+            saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
           }
         });
         document.getElementById('edgeNotesInput').addEventListener('input', (e) => {
           const edge = state.edges.find(ed => ed.id === state.selectedEdgeId);
-          if (edge) { edge.notes = e.target.value; touchEdge(edge); saveToStorage({ sync: true }); }
+          if (edge) { edge.notes = e.target.value; touchEdge(edge); saveToStorage({ sync: true, delayMs: DEBOUNCE_EDIT_MS }); }
         });
         document.getElementById('btnFlipEdge').addEventListener('click', () => {
           const edge = state.edges.find(ed => ed.id === state.selectedEdgeId);
           if (!edge || edge.bidirectional) return;
           const tmp = edge.source; edge.source = edge.target; edge.target = tmp;
           touchEdge(edge);
-          saveToStorage({ sync: true });
+          saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
           openEdgeInspector(edge.id);
           showToast('Direction flipped');
         });
@@ -2663,7 +2865,7 @@
           if (edge && edge.bidirectional) {
             edge.bidirectional = false;
             touchEdge(edge);
-            saveToStorage({ sync: true });
+            saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
             openEdgeInspector(edge.id);
             showToast('Single-sided arrow selected');
           }
@@ -2673,7 +2875,7 @@
           if (edge && !edge.bidirectional) {
             edge.bidirectional = true;
             touchEdge(edge);
-            saveToStorage({ sync: true });
+            saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
             openEdgeInspector(edge.id);
             showToast('Double-sided arrow selected');
           }
@@ -2684,12 +2886,13 @@
             recordDeleted(edge.id);
             state.edges = state.edges.filter(ed => ed.id !== edge.id);
             closeInspector();
-            saveToStorage({ sync: true });
+            saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
             showToast('Connection deleted');
           }
         });
 
         canvas.addEventListener('pointerdown', (e) => {
+          markUserActive();
           state.cameraAnim = null;
           const world = screenToWorld(e.clientX, e.clientY);
           state.mouseWorld = world;
@@ -2701,6 +2904,7 @@
               if (!state.linkSourceId) {
                 state.linkSourceId = hitNode.id;
                 document.getElementById('linkModeBannerText').innerHTML = `Link Mode: Select the <strong class="underline">Target</strong> node to link from <strong>${escapeHtml(hitNode.name)}</strong>...`;
+                requestRender();
               } else if (state.linkSourceId !== hitNode.id) openForgeLinkModal(state.linkSourceId, hitNode.id);
               return;
             }
@@ -2712,6 +2916,7 @@
             state.dragStartWorld = { x: hitNode.x, y: hitNode.y };
             canvas.setPointerCapture(e.pointerId);
             canvas.style.cursor = 'grabbing';
+            requestRender();
             return;
           }
 
@@ -2732,6 +2937,7 @@
               node.x = world.x;
               node.y = world.y;
               node.pinned = true;
+              wakeSimulation(0.35);
             }
             return;
           }
@@ -2739,12 +2945,21 @@
             state.pointerMoved = true;
             state.camera.x = e.clientX - state.panOrigin.x;
             state.camera.y = e.clientY - state.panOrigin.y;
+            requestRender();
             return;
           }
+          if (state.linkMode) {
+            requestRender();
+          }
           const hoveredNode = hitTestNode(world.x, world.y);
-          state.hoveredNodeId = hoveredNode ? hoveredNode.id : null;
-          state.hoveredEdgeId = hoveredNode ? null : hitTestEdge(world.x, world.y);
-          canvas.style.cursor = state.linkMode ? 'crosshair' : ((state.hoveredNodeId || state.hoveredEdgeId) ? 'pointer' : 'grab');
+          const nextHoverNodeId = hoveredNode ? hoveredNode.id : null;
+          const nextHoverEdgeId = hoveredNode ? null : hitTestEdge(world.x, world.y);
+          if (nextHoverNodeId !== state.hoveredNodeId || nextHoverEdgeId !== state.hoveredEdgeId) {
+            state.hoveredNodeId = nextHoverNodeId;
+            state.hoveredEdgeId = nextHoverEdgeId;
+            canvas.style.cursor = state.linkMode ? 'crosshair' : ((state.hoveredNodeId || state.hoveredEdgeId) ? 'pointer' : 'grab');
+            requestRender();
+          }
         });
 
         canvas.addEventListener('pointerup', (e) => {
@@ -2757,7 +2972,8 @@
           if (wasDraggingNode && state.pointerMoved) {
             const movedNode = state.nodes.find(n => n.id === draggedId);
             if (movedNode) touchNode(movedNode);
-            saveToStorage({ sync: true });
+            wakeSimulation(0.3);
+            saveToStorage({ sync: true, delayMs: DEBOUNCE_EDIT_MS });
             return;
           }
           if (!state.pointerMoved && !state.linkMode) {
@@ -2779,6 +2995,7 @@
           state.camera.x = mx - (mx - state.camera.x) * ratio;
           state.camera.y = my - (my - state.camera.y) * ratio;
           state.camera.scale = nextScale;
+          requestRender();
         }, { passive: false });
 
         let pinchStartDist = 0, pinchStartScale = 1;
@@ -2802,6 +3019,7 @@
             state.camera.x = midX - (midX - state.camera.x) * ratio;
             state.camera.y = midY - (midY - state.camera.y) * ratio;
             state.camera.scale = nextScale;
+            requestRender();
           }
         }, { passive: false });
 
@@ -2819,11 +3037,30 @@
           catBar.querySelectorAll('.cat-label').forEach(el => el.classList.add('hidden'));
           catBar.querySelectorAll('.cat-pill').forEach(btn => { btn.classList.remove('px-2.5'); btn.classList.add('px-2'); });
         }
+        requestRender();
+      }
+
+      function hasActiveVisualAnimation() {
+        if (state.isSimAwake || state.cameraAnim || state.draggingNodeId || state.isPanning || state.linkMode) return true;
+        if (state.selectedNodeId || state.selectedEdgeId || state.hoveredEdgeId) return true;
+        return state.edges.some(e => e.tone === 'secret');
       }
 
       function mainLoop(now) {
-        stepCameraAnimation(now);
-        if (state.viewMode === 'web') { stepForceLayout(now); renderCanvas(now); }
+        if (state.cameraAnim) {
+          stepCameraAnimation(now);
+          state.renderRequested = true;
+        }
+        if (state.viewMode === 'web') {
+          if (state.isSimAwake) {
+            stepForceLayout();
+            state.renderRequested = true;
+          }
+          if (state.renderRequested || hasActiveVisualAnimation()) {
+            state.renderRequested = false;
+            renderCanvas(now);
+          }
+        }
         requestAnimationFrame(mainLoop);
       }
 
@@ -2840,6 +3077,7 @@
           await pullLatestFromD1({ silent: true, forceFull: true });
           startCollaboratorPolling();
         }
+        wakeSimulation(0.5);
         fitAndRecenterCamera(true);
         requestAnimationFrame(mainLoop);
       }
