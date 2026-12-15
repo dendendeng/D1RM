@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="color-scheme" content="dark" />
+  <title>D壹 - Collaborative Campaign Relationship Mapper</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Serif TC for crisp Traditional Chinese '壹' -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serifTc: ['"Noto Serif TC"', '"Songti TC"', '"PMingLiU"', 'serif'],
+          },
+          colors: {
+            indigoBg: '#0b0d2b',
+            indigoPanel: '#141742',
+            indigoCard: '#1b1f54',
+            indigoControl: '#23286b',
+            indigoHover: '#2d3382',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: #0b0d2b;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Strictly zero glow, zero drop-shadow, zero filter on D20 + 壹 Emblem */
+    .d20-emblem-wrap,
+    .d20-emblem-wrap * {
+      filter: none !important;
+      text-shadow: none !important;
+      box-shadow: none !important;
+    }
+    .d20-yi-text {
+      font-family: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
+      font-weight: 900;
+      fill: #ffffff;
+    }
+
+    /* Layered Deep Indigo Surfaces & Crisp Borders */
+    .indigo-panel {
+      background-color: #141742;
+      border: 1px solid rgba(129, 140, 248, 0.32);
+    }
+    .indigo-card {
+      background-color: #1b1f54;
+      border: 1px solid rgba(129, 140, 248, 0.32);
+    }
+    .indigo-control {
+      background-color: #23286b;
+      border: 1px solid rgba(129, 140, 248, 0.32);
+      color: #ffffff;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .indigo-control:hover {
+      background-color: #2d3382;
+      border-color: rgba(255, 255, 255, 0.55);
+    }
+    .indigo-control-active {
+      background-color: #2d3382;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      color: #ffffff;
+    }
+
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.48) !important;
+    }
+
+    /* Deep Astral Indigo Backdrop matching the Mapper Canvas */
+    .astral-backdrop {
+      background-color: #0b0d2b;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(45, 51, 130, 0.32) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(35, 40, 107, 0.30) 0%, transparent 52%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    }
+  </style>
+</head>
+<body class="astral-backdrop flex flex-col justify-between selection:bg-indigoControl selection:text-white">
+
+  <!-- ==================== TOP BAR ==================== -->
+  <header class="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-2 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-3 group">
+      <div class="d20-emblem-wrap shrink-0 flex items-center justify-center">
+        <svg class="w-10 h-10 sm:w-11 sm:h-11" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M 50 7 L 87 28.5 L 87 71.5 L 50 93 L 13 71.5 L 13 28.5 Z" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+          <path d="M 50 20 L 22 67.5 L 78 67.5 Z" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+          <line x1="50" y1="7" x2="50" y2="20" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" />
+          <line x1="13" y1="28.5" x2="50" y2="20" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" />
+          <line x1="87" y1="28.5" x2="50" y2="20" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" />
+          <line x1="13" y1="28.5" x2="22" y2="67.5" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" />
+          <line x1="13" y1="71.5" x2="22" y2="67.5" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" />
+          <line x1="87" y1="28.5" x2="78" y2="67.5" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" />
+          <line x1="87" y1="71.5" x2="78" y2="67.5" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" />
+          <line x1="22" y1="67.5" x2="50" y2="93" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" />
+          <line x1="78" y1="67.5" x2="50" y2="93" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" />
+          <text x="50" y="50" dy="1" text-anchor="middle" dominant-baseline="central" font-size="31" class="d20-yi-text">壹</text>
+        </svg>
+      </div>
+      <div>
+        <div class="text-sm sm:text-base font-extrabold tracking-tight text-white">D壹 Campaign Mapper</div>
+        <div class="text-[11px] text-white/70">Cloudflare D1 Live Synced Relationship Web</div>
+      </div>
+    </a>
+
+    <!-- 5 Category Legend Pills -->
+    <div class="hidden md:flex items-center gap-2 indigo-panel px-3 py-1.5 rounded-full text-[11px] font-semibold text-white/90">
+      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#ff3b7f]"></span>People</span>
+      <span class="text-white/25">•</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#00d285]"></span>Places</span>
+      <span class="text-white/25">•</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#ffb703]"></span>Missions</span>
+      <span class="text-white/25">•</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#9d4edd]"></span>Factions</span>
+      <span class="text-white/25">•</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#00b4d8]"></span>Items</span>
+    </div>
+  </header>
+
+  <!-- ==================== HERO & CREATE / JOIN CARDS ==================== -->
+  <main class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 flex-1 flex flex-col justify-center">
+    
+    <!-- Hero Title -->
+    <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10 space-y-3">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigoPanel border border-white/20 text-[11px] font-semibold text-white/90">
+        <span class="w-2 h-2 rounded-full bg-[#00d285]"></span>
+        <span>Multi-User Collaborative Worldbuilding</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+        Chart Your Campaign Web Together
+      </h1>
+      <p class="text-xs sm:text-sm text-white/75 leading-relaxed">
+        Create a shared campaign room or join your party with a room code. Every new entry, link, note, and node position syncs automatically to Cloudflare D1 when edited.
+      </p>
+    </div>
+
+    <!-- Error / Status Alert Banner -->
+    <div id="alertBanner" class="hidden max-w-3xl mx-auto w-full mb-5 indigo-panel border-[#ff3b7f] px-4 py-3 rounded-2xl flex items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#ff3b7f] shrink-0"></span>
+        <span id="alertBannerText" class="text-white font-medium">Room not found.</span>
+      </div>
+      <button id="btnCloseAlert" type="button" class="text-white/75 hover:text-white font-bold px-1.5">✕</button>
+    </div>
+
+    <!-- Two-Column Create / Join Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-3xl mx-auto w-full">
+      
+      <!-- CARD 1: CREATE NEW MAPPER -->
+      <section class="indigo-panel rounded-2xl p-6 flex flex-col justify-between shadow-2xl">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="w-10 h-10 rounded-xl bg-indigoCard border border-white/25 flex items-center justify-center">
+              <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-md bg-indigoCard border border-white/20 text-[10px] font-bold uppercase tracking-wider text-white/85">New Room</span>
+          </div>
+
+          <div>
+            <h2 class="text-lg font-bold text-white">Create Campaign Map</h2>
+            <p class="text-xs text-white/75 mt-1 leading-relaxed">
+              Generate a fresh blank relationship canvas with a unique 6-character invite code for your players and co-DMs.
+            </p>
+          </div>
+
+          <form id="createRoomForm" class="space-y-3 pt-1">
+            <div>
+              <label for="campaignTitleInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
+                Campaign Name (Optional)
+              </label>
+              <input
+                id="campaignTitleInput"
+                type="text"
+                maxlength="40"
+                placeholder="e.g. Curse of Strahd, Arc 2"
+                class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition"
+              />
+            </div>
+
+            <button
+              id="btnCreateRoom"
+              type="submit"
+              class="w-full indigo-control-active hover:bg-indigoHover py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>Create &amp; Enter Mapper</span>
+              <span>→</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- CARD 2: JOIN EXISTING MAPPER -->
+      <section class="indigo-panel rounded-2xl p-6 flex flex-col justify-between shadow-2xl">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="w-10 h-10 rounded-xl bg-indigoCard border border-white/25 flex items-center justify-center">
+              <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-md bg-indigoCard border border-white/20 text-[10px] font-bold uppercase tracking-wider text-white/85">Collaborate</span>
+          </div>
+
+          <div>
+            <h2 class="text-lg font-bold text-white">Join Existing Map</h2>
+            <p class="text-xs text-white/75 mt-1 leading-relaxed">
+              Enter a 6-character room code or paste an invite link shared by your Game Master to collaborate live.
+            </p>
+          </div>
+
+          <form id="joinRoomForm" class="space-y-3 pt-1">
+            <div>
+              <label for="joinCodeInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
+                Room Code or Invite Link *
+              </label>
+              <input
+                id="joinCodeInput"
+                type="text"
+                required
+                placeholder="e.g. A7K9M2"
+                class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold tracking-widest uppercase text-white outline-none transition"
+              />
+            </div>
+
+            <button
+              id="btnJoinRoom"
+              type="submit"
+              class="w-full indigo-control py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>Join Campaign Room</span>
+              <span>→</span>
+            </button>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <!-- RECENT ROOMS SECTION (Stored locally in browser for quick 1-click return) -->
+    <section id="recentRoomsSection" class="hidden max-w-3xl mx-auto w-full mt-7 space-y-2.5">
+      <div class="flex items-center justify-between px-1">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-white/80">Recent Campaign Rooms</h3>
+        <span class="text-[11px] text-white/55">Click to rejoin</span>
+      </div>
+      <div id="recentRoomsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 text-center text-[11px] text-white/55">
+    Powered by Cloudflare Pages &amp; D1 • Data syncs automatically upon entry or link updates
+  </footer>
+
+  <!-- ==================== HOME PAGE LOGIC ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const RECENT_ROOMS_KEY = 'dnd_yi_recent_rooms_v1';
+      const MAPPER_PAGE = 'd_campaign_relationship_mapper.html';
+
+      // Extract clean 6-char room code even if user pastes a full invite URL
+      function extractRoomCode(rawInput) {
+        const trimmed = String(rawInput || '').trim();
+        if (!trimmed) return '';
+        try {
+          if (trimmed.includes('://') || trimmed.includes('room=')) {
+            const url = new URL(trimmed.startsWith('http') ? trimmed : 'https://placeholder.local/' + trimmed.replace(/^\/+/, ''));
+            const param = url.searchParams.get('room');
+            if (param) return param.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+          }
+        } catch (_) {
+          // Fall back to direct sanitization
+        }
+        return trimmed.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+      }
+
+      // Generate readable 6-character code without ambiguous 0/O/1/I/L characters
+      function generateLocalRoomCode() {
+        const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 6; i++) {
+          code += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return code;
+      }
+
+      function getRecentRooms() {
+        try {
+          const raw = localStorage.getItem(RECENT_ROOMS_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveRecentRoom(code, title) {
+        const cleanCode = extractRoomCode(code);
+        if (!cleanCode) return;
+        const existing = getRecentRooms().filter(r => r.code !== cleanCode);
+        existing.unshift({
+          code: cleanCode,
+          title: (title || 'Untitled Campaign').trim() || 'Untitled Campaign',
+          lastVisited: Date.now()
+        });
+        try {
+          localStorage.setItem(RECENT_ROOMS_KEY, JSON.stringify(existing.slice(0, 8)));
+        } catch (_) {}
+      }
+
+      function removeRecentRoom(code) {
+        const updated = getRecentRooms().filter(r => r.code !== code);
+        try {
+          localStorage.setItem(RECENT_ROOMS_KEY, JSON.stringify(updated));
+        } catch (_) {}
+        renderRecentRooms();
+      }
+
+      function showAlert(msg) {
+        const banner = document.getElementById('alertBanner');
+        const text = document.getElementById('alertBannerText');
+        text.textContent = msg;
+        banner.classList.remove('hidden');
+      }
+
+      function hideAlert() {
+        document.getElementById('alertBanner').classList.add('hidden');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderRecentRooms() {
+        const rooms = getRecentRooms();
+        const section = document.getElementById('recentRoomsSection');
+        const grid = document.getElementById('recentRoomsGrid');
+
+        if (rooms.length === 0) {
+          section.classList.add('hidden');
+          return;
+        }
+
+        section.classList.remove('hidden');
+        grid.innerHTML = rooms.map(r => {
+          const dateStr = new Date(r.lastVisited).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+          return `
+            <div class="indigo-card hover:border-white/60 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 transition">
+              <a href="${MAPPER_PAGE}?room=${encodeURIComponent(r.code)}" class="flex-1 min-w-0 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-white truncate">${escapeHtml(r.title)}</div>
+                  <div class="text-[10px] text-white/65">Last opened ${escapeHtml(dateStr)}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-md bg-indigoPanel border border-white/25 font-mono text-xs font-bold tracking-wider text-white shrink-0">
+                  ${escapeHtml(r.code)}
+                </span>
+              </a>
+              <button type="button" data-remove-room="${escapeHtml(r.code)}" title="Remove from list" class="text-white/55 hover:text-white text-xs font-bold px-1.5 py-1">✕</button>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-remove-room]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            removeRecentRoom(btn.getAttribute('data-remove-room'));
+          });
+        });
+      }
+
+      // CREATE ROOM HANDLER
+      document.getElementById('createRoomForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideAlert();
+
+        const btn = document.getElementById('btnCreateRoom');
+        const titleInput = document.getElementById('campaignTitleInput');
+        const title = titleInput.value.trim() || 'Untitled Campaign';
+
+        btn.disabled = true;
+        btn.innerHTML = '<span>Creating Room...</span>';
+
+        try {
+          const res = await fetch('/api/rooms', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title })
+          });
+
+          if (!res.ok) {
+            throw new Error('API returned ' + res.status);
+          }
+
+          const created = await res.json();
+          const code = extractRoomCode(created.code);
+          saveRecentRoom(code, created.title || title);
+          window.location.href = `${MAPPER_PAGE}?room=${encodeURIComponent(code)}`;
+        } catch (err) {
+          // Graceful fallback when previewing static HTML locally without Cloudflare Functions running yet
+          const fallbackCode = generateLocalRoomCode();
+          saveRecentRoom(fallbackCode, title);
+          window.location.href = `${MAPPER_PAGE}?room=${encodeURIComponent(fallbackCode)}&local=1`;
+        }
+      });
+
+      // JOIN ROOM HANDLER
+      document.getElementById('joinRoomForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideAlert();
+
+        const btn = document.getElementById('btnJoinRoom');
+        const rawVal = document.getElementById('joinCodeInput').value;
+        const code = extractRoomCode(rawVal);
+
+        if (!code || code.length < 4) {
+          showAlert('Please enter a valid room code or invite link.');
+          return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<span>Checking Room...</span>';
+
+        try {
+          const res = await fetch(`/api/rooms/${encodeURIComponent(code)}`);
+          if (res.status === 404) {
+            showAlert(`Room "${code}" does not exist. Check the code or create a new campaign map.`);
+            btn.disabled = false;
+            btn.innerHTML = '<span>Join Campaign Room</span><span>→</span>';
+            return;
+          }
+          if (!res.ok) {
+            throw new Error('Server error ' + res.status);
+          }
+
+          const roomData = await res.json();
+          saveRecentRoom(code, roomData.title || `Campaign ${code}`);
+          window.location.href = `${MAPPER_PAGE}?room=${encodeURIComponent(code)}`;
+        } catch (err) {
+          // If running purely locally without Cloudflare backend, allow entering the room code locally
+          saveRecentRoom(code, `Campaign ${code}`);
+          window.location.href = `${MAPPER_PAGE}?room=${encodeURIComponent(code)}&local=1`;
+        }
+      });
+
+      document.getElementById('btnCloseAlert').addEventListener('click', hideAlert);
+
+      // Check if redirected back with ?error=not_found
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('error') === 'not_found') {
+        const missingCode = params.get('code') || '';
+        showAlert(`Campaign room ${missingCode ? '"' + missingCode + '"' : ''} was not found.`);
+      }
+
+      renderRecentRooms();
+    })();
+  </script>
+</body>
+</html>
