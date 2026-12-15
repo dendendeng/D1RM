@@ -645,14 +645,15 @@
       const ROOM_CODE = (urlParams.get('room') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
       const STORAGE_KEY = ROOM_CODE ? `dnd_yi_campaign_room_${ROOM_CODE}` : 'dnd_yi_campaign_v1';
 
-      // Layout & Box Constants
+      // Layout & Spacious Box Constants
       const MAX_NAME_LENGTH = 24;
       const MAX_STATUS_LENGTH = 20;
       const MAX_NAME_PILL_WIDTH = 176;
       const MAX_STATUS_PILL_WIDTH = 140;
-      const BOX_PAD_X = 16;
-      const BOX_PAD_Y = 14;
-      const SPRING_REST_LENGTH = 245;
+      const BOX_PAD_X = 28;
+      const BOX_PAD_Y = 24;
+      const SPRING_REST_LENGTH = 330;
+      const SPRING_SLACK_BAND = 150;
 
       // Adaptive D1 Sync Constants
       const TOMBSTONE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -1062,7 +1063,7 @@
 
         if (changedFromRemote) {
           syncState.lastActivityAt = Date.now();
-          wakeSimulation(0.35);
+          wakeSimulation();
           if (!options.silent) showToast('Synced update from party');
         }
         return { changedFromRemote };
@@ -1179,7 +1180,7 @@
         mouseWorld: { x: 0, y: 0 },
         camera: { x: 0, y: 0, scale: 1 },
         cameraAnim: null,
-        clearFrames: 0,
+        lastActionAt: 0,
         isSimAwake: false,
         edgesSettling: false,
         renderRequested: true,
@@ -1258,7 +1259,7 @@
       }
 
       function wakeSimulation() {
-        state.clearFrames = 0;
+        state.lastActionAt = performance.now();
         state.isSimAwake = true;
         requestRender();
       }
@@ -1391,7 +1392,7 @@
         overlay.classList.toggle('hidden', !(state.nodes.length === 0 && state.viewMode === 'web'));
       }
 
-      // Smooth proportional 2D bounding-box separation (returns whether any clash remains)
+      // Smooth proportional 2D bounding-box separation with generous spacing
       function resolveBoxCollisions() {
         const nodes = state.nodes;
         const count = nodes.length;
@@ -1417,10 +1418,10 @@
               let pushY = 0;
               if (overlapX < overlapY) {
                 const dir = boxA.cx <= boxB.cx ? -1 : 1;
-                pushX = dir * (overlapX * 0.42);
+                pushX = dir * (overlapX * 0.45);
               } else {
                 const dir = boxA.cy <= boxB.cy ? -1 : 1;
-                pushY = dir * (overlapY * 0.42);
+                pushY = dir * (overlapY * 0.45);
               }
 
               const aDrag = state.draggingNodeId === a.id;
@@ -1429,22 +1430,22 @@
               if (aDrag && !bDrag) {
                 b.x -= pushX * 2;
                 b.y -= pushY * 2;
-                b.vx = b.vx * 0.5 - pushX * 0.16;
-                b.vy = b.vy * 0.5 - pushY * 0.16;
+                b.vx = b.vx * 0.55 - pushX * 0.16;
+                b.vy = b.vy * 0.55 - pushY * 0.16;
               } else if (bDrag && !aDrag) {
                 a.x += pushX * 2;
                 a.y += pushY * 2;
-                a.vx = a.vx * 0.5 + pushX * 0.16;
-                a.vy = a.vy * 0.5 + pushY * 0.16;
+                a.vx = a.vx * 0.55 + pushX * 0.16;
+                a.vy = a.vy * 0.55 + pushY * 0.16;
               } else if (!aDrag && !bDrag) {
                 a.x += pushX;
                 a.y += pushY;
                 b.x -= pushX;
                 b.y -= pushY;
-                a.vx = a.vx * 0.55 + pushX * 0.14;
-                a.vy = a.vy * 0.55 + pushY * 0.14;
-                b.vx = b.vx * 0.55 - pushX * 0.14;
-                b.vy = b.vy * 0.55 - pushY * 0.14;
+                a.vx = a.vx * 0.6 + pushX * 0.14;
+                a.vy = a.vy * 0.6 + pushY * 0.14;
+                b.vx = b.vx * 0.6 - pushX * 0.14;
+                b.vy = b.vy * 0.6 - pushY * 0.14;
               }
             }
           }
@@ -1452,29 +1453,31 @@
         return hasClash;
       }
 
-      // Settle-and-sleep physics with progressive coast-down once clashes clear
-      function stepForceLayout() {
+      // Spacious, anti-sticky physics with zero inter-group attraction and gradual idle coast-down
+      function stepForceLayout(now = performance.now()) {
         const nodes = state.nodes;
         if (nodes.length === 0) {
           state.isSimAwake = false;
-          state.clearFrames = 0;
           return;
         }
 
+        if (state.draggingNodeId) {
+          state.lastActionAt = now;
+        }
+
         const hasClash = resolveBoxCollisions();
-        state.clearFrames = hasClash ? 0 : (state.clearFrames + 1);
+        if (hasClash) {
+          // Keep gently active while resolving overlapping boxes
+          state.lastActionAt = Math.max(state.lastActionAt, now - 350);
+        }
 
-        // Once boxes are no longer clashing, smoothly attenuate forces and tighten damping over ~40 frames
-        const coastProgress = hasClash ? 0 : Math.min(1, state.clearFrames / 40);
-        const forceAttenuation = 1 - coastProgress;
+        // Smooth idle envelope: after 450ms of no user action, gradually taper forces to 0 over ~2.75s
+        const noActionMs = Math.max(0, now - state.lastActionAt);
+        const idleProgress = Math.min(1, Math.max(0, (noActionMs - 450) / 2750));
+        const activityEnvelope = Math.pow(1 - idleProgress, 1.8);
 
-        if (forceAttenuation > 0.01) {
-          let sumX = 0, sumY = 0;
-          for (let i = 0; i < nodes.length; i++) { sumX += nodes[i].x; sumY += nodes[i].y; }
-          const centerX = sumX / nodes.length;
-          const centerY = sumY / nodes.length;
-
-          // Pairwise soft repulsion for breathing room
+        if (activityEnvelope > 0.01) {
+          // Generous pairwise repulsion (no global centroid pull so separate groups never attract)
           for (let i = 0; i < nodes.length; i++) {
             const a = nodes[i];
             const mA = a._metrics || computeNodeMetrics(a);
@@ -1490,9 +1493,9 @@
                 distSq = dx * dx + dy * dy;
               }
               const dist = Math.sqrt(distSq);
-              const reach = Math.max(330, mA.halfW + mB.halfW + 40);
+              const reach = Math.max(440, mA.halfW + mB.halfW + 130);
               if (dist < reach) {
-                const force = Math.min(10, 14000 / distSq) * forceAttenuation;
+                const force = Math.min(12, 24000 / distSq) * activityEnvelope;
                 const fx = (dx / dist) * force;
                 const fy = (dy / dist) * force;
                 a.vx -= fx; a.vy -= fy;
@@ -1501,7 +1504,7 @@
             }
           }
 
-          // Harmonized springs: rest length always exceeds combined box half-widths so springs never cause clashes
+          // Slack-band springs: zero pull inside [minSpan, maxSpan] so connected nodes never feel sticky
           const nodeMap = new Map(nodes.map(n => [n.id, n]));
           state.edges.forEach(edge => {
             const s = nodeMap.get(edge.source);
@@ -1512,27 +1515,31 @@
             const dx = t.x - s.x;
             const dy = t.y - s.y;
             const dist = Math.max(1, Math.sqrt(dx * dx + dy * dy));
-            const extraSpan = ((edge._labelW || 60) > 100) ? 30 : 0;
-            const minClearSpan = mS.halfW + mT.halfW + 44;
-            const restLen = Math.max(SPRING_REST_LENGTH + extraSpan, minClearSpan);
-            const diff = dist - restLen;
-            if (Math.abs(diff) > 6) {
-              const fx = (dx / dist) * diff * 0.012 * forceAttenuation;
-              const fy = (dy / dist) * diff * 0.012 * forceAttenuation;
+            const extraSpan = ((edge._labelW || 60) > 100) ? 35 : 0;
+            const minSpan = Math.max(SPRING_REST_LENGTH + extraSpan, mS.halfW + mT.halfW + 95);
+            const maxSpan = minSpan + SPRING_SLACK_BAND;
+
+            let diff = 0;
+            let stiffness = 0;
+            if (dist < minSpan) {
+              diff = dist - minSpan;
+              stiffness = 0.014;
+            } else if (dist > maxSpan) {
+              diff = dist - maxSpan;
+              stiffness = 0.0055;
+            }
+
+            if (diff !== 0) {
+              const fx = (dx / dist) * diff * stiffness * activityEnvelope;
+              const fy = (dy / dist) * diff * stiffness * activityEnvelope;
               s.vx += fx; s.vy += fy;
               t.vx -= fx; t.vy -= fy;
             }
           });
-
-          nodes.forEach(n => {
-            if (n.id === state.draggingNodeId || n.pinned) return;
-            n.vx += (centerX - n.x) * 0.0011 * forceAttenuation;
-            n.vy += (centerY - n.y) * 0.0011 * forceAttenuation;
-          });
         }
 
-        // Progressive velocity damping ("debounce"): smoothly glides to 0 once no clashes remain
-        const damping = hasClash ? 0.78 : (0.88 - coastProgress * 0.24);
+        // Progressive velocity friction so nodes visibly glide to a gentle stop when idle
+        const baseDamping = 0.86 - idleProgress * 0.30;
         let maxSpeed = 0;
 
         nodes.forEach(n => {
@@ -1541,7 +1548,7 @@
             n.vy = 0;
             return;
           }
-          const nodeDamp = n.pinned ? Math.min(damping, 0.55) : damping;
+          const nodeDamp = n.pinned ? Math.min(baseDamping, 0.56) : baseDamping;
           n.vx *= nodeDamp;
           n.vy *= nodeDamp;
           n.x += n.vx;
@@ -1551,9 +1558,8 @@
         });
 
         const stillClashing = resolveBoxCollisions();
-        if (stillClashing) state.clearFrames = 0;
 
-        if (!state.draggingNodeId && !stillClashing && maxSpeed < 0.04 && state.clearFrames >= 32) {
+        if (!state.draggingNodeId && !stillClashing && idleProgress >= 0.92 && maxSpeed < 0.035) {
           nodes.forEach(n => { n.vx = 0; n.vy = 0; });
           state.isSimAwake = false;
           saveToStorage({ sync: false });
@@ -1741,7 +1747,6 @@
           }
         }
 
-        // Low-pass filter target anchor positions so lines never snap or twitch
         let anySettling = false;
         boxes.forEach(item => {
           const e = item.edge;
@@ -2583,8 +2588,8 @@
           const rect = canvas.getBoundingClientRect();
           const created = sanitizeNode({
             name, category, role: category === 'person' ? state.newModalRole : undefined, status, tags, notes,
-            x: (rect.width * 0.5 - state.camera.x) / state.camera.scale + (Math.random() - 0.5) * 90,
-            y: (rect.height * 0.5 - state.camera.y) / state.camera.scale + (Math.random() - 0.5) * 90,
+            x: (rect.width * 0.5 - state.camera.x) / state.camera.scale + (Math.random() - 0.5) * 110,
+            y: (rect.height * 0.5 - state.camera.y) / state.camera.scale + (Math.random() - 0.5) * 110,
             updatedAt: Date.now()
           });
 
@@ -2842,8 +2847,8 @@
               name: newName,
               category: newCat,
               role: newCat === 'person' ? document.getElementById('quickNewRoleSelect').value : undefined,
-              x: srcNode.x + Math.cos(angle) * SPRING_REST_LENGTH,
-              y: srcNode.y + Math.sin(angle) * SPRING_REST_LENGTH,
+              x: srcNode.x + Math.cos(angle) * (SPRING_REST_LENGTH + 40),
+              y: srcNode.y + Math.sin(angle) * (SPRING_REST_LENGTH + 40),
               updatedAt: Date.now()
             });
             state.nodes.push(created);
@@ -3105,7 +3110,7 @@
         }
         if (state.viewMode === 'web') {
           if (state.isSimAwake) {
-            stepForceLayout();
+            stepForceLayout(now);
             state.renderRequested = true;
           }
           if (state.renderRequested || hasActiveVisualAnimation()) {
