@@ -157,7 +157,7 @@
         Chart Your Campaign Web Together
       </h1>
       <p class="text-xs sm:text-sm text-white/75 leading-relaxed">
-        Create a shared campaign room or join your party with a room code. Every new entry, link, note, and node position syncs automatically to Cloudflare D1 when edited.
+        Create a password-protected campaign room or join your party with a room code. Every new entry, link, note, and node position syncs automatically to Cloudflare D1 when edited.
       </p>
     </div>
 
@@ -189,7 +189,7 @@
           <div>
             <h2 class="text-lg font-bold text-white">Create Campaign Map</h2>
             <p class="text-xs text-white/75 mt-1 leading-relaxed">
-              Generate a fresh blank relationship canvas with a unique 6-character invite code for your players and co-DMs.
+              Generate a fresh relationship canvas protected by a room password and a unique 6-character invite code.
             </p>
           </div>
 
@@ -202,9 +202,32 @@
                 id="campaignTitleInput"
                 type="text"
                 maxlength="40"
-                placeholder="e.g. Curse of Strahd, Arc 2"
+                placeholder="e.g. Icewind Dale, Arc 2"
                 class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition"
               />
+            </div>
+
+            <div>
+              <label for="campaignPasswordInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
+                Campaign Password *
+              </label>
+              <div class="relative">
+                <input
+                  id="campaignPasswordInput"
+                  type="password"
+                  required
+                  maxlength="64"
+                  placeholder="Set a password for players to join"
+                  class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl pl-3.5 pr-12 py-2.5 text-sm text-white outline-none transition"
+                />
+                <button
+                  type="button"
+                  data-toggle-pw="campaignPasswordInput"
+                  class="toggle-pw-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-white/70 hover:text-white px-1.5 py-0.5"
+                >
+                  Show
+                </button>
+              </div>
             </div>
 
             <button
@@ -237,7 +260,7 @@
           <div>
             <h2 class="text-lg font-bold text-white">Join Existing Map</h2>
             <p class="text-xs text-white/75 mt-1 leading-relaxed">
-              Enter a 6-character room code or paste an invite link shared by your Game Master to collaborate live.
+              Enter the 6-character room code (or paste an invite link) and the campaign password to collaborate live.
             </p>
           </div>
 
@@ -255,6 +278,28 @@
               />
             </div>
 
+            <div>
+              <label for="joinPasswordInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
+                Campaign Password *
+              </label>
+              <div class="relative">
+                <input
+                  id="joinPasswordInput"
+                  type="password"
+                  maxlength="64"
+                  placeholder="Enter room password"
+                  class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl pl-3.5 pr-12 py-2.5 text-sm text-white outline-none transition"
+                />
+                <button
+                  type="button"
+                  data-toggle-pw="joinPasswordInput"
+                  class="toggle-pw-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-white/70 hover:text-white px-1.5 py-0.5"
+                >
+                  Show
+                </button>
+              </div>
+            </div>
+
             <button
               id="btnJoinRoom"
               type="submit"
@@ -268,11 +313,11 @@
       </section>
     </div>
 
-    <!-- RECENT ROOMS SECTION (Stored locally in browser for quick 1-click return) -->
+    <!-- RECENT ROOMS SECTION -->
     <section id="recentRoomsSection" class="hidden max-w-3xl mx-auto w-full mt-7 space-y-2.5">
       <div class="flex items-center justify-between px-1">
         <h3 class="text-xs font-bold uppercase tracking-wider text-white/80">Recent Campaign Rooms</h3>
-        <span class="text-[11px] text-white/55">Click to rejoin</span>
+        <span class="text-[11px] text-white/55">Click to unlock &amp; rejoin</span>
       </div>
       <div id="recentRoomsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <!-- Populated dynamically -->
@@ -281,9 +326,65 @@
 
   </main>
 
+  <!-- ==================== MODAL: PASSWORD VERIFICATION PROMPT ==================== -->
+  <div id="passwordPromptModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="indigo-panel rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 bg-indigoCard border-b border-white/20 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#ffb703]"></span>
+          <h3 class="font-bold text-sm text-white">Room Password Required</h3>
+        </div>
+        <button id="btnClosePwModal" type="button" class="text-white/80 hover:text-white text-sm font-bold">✕</button>
+      </div>
+      <form id="passwordPromptForm" class="p-5 space-y-4">
+        <div class="indigo-card rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div id="pwModalRoomTitle" class="text-xs font-bold text-white truncate">Campaign Room</div>
+            <div class="text-[11px] text-white/70">Enter password to unlock mapper</div>
+          </div>
+          <span id="pwModalRoomCode" class="px-2.5 py-1 rounded-lg bg-indigoPanel border border-white/25 font-mono text-xs font-bold tracking-wider text-white shrink-0">
+            ------
+          </span>
+        </div>
+
+        <div id="pwModalErrorBox" class="hidden rounded-xl bg-[#ff3b7f]/15 border border-[#ff3b7f] px-3 py-2 text-xs text-white font-medium">
+          Incorrect campaign password.
+        </div>
+
+        <div>
+          <label for="pwModalInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
+            Campaign Password *
+          </label>
+          <div class="relative">
+            <input
+              id="pwModalInput"
+              type="password"
+              required
+              maxlength="64"
+              placeholder="Enter room password"
+              class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl pl-3.5 pr-12 py-2.5 text-sm text-white outline-none transition"
+            />
+            <button
+              type="button"
+              data-toggle-pw="pwModalInput"
+              class="toggle-pw-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-white/70 hover:text-white px-1.5 py-0.5"
+            >
+              Show
+            </button>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="btnCancelPwModal" type="button" class="indigo-control px-4 py-2 rounded-xl text-xs font-semibold">Cancel</button>
+          <button id="btnSubmitPwModal" type="submit" class="indigo-control-active hover:bg-indigoHover px-4 py-2 rounded-xl text-xs font-bold">Unlock &amp; Enter →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== FOOTER ==================== -->
   <footer class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 text-center text-[11px] text-white/55">
-    Powered by Cloudflare Pages &amp; D1 • Data syncs automatically upon entry or link updates
+    Powered by Cloudflare Pages &amp; D1 • Password-protected collaborative campaign mapping
   </footer>
 
   <!-- ==================== HOME PAGE LOGIC ==================== -->
@@ -292,9 +393,27 @@
       'use strict';
 
       const RECENT_ROOMS_KEY = 'dnd_yi_recent_rooms_v1';
-      const MAPPER_PAGE = 'd_campaign_relationship_mapper.html';
+      const MAPPER_PAGE = 'd_collaborative_relationship_mapper.html';
+      let pendingModalRoomCode = '';
 
-      // Extract clean 6-char room code even if user pastes a full invite URL
+      function getSessionPasswordKey(code) {
+        return `dnd_yi_room_pw_${code}`;
+      }
+
+      function saveSessionPassword(code, password) {
+        try {
+          sessionStorage.setItem(getSessionPasswordKey(code), password || '');
+        } catch (_) {}
+      }
+
+      function getSessionPassword(code) {
+        try {
+          return sessionStorage.getItem(getSessionPasswordKey(code)) || '';
+        } catch (_) {
+          return '';
+        }
+      }
+
       function extractRoomCode(rawInput) {
         const trimmed = String(rawInput || '').trim();
         if (!trimmed) return '';
@@ -304,13 +423,10 @@
             const param = url.searchParams.get('room');
             if (param) return param.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
           }
-        } catch (_) {
-          // Fall back to direct sanitization
-        }
+        } catch (_) {}
         return trimmed.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
       }
 
-      // Generate readable 6-character code without ambiguous 0/O/1/I/L characters
       function generateLocalRoomCode() {
         const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
         let code = '';
@@ -371,6 +487,122 @@
           .replace(/"/g, '&quot;');
       }
 
+      function openPasswordPromptModal(code, title, errorMessage = '') {
+        pendingModalRoomCode = code;
+        document.getElementById('pwModalRoomCode').textContent = code;
+        document.getElementById('pwModalRoomTitle').textContent = title || `Campaign ${code}`;
+        document.getElementById('pwModalInput').value = '';
+
+        const errBox = document.getElementById('pwModalErrorBox');
+        if (errorMessage) {
+          errBox.textContent = errorMessage;
+          errBox.classList.remove('hidden');
+        } else {
+          errBox.classList.add('hidden');
+        }
+
+        document.getElementById('passwordPromptModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('pwModalInput').focus(), 40);
+      }
+
+      function closePasswordPromptModal() {
+        pendingModalRoomCode = '';
+        document.getElementById('passwordPromptModal').classList.add('hidden');
+      }
+
+      async function verifyAndEnterRoom(code, password) {
+        const res = await fetch(`/api/rooms/${encodeURIComponent(code)}/verify`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password })
+        });
+
+        if (res.status === 404) {
+          return { status: 'not_found' };
+        }
+        if (res.status === 401) {
+          return { status: 'wrong_password' };
+        }
+        if (!res.ok) {
+          throw new Error('Server error ' + res.status);
+        }
+
+        const roomData = await res.json();
+        saveSessionPassword(code, password);
+        saveRecentRoom(code, roomData.title || `Campaign ${code}`);
+        window.location.href = `${MAPPER_PAGE}?room=${encodeURIComponent(code)}`;
+        return { status: 'ok' };
+      }
+
+      async function beginJoinFlow(rawCodeInput, passwordInput = '') {
+        hideAlert();
+        const code = extractRoomCode(rawCodeInput);
+
+        if (!code || code.length < 4) {
+          showAlert('Please enter a valid room code or invite link.');
+          return;
+        }
+
+        const joinBtn = document.getElementById('btnJoinRoom');
+        joinBtn.disabled = true;
+        joinBtn.innerHTML = '<span>Checking Room...</span>';
+
+        try {
+          // If password was already typed in the Join card, verify directly
+          if (passwordInput) {
+            const result = await verifyAndEnterRoom(code, passwordInput);
+            if (result.status === 'not_found') {
+              showAlert(`Room "${code}" does not exist. Check the code or create a new campaign map.`);
+            } else if (result.status === 'wrong_password') {
+              showAlert(`Incorrect password for room "${code}".`);
+              document.getElementById('joinPasswordInput').focus();
+            }
+            joinBtn.disabled = false;
+            joinBtn.innerHTML = '<span>Join Campaign Room</span><span>→</span>';
+            return;
+          }
+
+          // Otherwise check room metadata first
+          const infoRes = await fetch(`/api/rooms/${encodeURIComponent(code)}/info`);
+          if (infoRes.status === 404) {
+            showAlert(`Room "${code}" does not exist. Check the code or create a new campaign map.`);
+            joinBtn.disabled = false;
+            joinBtn.innerHTML = '<span>Join Campaign Room</span><span>→</span>';
+            return;
+          }
+          if (!infoRes.ok) {
+            throw new Error('Server error ' + infoRes.status);
+          }
+
+          const info = await infoRes.json();
+
+          // If room has no password, enter immediately
+          if (!info.requiresPassword) {
+            saveSessionPassword(code, '');
+            saveRecentRoom(code, info.title || `Campaign ${code}`);
+            window.location.href = `${MAPPER_PAGE}?room=${encodeURIComponent(code)}`;
+            return;
+          }
+
+          // If this browser tab already verified this room's password in sessionStorage, try it automatically
+          const cachedPw = getSessionPassword(code);
+          if (cachedPw) {
+            const cachedResult = await verifyAndEnterRoom(code, cachedPw);
+            if (cachedResult.status === 'ok') return;
+          }
+
+          // Otherwise open the password prompt modal
+          joinBtn.disabled = false;
+          joinBtn.innerHTML = '<span>Join Campaign Room</span><span>→</span>';
+          openPasswordPromptModal(code, info.title);
+        } catch (err) {
+          // Local preview fallback if Cloudflare Functions are not running locally
+          saveSessionPassword(code, passwordInput || '');
+          saveRecentRoom(code, `Campaign ${code}`);
+          window.location.href = `${MAPPER_PAGE}?room=${encodeURIComponent(code)}&local=1`;
+        }
+      }
+
       function renderRecentRooms() {
         const rooms = getRecentRooms();
         const section = document.getElementById('recentRoomsSection');
@@ -386,7 +618,7 @@
           const dateStr = new Date(r.lastVisited).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
           return `
             <div class="indigo-card hover:border-white/60 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 transition">
-              <a href="${MAPPER_PAGE}?room=${encodeURIComponent(r.code)}" class="flex-1 min-w-0 flex items-center justify-between gap-2">
+              <button type="button" data-rejoin-room="${escapeHtml(r.code)}" class="rejoin-room-btn flex-1 min-w-0 flex items-center justify-between gap-2 text-left cursor-pointer">
                 <div class="min-w-0">
                   <div class="text-xs font-bold text-white truncate">${escapeHtml(r.title)}</div>
                   <div class="text-[10px] text-white/65">Last opened ${escapeHtml(dateStr)}</div>
@@ -394,11 +626,18 @@
                 <span class="px-2 py-0.5 rounded-md bg-indigoPanel border border-white/25 font-mono text-xs font-bold tracking-wider text-white shrink-0">
                   ${escapeHtml(r.code)}
                 </span>
-              </a>
+              </button>
               <button type="button" data-remove-room="${escapeHtml(r.code)}" title="Remove from list" class="text-white/55 hover:text-white text-xs font-bold px-1.5 py-1">✕</button>
             </div>
           `;
         }).join('');
+
+        grid.querySelectorAll('.rejoin-room-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const code = btn.getAttribute('data-rejoin-room');
+            if (code) beginJoinFlow(code, '');
+          });
+        });
 
         grid.querySelectorAll('[data-remove-room]').forEach(btn => {
           btn.addEventListener('click', (e) => {
@@ -409,14 +648,32 @@
         });
       }
 
+      // Show / Hide Password Toggle Buttons
+      document.querySelectorAll('.toggle-pw-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-toggle-pw');
+          const input = document.getElementById(targetId);
+          if (!input) return;
+          const isHidden = input.type === 'password';
+          input.type = isHidden ? 'text' : 'password';
+          btn.textContent = isHidden ? 'Hide' : 'Show';
+        });
+      });
+
       // CREATE ROOM HANDLER
       document.getElementById('createRoomForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         hideAlert();
 
         const btn = document.getElementById('btnCreateRoom');
-        const titleInput = document.getElementById('campaignTitleInput');
-        const title = titleInput.value.trim() || 'Untitled Campaign';
+        const title = document.getElementById('campaignTitleInput').value.trim() || 'Untitled Campaign';
+        const password = document.getElementById('campaignPasswordInput').value.trim();
+
+        if (!password) {
+          showAlert('Please set a campaign password before creating the room.');
+          document.getElementById('campaignPasswordInput').focus();
+          return;
+        }
 
         btn.disabled = true;
         btn.innerHTML = '<span>Creating Room...</span>';
@@ -425,7 +682,7 @@
           const res = await fetch('/api/rooms', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ title })
+            body: JSON.stringify({ title, password })
           });
 
           if (!res.ok) {
@@ -434,62 +691,72 @@
 
           const created = await res.json();
           const code = extractRoomCode(created.code);
+          saveSessionPassword(code, password);
           saveRecentRoom(code, created.title || title);
           window.location.href = `${MAPPER_PAGE}?room=${encodeURIComponent(code)}`;
         } catch (err) {
-          // Graceful fallback when previewing static HTML locally without Cloudflare Functions running yet
           const fallbackCode = generateLocalRoomCode();
+          saveSessionPassword(fallbackCode, password);
           saveRecentRoom(fallbackCode, title);
           window.location.href = `${MAPPER_PAGE}?room=${encodeURIComponent(fallbackCode)}&local=1`;
         }
       });
 
-      // JOIN ROOM HANDLER
-      document.getElementById('joinRoomForm').addEventListener('submit', async (e) => {
+      // JOIN ROOM FORM HANDLER
+      document.getElementById('joinRoomForm').addEventListener('submit', (e) => {
         e.preventDefault();
-        hideAlert();
+        const rawCode = document.getElementById('joinCodeInput').value;
+        const password = document.getElementById('joinPasswordInput').value.trim();
+        beginJoinFlow(rawCode, password);
+      });
 
-        const btn = document.getElementById('btnJoinRoom');
-        const rawVal = document.getElementById('joinCodeInput').value;
-        const code = extractRoomCode(rawVal);
+      // PASSWORD PROMPT MODAL SUBMIT HANDLER
+      document.getElementById('passwordPromptForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!pendingModalRoomCode) return;
 
-        if (!code || code.length < 4) {
-          showAlert('Please enter a valid room code or invite link.');
-          return;
-        }
+        const submitBtn = document.getElementById('btnSubmitPwModal');
+        const errBox = document.getElementById('pwModalErrorBox');
+        const password = document.getElementById('pwModalInput').value.trim();
 
-        btn.disabled = true;
-        btn.innerHTML = '<span>Checking Room...</span>';
+        errBox.classList.add('hidden');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Verifying...';
 
         try {
-          const res = await fetch(`/api/rooms/${encodeURIComponent(code)}`);
-          if (res.status === 404) {
-            showAlert(`Room "${code}" does not exist. Check the code or create a new campaign map.`);
-            btn.disabled = false;
-            btn.innerHTML = '<span>Join Campaign Room</span><span>→</span>';
-            return;
+          const result = await verifyAndEnterRoom(pendingModalRoomCode, password);
+          if (result.status === 'not_found') {
+            closePasswordPromptModal();
+            showAlert(`Room "${pendingModalRoomCode}" does not exist.`);
+          } else if (result.status === 'wrong_password') {
+            errBox.textContent = 'Incorrect campaign password. Please try again.';
+            errBox.classList.remove('hidden');
+            document.getElementById('pwModalInput').select();
           }
-          if (!res.ok) {
-            throw new Error('Server error ' + res.status);
-          }
-
-          const roomData = await res.json();
-          saveRecentRoom(code, roomData.title || `Campaign ${code}`);
-          window.location.href = `${MAPPER_PAGE}?room=${encodeURIComponent(code)}`;
-        } catch (err) {
-          // If running purely locally without Cloudflare backend, allow entering the room code locally
-          saveRecentRoom(code, `Campaign ${code}`);
-          window.location.href = `${MAPPER_PAGE}?room=${encodeURIComponent(code)}&local=1`;
+        } catch (_) {
+          errBox.textContent = 'Unable to reach server. Please try again.';
+          errBox.classList.remove('hidden');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Unlock & Enter →';
         }
       });
 
+      document.getElementById('btnClosePwModal').addEventListener('click', closePasswordPromptModal);
+      document.getElementById('btnCancelPwModal').addEventListener('click', closePasswordPromptModal);
       document.getElementById('btnCloseAlert').addEventListener('click', hideAlert);
 
-      // Check if redirected back with ?error=not_found
+      // Handle URL query parameters (?error=not_found or ?room=CODE)
       const params = new URLSearchParams(window.location.search);
       if (params.get('error') === 'not_found') {
         const missingCode = params.get('code') || '';
         showAlert(`Campaign room ${missingCode ? '"' + missingCode + '"' : ''} was not found.`);
+      } else if (params.get('room')) {
+        const inviteCode = extractRoomCode(params.get('room'));
+        if (inviteCode) {
+          document.getElementById('joinCodeInput').value = inviteCode;
+          beginJoinFlow(inviteCode, '');
+        }
       }
 
       renderRecentRooms();

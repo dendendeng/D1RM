@@ -12,6 +12,16 @@ function generateRoomCode(length = 6) {
   return code;
 }
 
+async function hashPassword(roomCode, password) {
+  const cleanPw = String(password || '');
+  if (!cleanPw) return '';
+  const encoder = new TextEncoder();
+  const data = encoder.encode(`${roomCode}:${cleanPw}`);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
 function jsonResponse(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
     status,
@@ -37,9 +47,10 @@ export async function onRequest(context) {
     ? [params.path]
     : [];
   const roomCode = (pathSegments[0] || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const subAction = (pathSegments[1] || '').trim().toLowerCase();
 
   // -------------------------------------------------------------------------
-  // 1. POST /api/rooms -> Create a new campaign room in D1
+  // 1. POST /api/rooms -> Create a new password-protected room in D1
   // -------------------------------------------------------------------------
   if (request.method === 'POST' && !roomCode) {
     let body = {};
@@ -48,26 +59,35 @@ export async function onRequest(context) {
     } catch (_) {}
 
     const title = String(body.title || 'Untitled Campaign').trim().slice(0, 60) || 'Untitled Campaign';
+    const rawPassword = String(body.password || '').trim();
+
+    if (!rawPassword) {
+      return jsonResponse({ error: 'A campaign password is required.' }, 400);
+    }
+
     const initialData = JSON.stringify({ nodes: [], edges: [] });
     const now = Date.now();
 
     for (let attempt = 0; attempt < 6; attempt++) {
       const candidateCode = generateRoomCode(6);
+      const pwHash = await hashPassword(candidateCode, rawPassword);
       try {
         await db
-          .prepare('INSERT INTO rooms (code, title, data, revision, updated_at) VALUES (?1, ?2, ?3, 1, ?4)')
-          .bind(candidateCode, title, initialData, now)
+          .prepare(
+            'INSERT INTO rooms (code, title, password_hash, data, revision, updated_at) VALUES (?1, ?2, ?3, ?4, 1, ?5)'
+          )
+          .bind(candidateCode, title, pwHash, initialData, now)
           .run();
 
         return jsonResponse({
           code: candidateCode,
           title,
+          requiresPassword: true,
           data: { nodes: [], edges: [] },
           revision: 1,
           updated_at: now
         }, 201);
       } catch (err) {
-        // Retry if generated code collided
         if (!String(err).includes('UNIQUE')) {
           return jsonResponse({ error: 'Failed to create room.' }, 500);
         }
@@ -78,16 +98,76 @@ export async function onRequest(context) {
   }
 
   // -------------------------------------------------------------------------
-  // 2. GET /api/rooms/:code -> Fetch or poll a room for updates
+  // 2. GET /api/rooms/:code/info -> Check room existence & password requirement
   // -------------------------------------------------------------------------
-  if (request.method === 'GET' && roomCode) {
+  if (request.method === 'GET' && roomCode && subAction === 'info') {
     const row = await db
-      .prepare('SELECT code, title, data, revision, updated_at FROM rooms WHERE code = ?1')
+      .prepare('SELECT code, title, password_hash FROM rooms WHERE code = ?1')
       .bind(roomCode)
       .first();
 
     if (!row) {
       return jsonResponse({ error: 'Room not found.' }, 404);
+    }
+
+    return jsonResponse({
+      code: row.code,
+      title: row.title,
+      requiresPassword: Boolean(row.password_hash)
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // 3. POST /api/rooms/:code/verify -> Verify room password before entering
+  // -------------------------------------------------------------------------
+  if (request.method === 'POST' && roomCode && subAction === 'verify') {
+    let body = {};
+    try {
+      body = await request.json();
+    } catch (_) {}
+
+    const row = await db
+      .prepare('SELECT code, title, password_hash FROM rooms WHERE code = ?1')
+      .bind(roomCode)
+      .first();
+
+    if (!row) {
+      return jsonResponse({ error: 'Room not found.' }, 404);
+    }
+
+    if (row.password_hash) {
+      const candidateHash = await hashPassword(roomCode, body.password || '');
+      if (candidateHash !== row.password_hash) {
+        return jsonResponse({ error: 'Incorrect campaign password.' }, 401);
+      }
+    }
+
+    return jsonResponse({
+      ok: true,
+      code: row.code,
+      title: row.title
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // 4. GET /api/rooms/:code -> Fetch or poll room data (password protected)
+  // -------------------------------------------------------------------------
+  if (request.method === 'GET' && roomCode && !subAction) {
+    const row = await db
+      .prepare('SELECT code, title, password_hash, data, revision, updated_at FROM rooms WHERE code = ?1')
+      .bind(roomCode)
+      .first();
+
+    if (!row) {
+      return jsonResponse({ error: 'Room not found.' }, 404);
+    }
+
+    if (row.password_hash) {
+      const providedPw = request.headers.get('X-Room-Password') || '';
+      const candidateHash = await hashPassword(roomCode, providedPw);
+      if (candidateHash !== row.password_hash) {
+        return jsonResponse({ error: 'Password required or incorrect.', requiresPassword: true }, 401);
+      }
     }
 
     const sinceRev = Number(url.searchParams.get('since') || 0);
@@ -108,9 +188,9 @@ export async function onRequest(context) {
   }
 
   // -------------------------------------------------------------------------
-  // 3. PUT /api/rooms/:code -> Save map edits to D1
+  // 5. PUT /api/rooms/:code -> Save map edits to D1 (password protected)
   // -------------------------------------------------------------------------
-  if (request.method === 'PUT' && roomCode) {
+  if (request.method === 'PUT' && roomCode && !subAction) {
     let body = {};
     try {
       body = await request.json();
@@ -122,6 +202,23 @@ export async function onRequest(context) {
       return jsonResponse({ error: 'Payload must contain data.nodes and data.edges arrays.' }, 400);
     }
 
+    const existing = await db
+      .prepare('SELECT password_hash FROM rooms WHERE code = ?1')
+      .bind(roomCode)
+      .first();
+
+    if (!existing) {
+      return jsonResponse({ error: 'Room not found.' }, 404);
+    }
+
+    if (existing.password_hash) {
+      const providedPw = request.headers.get('X-Room-Password') || '';
+      const candidateHash = await hashPassword(roomCode, providedPw);
+      if (candidateHash !== existing.password_hash) {
+        return jsonResponse({ error: 'Password required or incorrect.', requiresPassword: true }, 401);
+      }
+    }
+
     const serialized = JSON.stringify(body.data);
     const now = Date.now();
 
@@ -131,10 +228,6 @@ export async function onRequest(context) {
       )
       .bind(serialized, now, roomCode)
       .first();
-
-    if (!updated) {
-      return jsonResponse({ error: 'Room not found.' }, 404);
-    }
 
     return jsonResponse({
       ok: true,
