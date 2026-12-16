@@ -289,3 +289,363 @@
       const RECENT_ROOMS_KEY = 'dnd_yi_recent_rooms_v1';
       const MAPPER_PAGE = 'd_collaborative_relationship_mapper.html';
       let pendingModalRoomCode = '';
+
+      function isOnMapperPath() {
+        const p = window.location.pathname.toLowerCase();
+        return p.endsWith('/' + MAPPER_PAGE) || p.endsWith('/d_collaborative_relationship_mapper');
+      }
+
+      function navigateToMapper(url) {
+        const resolved = new URL(url, window.location.href);
+        if (resolved.pathname.toLowerCase() === window.location.pathname.toLowerCase()) {
+          showAlert(`Cannot open mapper: "${MAPPER_PAGE}" was not found on your server. Make sure "${MAPPER_PAGE}" is uploaded to the root of your GitHub repository.`);
+          return;
+        }
+        window.location.href = resolved.href;
+      }
+
+      function getSessionPasswordKey(code) {
+        return `dnd_yi_room_pw_${code}`;
+      }
+
+      function saveSessionPassword(code, password) {
+        try { sessionStorage.setItem(getSessionPasswordKey(code), password || ''); } catch (_) {}
+      }
+
+      function getSessionPassword(code) {
+        try { return sessionStorage.getItem(getSessionPasswordKey(code)) || ''; } catch (_) { return ''; }
+      }
+
+      function extractRoomCode(rawInput) {
+        const trimmed = String(rawInput || '').trim();
+        if (!trimmed) return '';
+        try {
+          if (trimmed.includes('://') || trimmed.includes('room=')) {
+            const url = new URL(trimmed.startsWith('http') ? trimmed : 'https://placeholder.local/' + trimmed.replace(/^\/+/, ''));
+            const param = url.searchParams.get('room');
+            if (param) return param.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+          }
+        } catch (_) {}
+        return trimmed.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+      }
+
+      function generateLocalRoomCode() {
+        const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 6; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+        return code;
+      }
+
+      function getRecentRooms() {
+        try {
+          const raw = localStorage.getItem(RECENT_ROOMS_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (_) { return []; }
+      }
+
+      function saveRecentRoom(code, title) {
+        const cleanCode = extractRoomCode(code);
+        if (!cleanCode) return;
+        const existing = getRecentRooms().filter(r => r.code !== cleanCode);
+        existing.unshift({
+          code: cleanCode,
+          title: (title || 'Untitled Campaign').trim() || 'Untitled Campaign',
+          lastVisited: Date.now()
+        });
+        try { localStorage.setItem(RECENT_ROOMS_KEY, JSON.stringify(existing.slice(0, 8))); } catch (_) {}
+      }
+
+      function removeRecentRoom(code) {
+        const updated = getRecentRooms().filter(r => r.code !== code);
+        try { localStorage.setItem(RECENT_ROOMS_KEY, JSON.stringify(updated)); } catch (_) {}
+        renderRecentRooms();
+      }
+
+      function showAlert(msg) {
+        const banner = document.getElementById('alertBanner');
+        document.getElementById('alertBannerText').textContent = msg;
+        banner.classList.remove('hidden');
+      }
+
+      function hideAlert() {
+        document.getElementById('alertBanner').classList.add('hidden');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function openPasswordPromptModal(code, title, errorMessage = '') {
+        pendingModalRoomCode = code;
+        document.getElementById('pwModalRoomCode').textContent = code;
+        document.getElementById('pwModalRoomTitle').textContent = title || `Campaign ${code}`;
+        document.getElementById('pwModalInput').value = '';
+
+        const errBox = document.getElementById('pwModalErrorBox');
+        if (errorMessage) {
+          errBox.textContent = errorMessage;
+          errBox.classList.remove('hidden');
+        } else {
+          errBox.classList.add('hidden');
+        }
+
+        document.getElementById('passwordPromptModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('pwModalInput').focus(), 40);
+      }
+
+      function closePasswordPromptModal() {
+        pendingModalRoomCode = '';
+        document.getElementById('passwordPromptModal').classList.add('hidden');
+      }
+
+      async function verifyAndEnterRoom(code, password) {
+        const res = await fetch(`/api/rooms/${encodeURIComponent(code)}/verify`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password })
+        });
+
+        if (res.status === 404) return { status: 'not_found' };
+        if (res.status === 401) return { status: 'wrong_password' };
+        if (!res.ok) throw new Error('Server error ' + res.status);
+
+        const roomData = await res.json();
+        saveSessionPassword(code, password);
+        saveRecentRoom(code, roomData.title || `Campaign ${code}`);
+        navigateToMapper(`${MAPPER_PAGE}?room=${encodeURIComponent(code)}`);
+        return { status: 'ok' };
+      }
+
+      async function beginJoinFlow(rawCodeInput, passwordInput = '') {
+        hideAlert();
+        const code = extractRoomCode(rawCodeInput);
+
+        if (!code || code.length < 4) {
+          showAlert('Please enter a valid room code or invite link.');
+          return;
+        }
+
+        const joinBtn = document.getElementById('btnJoinRoom');
+        joinBtn.disabled = true;
+        joinBtn.innerHTML = '<span>Checking Room...</span>';
+
+        try {
+          if (passwordInput) {
+            const result = await verifyAndEnterRoom(code, passwordInput);
+            if (result.status === 'not_found') {
+              showAlert(`Room "${code}" does not exist. Check the code or create a new campaign map.`);
+            } else if (result.status === 'wrong_password') {
+              showAlert(`Incorrect password for room "${code}".`);
+              document.getElementById('joinPasswordInput').focus();
+            }
+            joinBtn.disabled = false;
+            joinBtn.innerHTML = '<span>Join Campaign Room</span><span>→</span>';
+            return;
+          }
+
+          const infoRes = await fetch(`/api/rooms/${encodeURIComponent(code)}/info`);
+          if (infoRes.status === 404) {
+            showAlert(`Room "${code}" does not exist. Check the code or create a new campaign map.`);
+            joinBtn.disabled = false;
+            joinBtn.innerHTML = '<span>Join Campaign Room</span><span>→</span>';
+            return;
+          }
+          if (!infoRes.ok) throw new Error('Server error ' + infoRes.status);
+
+          const info = await infoRes.json();
+
+          if (!info.requiresPassword) {
+            saveSessionPassword(code, '');
+            saveRecentRoom(code, info.title || `Campaign ${code}`);
+            navigateToMapper(`${MAPPER_PAGE}?room=${encodeURIComponent(code)}`);
+            joinBtn.disabled = false;
+            joinBtn.innerHTML = '<span>Join Campaign Room</span><span>→</span>';
+            return;
+          }
+
+          const cachedPw = getSessionPassword(code);
+          if (cachedPw) {
+            const cachedResult = await verifyAndEnterRoom(code, cachedPw);
+            if (cachedResult.status === 'ok') {
+              joinBtn.disabled = false;
+              joinBtn.innerHTML = '<span>Join Campaign Room</span><span>→</span>';
+              return;
+            }
+          }
+
+          joinBtn.disabled = false;
+          joinBtn.innerHTML = '<span>Join Campaign Room</span><span>→</span>';
+          openPasswordPromptModal(code, info.title);
+        } catch (err) {
+          saveSessionPassword(code, passwordInput || '');
+          saveRecentRoom(code, `Campaign ${code}`);
+          navigateToMapper(`${MAPPER_PAGE}?room=${encodeURIComponent(code)}&local=1`);
+          joinBtn.disabled = false;
+          joinBtn.innerHTML = '<span>Join Campaign Room</span><span>→</span>';
+        }
+      }
+
+      function renderRecentRooms() {
+        const rooms = getRecentRooms();
+        const section = document.getElementById('recentRoomsSection');
+        const grid = document.getElementById('recentRoomsGrid');
+
+        if (rooms.length === 0) {
+          section.classList.add('hidden');
+          return;
+        }
+
+        section.classList.remove('hidden');
+        grid.innerHTML = rooms.map(r => {
+          const dateStr = new Date(r.lastVisited).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+          return `
+            <div class="indigo-card hover:border-white/60 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 transition">
+              <button type="button" data-rejoin-room="${escapeHtml(r.code)}" class="rejoin-room-btn flex-1 min-w-0 flex items-center justify-between gap-2 text-left cursor-pointer">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-white truncate">${escapeHtml(r.title)}</div>
+                  <div class="text-[10px] text-white/65">Last opened ${escapeHtml(dateStr)}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-md bg-indigoPanel border border-white/25 font-mono text-xs font-bold tracking-wider text-white shrink-0">
+                  ${escapeHtml(r.code)}
+                </span>
+              </button>
+              <button type="button" data-remove-room="${escapeHtml(r.code)}" title="Remove from list" class="text-white/55 hover:text-white text-xs font-bold px-1.5 py-1">✕</button>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.rejoin-room-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const code = btn.getAttribute('data-rejoin-room');
+            if (code) beginJoinFlow(code, '');
+          });
+        });
+
+        grid.querySelectorAll('[data-remove-room]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            removeRecentRoom(btn.getAttribute('data-remove-room'));
+          });
+        });
+      }
+
+      document.querySelectorAll('.toggle-pw-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-toggle-pw');
+          const input = document.getElementById(targetId);
+          if (!input) return;
+          const isHidden = input.type === 'password';
+          input.type = isHidden ? 'text' : 'password';
+          btn.textContent = isHidden ? 'Hide' : 'Show';
+        });
+      });
+
+      document.getElementById('createRoomForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        hideAlert();
+
+        const btn = document.getElementById('btnCreateRoom');
+        const title = document.getElementById('campaignTitleInput').value.trim() || 'Untitled Campaign';
+        const password = document.getElementById('campaignPasswordInput').value.trim();
+
+        if (!password) {
+          showAlert('Please set a campaign password before creating the room.');
+          document.getElementById('campaignPasswordInput').focus();
+          return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<span>Creating Room...</span>';
+
+        try {
+          const res = await fetch('/api/rooms', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title, password })
+          });
+
+          if (!res.ok) throw new Error('API returned ' + res.status);
+
+          const created = await res.json();
+          const code = extractRoomCode(created.code);
+          saveSessionPassword(code, password);
+          saveRecentRoom(code, created.title || title);
+          navigateToMapper(`${MAPPER_PAGE}?room=${encodeURIComponent(code)}`);
+        } catch (err) {
+          const fallbackCode = generateLocalRoomCode();
+          saveSessionPassword(fallbackCode, password);
+          saveRecentRoom(fallbackCode, title);
+          navigateToMapper(`${MAPPER_PAGE}?room=${encodeURIComponent(fallbackCode)}&local=1`);
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<span>Create &amp; Enter Mapper</span><span>→</span>';
+        }
+      });
+
+      document.getElementById('joinRoomForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rawCode = document.getElementById('joinCodeInput').value;
+        const password = document.getElementById('joinPasswordInput').value.trim();
+        beginJoinFlow(rawCode, password);
+      });
+
+      document.getElementById('passwordPromptForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!pendingModalRoomCode) return;
+
+        const submitBtn = document.getElementById('btnSubmitPwModal');
+        const errBox = document.getElementById('pwModalErrorBox');
+        const password = document.getElementById('pwModalInput').value.trim();
+
+        errBox.classList.add('hidden');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Verifying...';
+
+        try {
+          const result = await verifyAndEnterRoom(pendingModalRoomCode, password);
+          if (result.status === 'not_found') {
+            closePasswordPromptModal();
+            showAlert(`Room "${pendingModalRoomCode}" does not exist.`);
+          } else if (result.status === 'wrong_password') {
+            errBox.textContent = 'Incorrect campaign password. Please try again.';
+            errBox.classList.remove('hidden');
+            document.getElementById('pwModalInput').select();
+          }
+        } catch (_) {
+          errBox.textContent = 'Unable to reach server. Please try again.';
+          errBox.classList.remove('hidden');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Unlock & Enter →';
+        }
+      });
+
+      document.getElementById('btnClosePwModal').addEventListener('click', closePasswordPromptModal);
+      document.getElementById('btnCancelPwModal').addEventListener('click', closePasswordPromptModal);
+      document.getElementById('btnCloseAlert').addEventListener('click', hideAlert);
+
+      const params = new URLSearchParams(window.location.search);
+      if (isOnMapperPath()) {
+        showAlert(`Cannot open mapper: "${MAPPER_PAGE}" was not found on your server. Make sure "${MAPPER_PAGE}" exists in the root of your GitHub repository.`);
+      } else if (params.get('error') === 'not_found') {
+        const missingCode = params.get('code') || '';
+        showAlert(`Campaign room ${missingCode ? '"' + missingCode + '"' : ''} was not found.`);
+      } else if (params.get('room')) {
+        const inviteCode = extractRoomCode(params.get('room'));
+        if (inviteCode) {
+          document.getElementById('joinCodeInput').value = inviteCode;
+          beginJoinFlow(inviteCode, '');
+        }
+      }
+
+      renderRecentRooms();
+    })();
+  </script>
+</body>
+</html>
