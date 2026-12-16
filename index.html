@@ -91,14 +91,14 @@
       position: relative;
       width: 100%;
       max-width: 720px;
-      height: 238px;
-      margin: 0 auto 1.35rem auto;
+      height: 222px;
+      margin: 0 auto 1.25rem auto;
       user-select: none;
     }
     @media (max-width: 640px) {
       .rel-showcase-stage {
-        height: 210px;
-        margin-bottom: 1.1rem;
+        height: 196px;
+        margin-bottom: 1rem;
       }
     }
 
@@ -109,37 +109,51 @@
       align-items: center;
       transform: translate(-50%, -50%);
       transition:
-        left 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-        top 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        left 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+        top 0.95s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 10;
     }
 
     .rel-node-float-a {
-      animation: nodeBobA 4.6s ease-in-out infinite;
+      animation: nodeBobA 4.8s ease-in-out infinite;
     }
     .rel-node-float-b {
-      animation: nodeBobB 5.2s ease-in-out infinite;
+      animation: nodeBobB 5.4s ease-in-out infinite;
     }
 
     @keyframes nodeBobA {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
+      50% { transform: translateY(-5px); }
     }
     @keyframes nodeBobB {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(6px); }
+      50% { transform: translateY(5px); }
     }
 
-    .rel-morph-target {
+    /* Dual-Layer Silky Cross-Dissolve */
+    .rel-cross-layer {
       transition:
-        opacity 0.34s cubic-bezier(0.4, 0, 0.2, 1),
-        transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-        filter 0.34s ease;
+        opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform, filter;
     }
-    .rel-morph-out {
-      opacity: 0 !important;
-      transform: scale(0.86) translateY(5px) !important;
-      filter: blur(4px);
+    .rel-layer-enter {
+      opacity: 0;
+      transform: scale(0.92) translateY(5px);
+      filter: blur(5px);
+      pointer-events: none;
+    }
+    .rel-layer-active {
+      opacity: 1;
+      transform: scale(1) translateY(0px);
+      filter: blur(0px);
+    }
+    .rel-layer-exit {
+      opacity: 0;
+      transform: scale(1.04) translateY(-5px);
+      filter: blur(5px);
+      pointer-events: none;
     }
 
     /* 3D Extruded Glass Name & Role Pills */
@@ -153,7 +167,6 @@
       white-space: nowrap;
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      transition: background 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease, color 0.5s ease;
     }
     @media (max-width: 640px) {
       .glass-name-pill {
@@ -173,7 +186,6 @@
       white-space: nowrap;
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      transition: all 0.4s ease;
     }
 
     /* Pill Theme Variants matching Reference Images */
@@ -224,12 +236,17 @@
     }
 
     /* Central Relationship Capsule */
-    .rel-center-capsule {
+    .rel-center-anchor {
       position: absolute;
       left: 50%;
-      top: 47%;
+      top: 48%;
       transform: translate(-50%, -50%);
       z-index: 15;
+      display: grid;
+      place-items: center;
+    }
+    .rel-center-capsule {
+      grid-area: 1 / 1;
       padding: 6px 18px;
       border-radius: 9999px;
       font-size: 12.5px;
@@ -258,17 +275,9 @@
       stroke-dasharray: 26 18;
       animation: energyFlowForward 1.7s linear infinite;
     }
-    .energy-stream-dash-reverse {
-      stroke-dasharray: 26 18;
-      animation: energyFlowReverse 1.7s linear infinite;
-    }
     @keyframes energyFlowForward {
       from { stroke-dashoffset: 88; }
       to { stroke-dashoffset: 0; }
-    }
-    @keyframes energyFlowReverse {
-      from { stroke-dashoffset: 0; }
-      to { stroke-dashoffset: 88; }
     }
 
     .gold-halo-spin {
@@ -321,98 +330,33 @@
       </p>
     </div>
 
-    <!-- Animated 3D Glass-Token Relationship Web Showcase -->
+    <!-- Animated 3D Glass-Token Relationship Web Showcase (Dual-Layer Cross-Dissolve) -->
     <section id="relationshipShowcase" aria-label="Animated campaign relationship preview" class="rel-showcase-stage">
-      <!-- Connecting Glowing Energy Curves & Arrowhead -->
-      <svg id="relStreamSvg" class="absolute inset-0 w-full h-full pointer-events-none overflow-visible" viewBox="0 0 720 238" preserveAspectRatio="none">
-        <defs>
-          <filter id="streamNeonGlow" x="-25%" y="-25%" width="150%" height="150%">
-            <feGaussianBlur stdDeviation="4.5" result="blur1" />
-            <feGaussianBlur stdDeviation="1.5" result="blur2" />
-            <feMerge>
-              <feMergeNode in="blur1" />
-              <feMergeNode in="blur2" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-          <linearGradient id="emeraldStreamGrad" x1="0%" y1="50%" x2="100%" y2="50%">
-            <stop offset="0%" stop-color="#34d399" stop-opacity="0.85" />
-            <stop offset="50%" stop-color="#a7f3d0" stop-opacity="1" />
-            <stop offset="100%" stop-color="#34d399" stop-opacity="0.95" />
-          </linearGradient>
-          <linearGradient id="tailFadeLeft" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#a855f7" stop-opacity="0" />
-            <stop offset="100%" stop-color="#c084fc" stop-opacity="0.65" />
-          </linearGradient>
-          <linearGradient id="tailFadeBottom" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0" />
-            <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.72" />
-          </linearGradient>
-        </defs>
+      <!-- Dual Stacked SVG Layers for Silky Stream & Arrowhead Cross-Dissolve -->
+      <svg id="relStreamSvg0" class="rel-cross-layer rel-layer-active absolute inset-0 w-full h-full pointer-events-none overflow-visible" viewBox="0 0 720 222" preserveAspectRatio="none"></svg>
+      <svg id="relStreamSvg1" class="rel-cross-layer rel-layer-enter absolute inset-0 w-full h-full pointer-events-none overflow-visible" viewBox="0 0 720 222" preserveAspectRatio="none"></svg>
 
-        <!-- Ambient secondary tether curve (subtle incoming context line like in reference art) -->
-        <path id="relAmbientTrail" d="M 38 214 Q 95 168 148 152" fill="none" stroke="url(#tailFadeLeft)" stroke-width="2.4" stroke-linecap="round" class="rel-morph-target" />
-        <polygon id="relAmbientArrow" points="0,0" fill="none" stroke="#c084fc" stroke-width="2" stroke-linejoin="round" opacity="0" class="rel-morph-target" />
-
-        <!-- Primary Glowing Energy Stream -->
-        <g id="relStreamGroup" filter="url(#streamNeonGlow)" class="rel-morph-target">
-          <!-- Outer soft aura -->
-          <path id="relCurveAura" d="M 218 134 C 325 132, 395 82, 496 80" fill="none" stroke="#10b981" stroke-width="8" stroke-opacity="0.28" stroke-linecap="round" />
-          <!-- Core luminous strand -->
-          <path id="relCurveCore" d="M 218 134 C 325 132, 395 82, 496 80" fill="none" stroke="url(#emeraldStreamGrad)" stroke-width="2.8" stroke-linecap="round" />
-          <!-- Secondary intertwined filament -->
-          <path id="relCurveFilament" d="M 222 140 C 330 138, 392 75, 492 75" fill="none" stroke="#6ee7b7" stroke-width="1.35" stroke-opacity="0.78" stroke-linecap="round" />
-          <!-- Animated flowing energy pulse -->
-          <path id="relCurvePulse" d="M 218 134 C 325 132, 395 82, 496 80" fill="none" stroke="#ecfdf5" stroke-width="2.4" stroke-linecap="round" class="energy-stream-dash" />
-          <!-- Glowing hollow neon arrowhead -->
-          <polygon id="relArrowHead" points="494,73 510,80 494,87 498,80" fill="#0b2e2b" stroke="#a7f3d0" stroke-width="2.2" stroke-linejoin="round" />
-        </g>
-
-        <!-- Luminous floating energy sparks along the stream -->
-        <g id="relSparksGroup" class="rel-morph-target">
-          <circle cx="268" cy="138" r="2.2" fill="#6ee7b7" opacity="0.9">
-            <animate attributeName="opacity" values="0.2;1;0.2" dur="2.1s" repeatCount="indefinite" />
-          </circle>
-          <circle cx="310" cy="118" r="1.7" fill="#a7f3d0" opacity="0.8">
-            <animate attributeName="opacity" values="0.9;0.2;0.9" dur="1.8s" repeatCount="indefinite" />
-          </circle>
-          <circle cx="418" cy="96" r="2.3" fill="#34d399" opacity="0.9">
-            <animate attributeName="opacity" values="0.3;1;0.3" dur="2.4s" repeatCount="indefinite" />
-          </circle>
-          <circle cx="456" cy="70" r="1.8" fill="#a7f3d0" opacity="0.85">
-            <animate attributeName="opacity" values="0.8;0.15;0.8" dur="1.9s" repeatCount="indefinite" />
-          </circle>
-          <circle cx="478" cy="92" r="1.5" fill="#6ee7b7" opacity="0.75">
-            <animate attributeName="opacity" values="0.2;0.95;0.2" dur="2.2s" repeatCount="indefinite" />
-          </circle>
-        </g>
-      </svg>
-
-      <!-- Left Node Anchor -->
-      <div id="relNodeLeft" class="rel-node-anchor" style="left: 24%; top: 56%;">
-        <div id="relNodeLeftInner" class="rel-node-float-a flex flex-col items-center rel-morph-target">
-          <div id="relTokenLeft" class="w-[74px] h-[74px] sm:w-[84px] sm:h-[84px] flex items-center justify-center"></div>
-          <div id="relNameLeft" class="glass-name-pill pill-theme-npc -mt-1">Garret Velryn</div>
-          <div id="relRoleLeft" class="glass-role-pill pill-theme-npc">NPC</div>
+      <!-- Left Node Anchor (Dual Stacked Layers) -->
+      <div id="relNodeLeft" class="rel-node-anchor" style="left: 24%; top: 58%;">
+        <div class="rel-node-float-a grid place-items-center">
+          <div id="relLeftLayer0" style="grid-area: 1 / 1;" class="rel-cross-layer rel-layer-active flex flex-col items-center"></div>
+          <div id="relLeftLayer1" style="grid-area: 1 / 1;" class="rel-cross-layer rel-layer-enter flex flex-col items-center"></div>
         </div>
       </div>
 
-      <!-- Center Relationship Capsule -->
-      <div id="relPillCenter" class="rel-center-capsule rel-morph-target">
-        Located In
+      <!-- Center Relationship Capsule (Dual Stacked Layers) -->
+      <div class="rel-center-anchor">
+        <div id="relCenterLayer0" class="rel-center-capsule rel-cross-layer rel-layer-active"></div>
+        <div id="relCenterLayer1" class="rel-center-capsule rel-cross-layer rel-layer-enter"></div>
       </div>
 
-      <!-- Right Node Anchor -->
+      <!-- Right Node Anchor (Dual Stacked Layers) -->
       <div id="relNodeRight" class="rel-node-anchor" style="left: 76%; top: 36%;">
-        <div id="relNodeRightInner" class="rel-node-float-b flex flex-col items-center rel-morph-target">
-          <div id="relTokenRight" class="w-[74px] h-[74px] sm:w-[84px] sm:h-[84px] flex items-center justify-center"></div>
-          <div id="relNameRight" class="glass-name-pill pill-theme-place -mt-1">Targos</div>
-          <div id="relRoleRight" class="glass-role-pill pill-theme-player hidden">PLAYER</div>
+        <div class="rel-node-float-b grid place-items-center">
+          <div id="relRightLayer0" style="grid-area: 1 / 1;" class="rel-cross-layer rel-layer-active flex flex-col items-center"></div>
+          <div id="relRightLayer1" style="grid-area: 1 / 1;" class="rel-cross-layer rel-layer-enter flex flex-col items-center"></div>
         </div>
       </div>
-
-      <!-- Subtle Interactive Scene Stepper Dots -->
-      <div id="relStageDots" class="absolute bottom-0.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-20"></div>
     </section>
 
     <div id="alertBanner" class="hidden max-w-3xl mx-auto w-full mb-5 indigo-panel border-[#ff3b7f] px-4 py-3 rounded-2xl flex items-center justify-between gap-3 text-xs">
@@ -575,7 +519,7 @@
       'use strict';
 
       /* =====================================================================
-         1. ANIMATED 3D GLASS-TOKEN RELATIONSHIP WEB SHOWCASE
+         1. ANIMATED 3D GLASS-TOKEN RELATIONSHIP WEB SHOWCASE (3S CYCLE)
          ===================================================================== */
       const TOKEN_PALETTES = {
         pink: {
@@ -704,12 +648,76 @@
         `;
       }
 
+      function buildNodeLayerMarkup(uid, nodeData) {
+        const roleHtml = nodeData.role
+          ? `<div class="glass-role-pill ${nodeData.pillTheme}">${nodeData.role}</div>`
+          : '';
+        return `
+          <div class="w-[74px] h-[74px] sm:w-[84px] sm:h-[84px] flex items-center justify-center">
+            ${buildGlassTokenSvg(uid, nodeData.palette, nodeData.icon, nodeData.goldHalo)}
+          </div>
+          <div class="glass-name-pill ${nodeData.pillTheme} -mt-1">${nodeData.name}</div>
+          ${roleHtml}
+        `;
+      }
+
+      function buildStreamSvgMarkup(layerIdx, scene) {
+        const sparksMarkup = (scene.sparks || []).map(s => `
+          <circle cx="${s.cx}" cy="${s.cy}" r="${s.r}" fill="${s.color}" opacity="0.85">
+            <animate attributeName="opacity" values="0.2;1;0.2" dur="${s.dur}s" repeatCount="indefinite" />
+          </circle>
+        `).join('');
+
+        const ambientTrailMarkup = scene.ambientTrail
+          ? `<path d="${scene.ambientTrail}" fill="none" stroke="url(#tailFade-${layerIdx})" stroke-width="2.4" stroke-linecap="round" />`
+          : '';
+
+        const ambientArrowMarkup = scene.ambientArrowPoints
+          ? `<polygon points="${scene.ambientArrowPoints}" fill="none" stroke="#c084fc" stroke-width="2" stroke-linejoin="round" opacity="0.82" />`
+          : '';
+
+        return `
+          <defs>
+            <filter id="streamNeonGlow-${layerIdx}" x="-25%" y="-25%" width="150%" height="150%">
+              <feGaussianBlur stdDeviation="4.5" result="blur1" />
+              <feGaussianBlur stdDeviation="1.5" result="blur2" />
+              <feMerge>
+                <feMergeNode in="blur1" />
+                <feMergeNode in="blur2" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+            <linearGradient id="emeraldStreamGrad-${layerIdx}" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stop-color="#34d399" stop-opacity="0.85" />
+              <stop offset="50%" stop-color="#a7f3d0" stop-opacity="1" />
+              <stop offset="100%" stop-color="#34d399" stop-opacity="0.95" />
+            </linearGradient>
+            <linearGradient id="tailFade-${layerIdx}" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#a855f7" stop-opacity="0" />
+              <stop offset="100%" stop-color="#c084fc" stop-opacity="0.68" />
+            </linearGradient>
+          </defs>
+
+          ${ambientTrailMarkup}
+          ${ambientArrowMarkup}
+
+          <g filter="url(#streamNeonGlow-${layerIdx})">
+            <path d="${scene.curveCore}" fill="none" stroke="#10b981" stroke-width="8" stroke-opacity="0.28" stroke-linecap="round" />
+            <path d="${scene.curveCore}" fill="none" stroke="url(#emeraldStreamGrad-${layerIdx})" stroke-width="2.8" stroke-linecap="round" />
+            <path d="${scene.curveFilament}" fill="none" stroke="#6ee7b7" stroke-width="1.35" stroke-opacity="0.78" stroke-linecap="round" />
+            <path d="${scene.curveCore}" fill="none" stroke="#ecfdf5" stroke-width="2.4" stroke-linecap="round" class="energy-stream-dash" />
+            <polygon points="${scene.arrowPoints}" fill="#0b2e2b" stroke="#a7f3d0" stroke-width="2.2" stroke-linejoin="round" />
+          </g>
+
+          <g>${sparksMarkup}</g>
+        `;
+      }
+
       const RELATIONSHIP_SCENES = [
         {
-          // Matches Reference Image 1
           left: {
             x: 24,
-            y: 56,
+            y: 58,
             palette: 'pink',
             icon: 'person',
             goldHalo: false,
@@ -719,7 +727,7 @@
           },
           right: {
             x: 76,
-            y: 35,
+            y: 36,
             palette: 'emerald',
             icon: 'pin',
             goldHalo: false,
@@ -728,18 +736,23 @@
             pillTheme: 'pill-theme-place'
           },
           relationship: 'Located In',
-          direction: 'right',
-          curveCore: 'M 218 134 C 325 132, 395 82, 496 80',
-          curveFilament: 'M 222 140 C 330 138, 392 75, 492 75',
-          arrowPoints: '494,73 510,80 494,87 498,80',
-          ambientTrail: 'M 42 212 Q 95 168 142 152',
-          ambientArrowPoints: ''
+          curveCore: 'M 218 128 C 325 126, 395 78, 496 76',
+          curveFilament: 'M 222 134 C 330 132, 392 71, 492 71',
+          arrowPoints: '494,69 510,76 494,83 498,76',
+          ambientTrail: 'M 42 198 Q 95 156 142 142',
+          ambientArrowPoints: '',
+          sparks: [
+            { cx: 268, cy: 132, r: 2.2, color: '#6ee7b7', dur: 2.1 },
+            { cx: 310, cy: 112, r: 1.7, color: '#a7f3d0', dur: 1.8 },
+            { cx: 418, cy: 90, r: 2.3, color: '#34d399', dur: 2.4 },
+            { cx: 456, cy: 66, r: 1.8, color: '#a7f3d0', dur: 1.9 },
+            { cx: 478, cy: 88, r: 1.5, color: '#6ee7b7', dur: 2.2 }
+          ]
         },
         {
-          // Matches Reference Image 2
           left: {
             x: 24,
-            y: 56,
+            y: 58,
             palette: 'pink',
             icon: 'person',
             goldHalo: false,
@@ -749,7 +762,7 @@
           },
           right: {
             x: 76,
-            y: 35,
+            y: 36,
             palette: 'gold',
             icon: 'flag',
             goldHalo: false,
@@ -758,18 +771,22 @@
             pillTheme: 'pill-theme-mission'
           },
           relationship: 'Asking Help',
-          direction: 'right',
-          curveCore: 'M 218 134 C 325 132, 395 82, 496 80',
-          curveFilament: 'M 222 140 C 330 138, 392 75, 492 75',
-          arrowPoints: '494,73 510,80 494,87 498,80',
+          curveCore: 'M 218 128 C 325 126, 395 78, 496 76',
+          curveFilament: 'M 222 134 C 330 132, 392 71, 492 71',
+          arrowPoints: '494,69 510,76 494,83 498,76',
           ambientTrail: '',
-          ambientArrowPoints: ''
+          ambientArrowPoints: '',
+          sparks: [
+            { cx: 264, cy: 130, r: 2.1, color: '#6ee7b7', dur: 2.0 },
+            { cx: 318, cy: 114, r: 1.8, color: '#a7f3d0', dur: 1.7 },
+            { cx: 416, cy: 92, r: 2.2, color: '#34d399', dur: 2.3 },
+            { cx: 462, cy: 68, r: 1.9, color: '#a7f3d0', dur: 1.9 }
+          ]
         },
         {
-          // Matches Reference Image 3 (Elevated Left Faction <-> Right Player with Gold Halo & Reversed Arrow)
           left: {
             x: 24,
-            y: 35,
+            y: 36,
             palette: 'violet',
             icon: 'shield',
             goldHalo: false,
@@ -779,7 +796,7 @@
           },
           right: {
             x: 76,
-            y: 56,
+            y: 58,
             palette: 'pink',
             icon: 'person',
             goldHalo: true,
@@ -788,12 +805,18 @@
             pillTheme: 'pill-theme-player'
           },
           relationship: 'Member of',
-          direction: 'left',
-          curveCore: 'M 500 134 C 395 132, 325 82, 224 80',
-          curveFilament: 'M 496 140 C 390 138, 328 75, 228 75',
-          arrowPoints: '226,73 210,80 226,87 222,80',
-          ambientTrail: 'M 382 222 Q 416 172 486 156',
-          ambientArrowPoints: '482,150 496,154 485,163 487,156'
+          curveCore: 'M 500 128 C 395 126, 325 78, 224 76',
+          curveFilament: 'M 496 134 C 390 132, 328 71, 228 71',
+          arrowPoints: '226,69 210,76 226,83 222,76',
+          ambientTrail: 'M 382 208 Q 416 160 486 146',
+          ambientArrowPoints: '482,140 496,144 485,153 487,146',
+          sparks: [
+            { cx: 452, cy: 132, r: 2.2, color: '#6ee7b7', dur: 2.1 },
+            { cx: 408, cy: 112, r: 1.7, color: '#a7f3d0', dur: 1.8 },
+            { cx: 302, cy: 90, r: 2.3, color: '#34d399', dur: 2.4 },
+            { cx: 264, cy: 66, r: 1.8, color: '#a7f3d0', dur: 1.9 },
+            { cx: 242, cy: 88, r: 1.5, color: '#6ee7b7', dur: 2.2 }
+          ]
         }
       ];
 
@@ -803,156 +826,89 @@
 
         const nodeLeft = document.getElementById('relNodeLeft');
         const nodeRight = document.getElementById('relNodeRight');
-        const innerLeft = document.getElementById('relNodeLeftInner');
-        const innerRight = document.getElementById('relNodeRightInner');
-        const tokenLeft = document.getElementById('relTokenLeft');
-        const tokenRight = document.getElementById('relTokenRight');
-        const nameLeft = document.getElementById('relNameLeft');
-        const nameRight = document.getElementById('relNameRight');
-        const roleLeft = document.getElementById('relRoleLeft');
-        const roleRight = document.getElementById('relRoleRight');
-        const pillCenter = document.getElementById('relPillCenter');
 
-        const streamGroup = document.getElementById('relStreamGroup');
-        const sparksGroup = document.getElementById('relSparksGroup');
-        const curveAura = document.getElementById('relCurveAura');
-        const curveCore = document.getElementById('relCurveCore');
-        const curveFilament = document.getElementById('relCurveFilament');
-        const curvePulse = document.getElementById('relCurvePulse');
-        const arrowHead = document.getElementById('relArrowHead');
-        const ambientTrail = document.getElementById('relAmbientTrail');
-        const ambientArrow = document.getElementById('relAmbientArrow');
-        const dotsWrap = document.getElementById('relStageDots');
+        const layers = [
+          {
+            svg: document.getElementById('relStreamSvg0'),
+            left: document.getElementById('relLeftLayer0'),
+            center: document.getElementById('relCenterLayer0'),
+            right: document.getElementById('relRightLayer0')
+          },
+          {
+            svg: document.getElementById('relStreamSvg1'),
+            left: document.getElementById('relLeftLayer1'),
+            center: document.getElementById('relCenterLayer1'),
+            right: document.getElementById('relRightLayer1')
+          }
+        ];
 
-        let activeIdx = 0;
-        let timerId = null;
-        let isPaused = false;
+        let activeSceneIdx = 0;
+        let activeLayerIdx = 0;
 
-        // Render Stepper Dots
-        dotsWrap.innerHTML = RELATIONSHIP_SCENES.map((_, idx) => `
-          <button type="button" data-scene-dot="${idx}" aria-label="Show campaign relationship ${idx + 1}"
-            class="h-1.5 rounded-full transition-all duration-300 cursor-pointer ${idx === 0 ? 'w-5 bg-[#6ee7b7]' : 'w-1.5 bg-white/30 hover:bg-white/60'}">
-          </button>
-        `).join('');
+        function populateLayer(layerIdx, sceneIdx) {
+          const layer = layers[layerIdx];
+          const scene = RELATIONSHIP_SCENES[sceneIdx];
+          layer.svg.innerHTML = buildStreamSvgMarkup(layerIdx, scene);
+          layer.left.innerHTML = buildNodeLayerMarkup(`l${layerIdx}-s${sceneIdx}`, scene.left);
+          layer.center.textContent = scene.relationship;
+          layer.right.innerHTML = buildNodeLayerMarkup(`r${layerIdx}-s${sceneIdx}`, scene.right);
+        }
 
-        function updateDots(idx) {
-          dotsWrap.querySelectorAll('[data-scene-dot]').forEach((btn, i) => {
-            if (i === idx) {
-              btn.className = 'h-1.5 w-5 rounded-full bg-[#6ee7b7] transition-all duration-300 cursor-pointer';
-            } else {
-              btn.className = 'h-1.5 w-1.5 rounded-full bg-white/30 hover:bg-white/60 transition-all duration-300 cursor-pointer';
-            }
+        function setLayerState(layerIdx, stateClass) {
+          const layer = layers[layerIdx];
+          [layer.svg, layer.left, layer.center, layer.right].forEach(el => {
+            el.classList.remove('rel-layer-enter', 'rel-layer-active', 'rel-layer-exit');
+            el.classList.add(stateClass);
           });
         }
 
-        function applyNodeData(side, data, idx) {
-          const anchor = side === 'left' ? nodeLeft : nodeRight;
-          const tokenEl = side === 'left' ? tokenLeft : tokenRight;
-          const nameEl = side === 'left' ? nameLeft : nameRight;
-          const roleEl = side === 'left' ? roleLeft : roleRight;
-
-          anchor.style.left = data.x + '%';
-          anchor.style.top = data.y + '%';
-
-          tokenEl.innerHTML = buildGlassTokenSvg(`${side}-${idx}`, data.palette, data.icon, data.goldHalo);
-          nameEl.textContent = data.name;
-          nameEl.className = `glass-name-pill ${data.pillTheme} -mt-1`;
-
-          if (data.role) {
-            roleEl.textContent = data.role;
-            roleEl.className = `glass-role-pill ${data.pillTheme}`;
-          } else {
-            roleEl.className = 'glass-role-pill hidden';
-          }
-        }
-
-        function renderScene(idx, immediate = false) {
-          const scene = RELATIONSHIP_SCENES[idx];
-          if (!scene) return;
-          activeIdx = idx;
-          updateDots(idx);
-
-          const morphTargets = [innerLeft, innerRight, pillCenter, streamGroup, sparksGroup, ambientTrail, ambientArrow];
-
-          if (immediate) {
-            applyNodeData('left', scene.left, idx);
-            applyNodeData('right', scene.right, idx);
-            pillCenter.textContent = scene.relationship;
-            curveAura.setAttribute('d', scene.curveCore);
-            curveCore.setAttribute('d', scene.curveCore);
-            curveFilament.setAttribute('d', scene.curveFilament);
-            curvePulse.setAttribute('d', scene.curveCore);
-            arrowHead.setAttribute('points', scene.arrowPoints);
-            ambientTrail.setAttribute('d', scene.ambientTrail || 'M 0 0');
-            ambientTrail.style.opacity = scene.ambientTrail ? '1' : '0';
-            if (scene.ambientArrowPoints) {
-              ambientArrow.setAttribute('points', scene.ambientArrowPoints);
-              ambientArrow.style.opacity = '0.8';
-            } else {
-              ambientArrow.style.opacity = '0';
-            }
-            return;
-          }
-
-          // Smooth morph-out
-          morphTargets.forEach(el => el.classList.add('rel-morph-out'));
-
-          setTimeout(() => {
-            applyNodeData('left', scene.left, idx);
-            applyNodeData('right', scene.right, idx);
-            pillCenter.textContent = scene.relationship;
-
-            curveAura.setAttribute('d', scene.curveCore);
-            curveCore.setAttribute('d', scene.curveCore);
-            curveFilament.setAttribute('d', scene.curveFilament);
-            curvePulse.setAttribute('d', scene.curveCore);
-            arrowHead.setAttribute('points', scene.arrowPoints);
-
-            if (scene.ambientTrail) {
-              ambientTrail.setAttribute('d', scene.ambientTrail);
-              ambientTrail.style.opacity = '1';
-            } else {
-              ambientTrail.style.opacity = '0';
-            }
-
-            if (scene.ambientArrowPoints) {
-              ambientArrow.setAttribute('points', scene.ambientArrowPoints);
-              ambientArrow.style.opacity = '0.8';
-            } else {
-              ambientArrow.style.opacity = '0';
-            }
-
-            // Smooth morph-in
-            requestAnimationFrame(() => {
-              morphTargets.forEach(el => el.classList.remove('rel-morph-out'));
-            });
-          }, 290);
-        }
-
-        function startAutoCycle() {
-          if (timerId) clearInterval(timerId);
-          timerId = setInterval(() => {
-            if (isPaused) return;
-            const next = (activeIdx + 1) % RELATIONSHIP_SCENES.length;
-            renderScene(next, false);
-          }, 3600);
-        }
-
-        dotsWrap.querySelectorAll('[data-scene-dot]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const targetIdx = Number(btn.getAttribute('data-scene-dot'));
-            if (!Number.isNaN(targetIdx) && targetIdx !== activeIdx) {
-              renderScene(targetIdx, false);
-              startAutoCycle();
-            }
+        function setLayerTransitionDisabled(layerIdx, disabled) {
+          const layer = layers[layerIdx];
+          const val = disabled ? 'none' : '';
+          [layer.svg, layer.left, layer.center, layer.right].forEach(el => {
+            el.style.transition = val;
           });
-        });
+        }
 
-        stage.addEventListener('mouseenter', () => { isPaused = true; });
-        stage.addEventListener('mouseleave', () => { isPaused = false; });
+        // Initial Render
+        const initialScene = RELATIONSHIP_SCENES[0];
+        nodeLeft.style.left = initialScene.left.x + '%';
+        nodeLeft.style.top = initialScene.left.y + '%';
+        nodeRight.style.left = initialScene.right.x + '%';
+        nodeRight.style.top = initialScene.right.y + '%';
+        populateLayer(0, 0);
+        setLayerState(0, 'rel-layer-active');
+        setLayerState(1, 'rel-layer-enter');
 
-        renderScene(0, true);
-        startAutoCycle();
+        function advanceScene() {
+          const nextSceneIdx = (activeSceneIdx + 1) % RELATIONSHIP_SCENES.length;
+          const outgoingLayerIdx = activeLayerIdx;
+          const incomingLayerIdx = activeLayerIdx === 0 ? 1 : 0;
+          const nextScene = RELATIONSHIP_SCENES[nextSceneIdx];
+
+          // 1. Prepare incoming layer in its initial 'enter' state without transition
+          setLayerTransitionDisabled(incomingLayerIdx, true);
+          populateLayer(incomingLayerIdx, nextSceneIdx);
+          setLayerState(incomingLayerIdx, 'rel-layer-enter');
+
+          // 2. Flush layout so incoming layer start state is committed
+          void stage.offsetWidth;
+
+          // 3. Re-enable smooth CSS transitions and cross-dissolve + glide simultaneously
+          setLayerTransitionDisabled(incomingLayerIdx, false);
+          nodeLeft.style.left = nextScene.left.x + '%';
+          nodeLeft.style.top = nextScene.left.y + '%';
+          nodeRight.style.left = nextScene.right.x + '%';
+          nodeRight.style.top = nextScene.right.y + '%';
+
+          setLayerState(outgoingLayerIdx, 'rel-layer-exit');
+          setLayerState(incomingLayerIdx, 'rel-layer-active');
+
+          activeSceneIdx = nextSceneIdx;
+          activeLayerIdx = incomingLayerIdx;
+        }
+
+        setInterval(advanceScene, 3000);
       })();
 
       /* =====================================================================
