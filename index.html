@@ -85,6 +85,200 @@
         linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
       background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
     }
+
+    /* Animated 3D Glass Relationship Stage */
+    .rel-showcase-stage {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      height: 238px;
+      margin: 0 auto 1.35rem auto;
+      user-select: none;
+    }
+    @media (max-width: 640px) {
+      .rel-showcase-stage {
+        height: 210px;
+        margin-bottom: 1.1rem;
+      }
+    }
+
+    .rel-node-anchor {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translate(-50%, -50%);
+      transition:
+        left 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        top 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 10;
+    }
+
+    .rel-node-float-a {
+      animation: nodeBobA 4.6s ease-in-out infinite;
+    }
+    .rel-node-float-b {
+      animation: nodeBobB 5.2s ease-in-out infinite;
+    }
+
+    @keyframes nodeBobA {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes nodeBobB {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(6px); }
+    }
+
+    .rel-morph-target {
+      transition:
+        opacity 0.34s cubic-bezier(0.4, 0, 0.2, 1),
+        transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.34s ease;
+    }
+    .rel-morph-out {
+      opacity: 0 !important;
+      transform: scale(0.86) translateY(5px) !important;
+      filter: blur(4px);
+    }
+
+    /* 3D Extruded Glass Name & Role Pills */
+    .glass-name-pill {
+      position: relative;
+      padding: 5px 15px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: background 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease, color 0.5s ease;
+    }
+    @media (max-width: 640px) {
+      .glass-name-pill {
+        padding: 4px 11px;
+        font-size: 11px;
+      }
+    }
+
+    .glass-role-pill {
+      margin-top: 5px;
+      padding: 2px 11px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: all 0.4s ease;
+    }
+
+    /* Pill Theme Variants matching Reference Images */
+    .pill-theme-npc {
+      background: linear-gradient(180deg, rgba(49, 27, 92, 0.92) 0%, rgba(26, 14, 56, 0.96) 100%);
+      border: 1.5px solid rgba(192, 132, 252, 0.72);
+      color: #f3e8ff;
+      box-shadow:
+        0 4px 0 rgba(59, 25, 117, 0.85),
+        0 8px 20px rgba(168, 85, 247, 0.32),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+    .pill-theme-player {
+      background: linear-gradient(180deg, rgba(58, 43, 18, 0.94) 0%, rgba(33, 24, 10, 0.98) 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.82);
+      color: #fef3c7;
+      box-shadow:
+        0 4px 0 rgba(120, 82, 18, 0.88),
+        0 8px 20px rgba(245, 158, 11, 0.34),
+        inset 0 1px 1px rgba(255, 255, 255, 0.4);
+    }
+    .pill-theme-place {
+      background: linear-gradient(180deg, rgba(13, 62, 56, 0.92) 0%, rgba(8, 38, 35, 0.96) 100%);
+      border: 1.5px solid rgba(52, 211, 153, 0.75);
+      color: #d1fae5;
+      box-shadow:
+        0 4px 0 rgba(12, 74, 65, 0.88),
+        0 8px 20px rgba(16, 185, 129, 0.32),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+    .pill-theme-mission {
+      background: linear-gradient(180deg, rgba(54, 42, 20, 0.92) 0%, rgba(31, 24, 12, 0.96) 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.78);
+      color: #fef3c7;
+      box-shadow:
+        0 4px 0 rgba(113, 78, 20, 0.88),
+        0 8px 20px rgba(245, 158, 11, 0.30),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+    .pill-theme-faction {
+      background: linear-gradient(180deg, rgba(46, 25, 89, 0.92) 0%, rgba(25, 14, 54, 0.96) 100%);
+      border: 1.5px solid rgba(167, 139, 250, 0.78);
+      color: #ede9fe;
+      box-shadow:
+        0 4px 0 rgba(55, 26, 110, 0.88),
+        0 8px 20px rgba(139, 92, 246, 0.34),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+
+    /* Central Relationship Capsule */
+    .rel-center-capsule {
+      position: absolute;
+      left: 50%;
+      top: 47%;
+      transform: translate(-50%, -50%);
+      z-index: 15;
+      padding: 6px 18px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+      white-space: nowrap;
+      color: #ecfdf5;
+      background: linear-gradient(180deg, rgba(14, 72, 68, 0.92) 0%, rgba(9, 44, 43, 0.96) 100%);
+      border: 1.5px solid rgba(110, 231, 183, 0.85);
+      box-shadow:
+        0 4px 0 rgba(10, 68, 62, 0.9),
+        0 0 24px rgba(52, 211, 153, 0.42),
+        inset 0 1px 1.5px rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    @media (max-width: 640px) {
+      .rel-center-capsule {
+        padding: 4px 13px;
+        font-size: 11px;
+      }
+    }
+
+    /* Flowing Energy Stream Animations */
+    .energy-stream-dash {
+      stroke-dasharray: 26 18;
+      animation: energyFlowForward 1.7s linear infinite;
+    }
+    .energy-stream-dash-reverse {
+      stroke-dasharray: 26 18;
+      animation: energyFlowReverse 1.7s linear infinite;
+    }
+    @keyframes energyFlowForward {
+      from { stroke-dashoffset: 88; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes energyFlowReverse {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 88; }
+    }
+
+    .gold-halo-spin {
+      transform-origin: 48px 46px;
+      animation: haloPulse 3.6s ease-in-out infinite;
+    }
+    @keyframes haloPulse {
+      0%, 100% { opacity: 0.92; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.035); }
+    }
   </style>
 </head>
 <body class="astral-backdrop flex flex-col justify-between selection:bg-indigoControl selection:text-white">
@@ -113,8 +307,8 @@
     </a>
   </header>
 
-  <main class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 flex-1 flex flex-col justify-center">
-    <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10 space-y-3">
+  <main class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-6 flex-1 flex flex-col justify-center">
+    <div class="text-center max-w-2xl mx-auto mb-3 sm:mb-4 space-y-2.5">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigoPanel border border-white/20 text-[11px] font-semibold text-white/90">
         <span class="w-2 h-2 rounded-full bg-[#00d285]"></span>
         <span>Multi-User Collaborative Worldbuilding</span>
@@ -126,6 +320,100 @@
         Create a password-protected campaign room or join your party with a room code. Every new entry, link, note, and node position syncs automatically to cloud when edited.
       </p>
     </div>
+
+    <!-- Animated 3D Glass-Token Relationship Web Showcase -->
+    <section id="relationshipShowcase" aria-label="Animated campaign relationship preview" class="rel-showcase-stage">
+      <!-- Connecting Glowing Energy Curves & Arrowhead -->
+      <svg id="relStreamSvg" class="absolute inset-0 w-full h-full pointer-events-none overflow-visible" viewBox="0 0 720 238" preserveAspectRatio="none">
+        <defs>
+          <filter id="streamNeonGlow" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="4.5" result="blur1" />
+            <feGaussianBlur stdDeviation="1.5" result="blur2" />
+            <feMerge>
+              <feMergeNode in="blur1" />
+              <feMergeNode in="blur2" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <linearGradient id="emeraldStreamGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+            <stop offset="0%" stop-color="#34d399" stop-opacity="0.85" />
+            <stop offset="50%" stop-color="#a7f3d0" stop-opacity="1" />
+            <stop offset="100%" stop-color="#34d399" stop-opacity="0.95" />
+          </linearGradient>
+          <linearGradient id="tailFadeLeft" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#a855f7" stop-opacity="0" />
+            <stop offset="100%" stop-color="#c084fc" stop-opacity="0.65" />
+          </linearGradient>
+          <linearGradient id="tailFadeBottom" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0" />
+            <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.72" />
+          </linearGradient>
+        </defs>
+
+        <!-- Ambient secondary tether curve (subtle incoming context line like in reference art) -->
+        <path id="relAmbientTrail" d="M 38 214 Q 95 168 148 152" fill="none" stroke="url(#tailFadeLeft)" stroke-width="2.4" stroke-linecap="round" class="rel-morph-target" />
+        <polygon id="relAmbientArrow" points="0,0" fill="none" stroke="#c084fc" stroke-width="2" stroke-linejoin="round" opacity="0" class="rel-morph-target" />
+
+        <!-- Primary Glowing Energy Stream -->
+        <g id="relStreamGroup" filter="url(#streamNeonGlow)" class="rel-morph-target">
+          <!-- Outer soft aura -->
+          <path id="relCurveAura" d="M 218 134 C 325 132, 395 82, 496 80" fill="none" stroke="#10b981" stroke-width="8" stroke-opacity="0.28" stroke-linecap="round" />
+          <!-- Core luminous strand -->
+          <path id="relCurveCore" d="M 218 134 C 325 132, 395 82, 496 80" fill="none" stroke="url(#emeraldStreamGrad)" stroke-width="2.8" stroke-linecap="round" />
+          <!-- Secondary intertwined filament -->
+          <path id="relCurveFilament" d="M 222 140 C 330 138, 392 75, 492 75" fill="none" stroke="#6ee7b7" stroke-width="1.35" stroke-opacity="0.78" stroke-linecap="round" />
+          <!-- Animated flowing energy pulse -->
+          <path id="relCurvePulse" d="M 218 134 C 325 132, 395 82, 496 80" fill="none" stroke="#ecfdf5" stroke-width="2.4" stroke-linecap="round" class="energy-stream-dash" />
+          <!-- Glowing hollow neon arrowhead -->
+          <polygon id="relArrowHead" points="494,73 510,80 494,87 498,80" fill="#0b2e2b" stroke="#a7f3d0" stroke-width="2.2" stroke-linejoin="round" />
+        </g>
+
+        <!-- Luminous floating energy sparks along the stream -->
+        <g id="relSparksGroup" class="rel-morph-target">
+          <circle cx="268" cy="138" r="2.2" fill="#6ee7b7" opacity="0.9">
+            <animate attributeName="opacity" values="0.2;1;0.2" dur="2.1s" repeatCount="indefinite" />
+          </circle>
+          <circle cx="310" cy="118" r="1.7" fill="#a7f3d0" opacity="0.8">
+            <animate attributeName="opacity" values="0.9;0.2;0.9" dur="1.8s" repeatCount="indefinite" />
+          </circle>
+          <circle cx="418" cy="96" r="2.3" fill="#34d399" opacity="0.9">
+            <animate attributeName="opacity" values="0.3;1;0.3" dur="2.4s" repeatCount="indefinite" />
+          </circle>
+          <circle cx="456" cy="70" r="1.8" fill="#a7f3d0" opacity="0.85">
+            <animate attributeName="opacity" values="0.8;0.15;0.8" dur="1.9s" repeatCount="indefinite" />
+          </circle>
+          <circle cx="478" cy="92" r="1.5" fill="#6ee7b7" opacity="0.75">
+            <animate attributeName="opacity" values="0.2;0.95;0.2" dur="2.2s" repeatCount="indefinite" />
+          </circle>
+        </g>
+      </svg>
+
+      <!-- Left Node Anchor -->
+      <div id="relNodeLeft" class="rel-node-anchor" style="left: 24%; top: 56%;">
+        <div id="relNodeLeftInner" class="rel-node-float-a flex flex-col items-center rel-morph-target">
+          <div id="relTokenLeft" class="w-[74px] h-[74px] sm:w-[84px] sm:h-[84px] flex items-center justify-center"></div>
+          <div id="relNameLeft" class="glass-name-pill pill-theme-npc -mt-1">Garret Velryn</div>
+          <div id="relRoleLeft" class="glass-role-pill pill-theme-npc">NPC</div>
+        </div>
+      </div>
+
+      <!-- Center Relationship Capsule -->
+      <div id="relPillCenter" class="rel-center-capsule rel-morph-target">
+        Located In
+      </div>
+
+      <!-- Right Node Anchor -->
+      <div id="relNodeRight" class="rel-node-anchor" style="left: 76%; top: 36%;">
+        <div id="relNodeRightInner" class="rel-node-float-b flex flex-col items-center rel-morph-target">
+          <div id="relTokenRight" class="w-[74px] h-[74px] sm:w-[84px] sm:h-[84px] flex items-center justify-center"></div>
+          <div id="relNameRight" class="glass-name-pill pill-theme-place -mt-1">Targos</div>
+          <div id="relRoleRight" class="glass-role-pill pill-theme-player hidden">PLAYER</div>
+        </div>
+      </div>
+
+      <!-- Subtle Interactive Scene Stepper Dots -->
+      <div id="relStageDots" class="absolute bottom-0.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-20"></div>
+    </section>
 
     <div id="alertBanner" class="hidden max-w-3xl mx-auto w-full mb-5 indigo-panel border-[#ff3b7f] px-4 py-3 rounded-2xl flex items-center justify-between gap-3 text-xs">
       <div class="flex items-center gap-2.5">
@@ -286,6 +574,390 @@
     (function () {
       'use strict';
 
+      /* =====================================================================
+         1. ANIMATED 3D GLASS-TOKEN RELATIONSHIP WEB SHOWCASE
+         ===================================================================== */
+      const TOKEN_PALETTES = {
+        pink: {
+          sideDark: '#831843',
+          sideMid: '#be185d',
+          faceTop: '#f472b6',
+          faceBottom: '#9d174d',
+          rimBright: '#fbcfe8',
+          rimMid: '#ec4899',
+          iconStroke: '#fff1f2',
+          glowColor: 'rgba(236, 72, 153, 0.58)'
+        },
+        emerald: {
+          sideDark: '#064e3b',
+          sideMid: '#047857',
+          faceTop: '#34d399',
+          faceBottom: '#065f46',
+          rimBright: '#a7f3d0',
+          rimMid: '#10b981',
+          iconStroke: '#ecfdf5',
+          glowColor: 'rgba(16, 185, 129, 0.56)'
+        },
+        gold: {
+          sideDark: '#78350f',
+          sideMid: '#b45309',
+          faceTop: '#fbbf24',
+          faceBottom: '#92400e',
+          rimBright: '#fef3c7',
+          rimMid: '#f59e0b',
+          iconStroke: '#fffbeb',
+          glowColor: 'rgba(245, 158, 11, 0.56)'
+        },
+        violet: {
+          sideDark: '#3b0764',
+          sideMid: '#6d28d9',
+          faceTop: '#a78bfa',
+          faceBottom: '#4c1d95',
+          rimBright: '#ede9fe',
+          rimMid: '#8b5cf6',
+          iconStroke: '#f5f3ff',
+          glowColor: 'rgba(139, 92, 246, 0.58)'
+        }
+      };
+
+      function buildGlassTokenSvg(uid, paletteKey, iconType, hasGoldHalo) {
+        const p = TOKEN_PALETTES[paletteKey] || TOKEN_PALETTES.pink;
+        let iconMarkup = '';
+
+        if (iconType === 'person') {
+          iconMarkup = `
+            <circle cx="46" cy="36.5" r="7.5" fill="none" stroke="${p.iconStroke}" stroke-width="3.2" />
+            <path d="M 32.5 58.5 C 33.5 49.5, 58.5 49.5, 59.5 58.5" fill="none" stroke="${p.iconStroke}" stroke-width="3.2" stroke-linecap="round" />
+          `;
+        } else if (iconType === 'pin') {
+          iconMarkup = `
+            <path d="M 46 29.5 C 38.8 29.5, 33.5 34.8, 33.5 41.8 C 33.5 50.4, 46 62.5, 46 62.5 C 46 62.5, 58.5 50.4, 58.5 41.8 C 58.5 34.8, 53.2 29.5, 46 29.5 Z" fill="none" stroke="${p.iconStroke}" stroke-width="3.1" stroke-linejoin="round" />
+            <circle cx="46" cy="41.5" r="4.3" fill="none" stroke="${p.iconStroke}" stroke-width="2.9" />
+          `;
+        } else if (iconType === 'flag') {
+          iconMarkup = `
+            <line x1="37" y1="30" x2="37" y2="62" stroke="${p.iconStroke}" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M 37 31.5 C 43 29.2, 49.5 34.2, 56.5 31.5 L 54.5 44.5 C 48.5 47.2, 42.5 42.5, 37 44.8 Z" fill="none" stroke="${p.iconStroke}" stroke-width="3.1" stroke-linejoin="round" />
+          `;
+        } else if (iconType === 'shield') {
+          iconMarkup = `
+            <path d="M 46 29.5 L 57.5 34.2 V 44.5 C 57.5 52.4, 52.4 58.4, 46 61.5 C 39.6 58.4, 34.5 52.4, 34.5 44.5 V 34.2 Z" fill="none" stroke="${p.iconStroke}" stroke-width="3.1" stroke-linejoin="round" />
+          `;
+        }
+
+        const haloMarkup = hasGoldHalo ? `
+          <g class="gold-halo-spin">
+            <ellipse cx="48" cy="46" rx="42.5" ry="42.5" fill="none" stroke="#b45309" stroke-width="4.5" opacity="0.85" />
+            <ellipse cx="48" cy="46" rx="42.5" ry="42.5" fill="none" stroke="url(#goldHaloGrad-${uid})" stroke-width="3.2" />
+            <ellipse cx="48" cy="46" rx="40.8" ry="40.8" fill="none" stroke="#fef3c7" stroke-width="0.9" opacity="0.85" />
+          </g>
+        ` : '';
+
+        return `
+          <svg viewBox="0 0 96 96" class="w-full h-full overflow-visible" style="filter: drop-shadow(0 6px 16px ${p.glowColor});">
+            <defs>
+              <linearGradient id="sideGrad-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="${p.sideMid}" />
+                <stop offset="50%" stop-color="${p.sideDark}" />
+                <stop offset="100%" stop-color="${p.sideMid}" />
+              </linearGradient>
+              <radialGradient id="faceGrad-${uid}" cx="35%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="${p.faceTop}" stop-opacity="0.72" />
+                <stop offset="68%" stop-color="${p.faceBottom}" stop-opacity="0.86" />
+                <stop offset="100%" stop-color="${p.sideDark}" stop-opacity="0.95" />
+              </radialGradient>
+              <linearGradient id="rimGrad-${uid}" x1="15%" y1="10%" x2="85%" y2="90%">
+                <stop offset="0%" stop-color="${p.rimBright}" stop-opacity="0.95" />
+                <stop offset="55%" stop-color="${p.rimMid}" stop-opacity="0.65" />
+                <stop offset="100%" stop-color="${p.rimBright}" stop-opacity="0.9" />
+              </linearGradient>
+              <linearGradient id="goldHaloGrad-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fef08a" />
+                <stop offset="45%" stop-color="#f59e0b" />
+                <stop offset="100%" stop-color="#fde68a" />
+              </linearGradient>
+              <filter id="iconNeon-${uid}" x="-35%" y="-35%" width="170%" height="170%">
+                <feGaussianBlur stdDeviation="2.2" result="glow" />
+                <feMerge>
+                  <feMergeNode in="glow" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            ${haloMarkup}
+
+            <!-- 3D Extruded Cylinder Back/Side Wall -->
+            <ellipse cx="50.5" cy="48.5" rx="33" ry="33" fill="url(#sideGrad-${uid})" stroke="${p.rimMid}" stroke-width="1.4" />
+            <!-- Front Translucent Acrylic Face -->
+            <ellipse cx="46" cy="46" rx="33" ry="33" fill="url(#faceGrad-${uid})" stroke="url(#rimGrad-${uid})" stroke-width="2.3" />
+            <!-- Inner Recessed Glass Bevel Ring -->
+            <ellipse cx="46" cy="46" rx="27.5" ry="27.5" fill="none" stroke="${p.rimBright}" stroke-opacity="0.34" stroke-width="1.2" />
+            <!-- Top-Left Glossy Glass Specular Arc -->
+            <path d="M 23 33 A 27 27 0 0 1 56 20.5" fill="none" stroke="#ffffff" stroke-opacity="0.58" stroke-width="2.1" stroke-linecap="round" />
+
+            <!-- Glowing Neon Symbol -->
+            <g filter="url(#iconNeon-${uid})">
+              ${iconMarkup}
+            </g>
+          </svg>
+        `;
+      }
+
+      const RELATIONSHIP_SCENES = [
+        {
+          // Matches Reference Image 1
+          left: {
+            x: 24,
+            y: 56,
+            palette: 'pink',
+            icon: 'person',
+            goldHalo: false,
+            name: 'Garret Velryn',
+            role: 'NPC',
+            pillTheme: 'pill-theme-npc'
+          },
+          right: {
+            x: 76,
+            y: 35,
+            palette: 'emerald',
+            icon: 'pin',
+            goldHalo: false,
+            name: 'Targos',
+            role: '',
+            pillTheme: 'pill-theme-place'
+          },
+          relationship: 'Located In',
+          direction: 'right',
+          curveCore: 'M 218 134 C 325 132, 395 82, 496 80',
+          curveFilament: 'M 222 140 C 330 138, 392 75, 492 75',
+          arrowPoints: '494,73 510,80 494,87 498,80',
+          ambientTrail: 'M 42 212 Q 95 168 142 152',
+          ambientArrowPoints: ''
+        },
+        {
+          // Matches Reference Image 2
+          left: {
+            x: 24,
+            y: 56,
+            palette: 'pink',
+            icon: 'person',
+            goldHalo: false,
+            name: '矮人科鲁克斯 (Korux)',
+            role: 'NPC',
+            pillTheme: 'pill-theme-npc'
+          },
+          right: {
+            x: 76,
+            y: 35,
+            palette: 'gold',
+            icon: 'flag',
+            goldHalo: false,
+            name: 'Retrieve the Sled',
+            role: '',
+            pillTheme: 'pill-theme-mission'
+          },
+          relationship: 'Asking Help',
+          direction: 'right',
+          curveCore: 'M 218 134 C 325 132, 395 82, 496 80',
+          curveFilament: 'M 222 140 C 330 138, 392 75, 492 75',
+          arrowPoints: '494,73 510,80 494,87 498,80',
+          ambientTrail: '',
+          ambientArrowPoints: ''
+        },
+        {
+          // Matches Reference Image 3 (Elevated Left Faction <-> Right Player with Gold Halo & Reversed Arrow)
+          left: {
+            x: 24,
+            y: 35,
+            palette: 'violet',
+            icon: 'shield',
+            goldHalo: false,
+            name: '竖琴手 (Harpers)',
+            role: '',
+            pillTheme: 'pill-theme-faction'
+          },
+          right: {
+            x: 76,
+            y: 56,
+            palette: 'pink',
+            icon: 'person',
+            goldHalo: true,
+            name: 'Eiger',
+            role: 'PLAYER',
+            pillTheme: 'pill-theme-player'
+          },
+          relationship: 'Member of',
+          direction: 'left',
+          curveCore: 'M 500 134 C 395 132, 325 82, 224 80',
+          curveFilament: 'M 496 140 C 390 138, 328 75, 228 75',
+          arrowPoints: '226,73 210,80 226,87 222,80',
+          ambientTrail: 'M 382 222 Q 416 172 486 156',
+          ambientArrowPoints: '482,150 496,154 485,163 487,156'
+        }
+      ];
+
+      (function initRelationshipShowcase() {
+        const stage = document.getElementById('relationshipShowcase');
+        if (!stage) return;
+
+        const nodeLeft = document.getElementById('relNodeLeft');
+        const nodeRight = document.getElementById('relNodeRight');
+        const innerLeft = document.getElementById('relNodeLeftInner');
+        const innerRight = document.getElementById('relNodeRightInner');
+        const tokenLeft = document.getElementById('relTokenLeft');
+        const tokenRight = document.getElementById('relTokenRight');
+        const nameLeft = document.getElementById('relNameLeft');
+        const nameRight = document.getElementById('relNameRight');
+        const roleLeft = document.getElementById('relRoleLeft');
+        const roleRight = document.getElementById('relRoleRight');
+        const pillCenter = document.getElementById('relPillCenter');
+
+        const streamGroup = document.getElementById('relStreamGroup');
+        const sparksGroup = document.getElementById('relSparksGroup');
+        const curveAura = document.getElementById('relCurveAura');
+        const curveCore = document.getElementById('relCurveCore');
+        const curveFilament = document.getElementById('relCurveFilament');
+        const curvePulse = document.getElementById('relCurvePulse');
+        const arrowHead = document.getElementById('relArrowHead');
+        const ambientTrail = document.getElementById('relAmbientTrail');
+        const ambientArrow = document.getElementById('relAmbientArrow');
+        const dotsWrap = document.getElementById('relStageDots');
+
+        let activeIdx = 0;
+        let timerId = null;
+        let isPaused = false;
+
+        // Render Stepper Dots
+        dotsWrap.innerHTML = RELATIONSHIP_SCENES.map((_, idx) => `
+          <button type="button" data-scene-dot="${idx}" aria-label="Show campaign relationship ${idx + 1}"
+            class="h-1.5 rounded-full transition-all duration-300 cursor-pointer ${idx === 0 ? 'w-5 bg-[#6ee7b7]' : 'w-1.5 bg-white/30 hover:bg-white/60'}">
+          </button>
+        `).join('');
+
+        function updateDots(idx) {
+          dotsWrap.querySelectorAll('[data-scene-dot]').forEach((btn, i) => {
+            if (i === idx) {
+              btn.className = 'h-1.5 w-5 rounded-full bg-[#6ee7b7] transition-all duration-300 cursor-pointer';
+            } else {
+              btn.className = 'h-1.5 w-1.5 rounded-full bg-white/30 hover:bg-white/60 transition-all duration-300 cursor-pointer';
+            }
+          });
+        }
+
+        function applyNodeData(side, data, idx) {
+          const anchor = side === 'left' ? nodeLeft : nodeRight;
+          const tokenEl = side === 'left' ? tokenLeft : tokenRight;
+          const nameEl = side === 'left' ? nameLeft : nameRight;
+          const roleEl = side === 'left' ? roleLeft : roleRight;
+
+          anchor.style.left = data.x + '%';
+          anchor.style.top = data.y + '%';
+
+          tokenEl.innerHTML = buildGlassTokenSvg(`${side}-${idx}`, data.palette, data.icon, data.goldHalo);
+          nameEl.textContent = data.name;
+          nameEl.className = `glass-name-pill ${data.pillTheme} -mt-1`;
+
+          if (data.role) {
+            roleEl.textContent = data.role;
+            roleEl.className = `glass-role-pill ${data.pillTheme}`;
+          } else {
+            roleEl.className = 'glass-role-pill hidden';
+          }
+        }
+
+        function renderScene(idx, immediate = false) {
+          const scene = RELATIONSHIP_SCENES[idx];
+          if (!scene) return;
+          activeIdx = idx;
+          updateDots(idx);
+
+          const morphTargets = [innerLeft, innerRight, pillCenter, streamGroup, sparksGroup, ambientTrail, ambientArrow];
+
+          if (immediate) {
+            applyNodeData('left', scene.left, idx);
+            applyNodeData('right', scene.right, idx);
+            pillCenter.textContent = scene.relationship;
+            curveAura.setAttribute('d', scene.curveCore);
+            curveCore.setAttribute('d', scene.curveCore);
+            curveFilament.setAttribute('d', scene.curveFilament);
+            curvePulse.setAttribute('d', scene.curveCore);
+            arrowHead.setAttribute('points', scene.arrowPoints);
+            ambientTrail.setAttribute('d', scene.ambientTrail || 'M 0 0');
+            ambientTrail.style.opacity = scene.ambientTrail ? '1' : '0';
+            if (scene.ambientArrowPoints) {
+              ambientArrow.setAttribute('points', scene.ambientArrowPoints);
+              ambientArrow.style.opacity = '0.8';
+            } else {
+              ambientArrow.style.opacity = '0';
+            }
+            return;
+          }
+
+          // Smooth morph-out
+          morphTargets.forEach(el => el.classList.add('rel-morph-out'));
+
+          setTimeout(() => {
+            applyNodeData('left', scene.left, idx);
+            applyNodeData('right', scene.right, idx);
+            pillCenter.textContent = scene.relationship;
+
+            curveAura.setAttribute('d', scene.curveCore);
+            curveCore.setAttribute('d', scene.curveCore);
+            curveFilament.setAttribute('d', scene.curveFilament);
+            curvePulse.setAttribute('d', scene.curveCore);
+            arrowHead.setAttribute('points', scene.arrowPoints);
+
+            if (scene.ambientTrail) {
+              ambientTrail.setAttribute('d', scene.ambientTrail);
+              ambientTrail.style.opacity = '1';
+            } else {
+              ambientTrail.style.opacity = '0';
+            }
+
+            if (scene.ambientArrowPoints) {
+              ambientArrow.setAttribute('points', scene.ambientArrowPoints);
+              ambientArrow.style.opacity = '0.8';
+            } else {
+              ambientArrow.style.opacity = '0';
+            }
+
+            // Smooth morph-in
+            requestAnimationFrame(() => {
+              morphTargets.forEach(el => el.classList.remove('rel-morph-out'));
+            });
+          }, 290);
+        }
+
+        function startAutoCycle() {
+          if (timerId) clearInterval(timerId);
+          timerId = setInterval(() => {
+            if (isPaused) return;
+            const next = (activeIdx + 1) % RELATIONSHIP_SCENES.length;
+            renderScene(next, false);
+          }, 3600);
+        }
+
+        dotsWrap.querySelectorAll('[data-scene-dot]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const targetIdx = Number(btn.getAttribute('data-scene-dot'));
+            if (!Number.isNaN(targetIdx) && targetIdx !== activeIdx) {
+              renderScene(targetIdx, false);
+              startAutoCycle();
+            }
+          });
+        });
+
+        stage.addEventListener('mouseenter', () => { isPaused = true; });
+        stage.addEventListener('mouseleave', () => { isPaused = false; });
+
+        renderScene(0, true);
+        startAutoCycle();
+      })();
+
+      /* =====================================================================
+         2. CLOUDFLARE D1 ROOM CREATION, JOINING & RECENT ROOMS
+         ===================================================================== */
       const RECENT_ROOMS_KEY = 'dnd_yi_recent_rooms_v1';
       const MAPPER_PAGE = 'd_collaborative_relationship_mapper.html';
       let pendingModalRoomCode = '';
