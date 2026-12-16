@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="color-scheme" content="dark" />
   <title data-i18n="meta.homeTitle">D壹 - Collaborative Campaign Relationship Mapper</title>
-  <script src="i18n.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <script src="i18n.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -144,7 +144,7 @@
       -webkit-backdrop-filter: blur(8px);
     }
 
-    /* Pill Theme Variants */
+    /* Pill Theme Variants matching Reference Images */
     .pill-theme-npc {
       background: linear-gradient(180deg, rgba(49, 27, 92, 0.92) 0%, rgba(26, 14, 56, 0.96) 100%);
       border: 1.5px solid rgba(192, 132, 252, 0.72);
@@ -262,56 +262,69 @@
         </svg>
       </div>
       <div class="min-w-0">
-        <div data-i18n="brand.title" class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">D壹 Campaign Mapper</div>
-        <div data-i18n="brand.subtitle" class="text-[11px] text-white/65 hidden sm:block truncate">Cloudflare D1 Live Synced Relationship Web</div>
+        <div class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate" data-i18n="brand.title">D壹 Campaign Mapper</div>
       </div>
     </a>
 
-    <!-- Language Switcher: England Flag (EN) & Hong Kong Flag (繁) -->
-    <div role="group" aria-label="Language Switcher" class="flex items-center gap-1 bg-indigoPanel p-1 rounded-xl border border-white/20 shrink-0 shadow-lg">
-      <button type="button" data-set-lang="en" aria-pressed="false" class="px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 text-white/75 hover:text-white transition cursor-pointer">
-        <!-- Flag of England (St George's Cross) -->
-        <svg class="w-4 h-3 rounded-[2px] shrink-0 shadow-sm" viewBox="0 0 24 16" aria-hidden="true">
-          <rect width="24" height="16" fill="#ffffff" />
-          <rect x="10.2" y="0" width="3.6" height="16" fill="#ce1124" />
-          <rect x="0" y="6.2" width="24" height="3.6" fill="#ce1124" />
+    <!-- Language Toggle: English (UK Flag) / Traditional Chinese (HK Flag) -->
+    <div class="flex items-center bg-indigoCard p-1 rounded-xl border border-white/20 shrink-0" role="group" aria-label="Language Toggle">
+      <button type="button" data-set-lang="en" aria-pressed="true" title="English" class="px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 indigo-control-active transition cursor-pointer">
+        <svg class="w-4 h-3 rounded-[2px] shrink-0" viewBox="0 0 60 30" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <clipPath id="ukFlagClip"><rect width="60" height="30" rx="2"/></clipPath>
+          <g clip-path="url(#ukFlagClip)">
+            <rect width="60" height="30" fill="#012169"/>
+            <path d="M0,0 L60,30 M60,0 L0,30" stroke="#ffffff" stroke-width="6"/>
+            <path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="3.6"/>
+            <path d="M30,0 v30 M0,15 h60" stroke="#ffffff" stroke-width="10"/>
+            <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/>
+          </g>
         </svg>
         <span>EN</span>
       </button>
-      <button type="button" data-set-lang="zh-Hant" aria-pressed="true" class="px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 text-white/75 hover:text-white transition cursor-pointer">
-        <!-- Flag of Hong Kong (Bauhinia on Crimson Red) -->
-        <svg class="w-4 h-3 rounded-[2px] shrink-0 shadow-sm" viewBox="0 0 24 16" aria-hidden="true">
-          <rect width="24" height="16" fill="#de2910" />
-          <g transform="translate(12,8)" fill="#ffffff">
-            <path d="M0,0 C-1.4,-2.2 -1.1,-4.7 0.5,-5.5 C1.7,-4.5 1.5,-2.1 0,0 Z" transform="rotate(0)" />
-            <path d="M0,0 C-1.4,-2.2 -1.1,-4.7 0.5,-5.5 C1.7,-4.5 1.5,-2.1 0,0 Z" transform="rotate(72)" />
-            <path d="M0,0 C-1.4,-2.2 -1.1,-4.7 0.5,-5.5 C1.7,-4.5 1.5,-2.1 0,0 Z" transform="rotate(144)" />
-            <path d="M0,0 C-1.4,-2.2 -1.1,-4.7 0.5,-5.5 C1.7,-4.5 1.5,-2.1 0,0 Z" transform="rotate(216)" />
-            <path d="M0,0 C-1.4,-2.2 -1.1,-4.7 0.5,-5.5 C1.7,-4.5 1.5,-2.1 0,0 Z" transform="rotate(288)" />
-            <circle cx="0" cy="0" r="0.85" fill="#de2910" />
+      <button type="button" data-set-lang="zh-Hant" aria-pressed="false" title="繁體中文" class="px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 text-white/75 hover:text-white transition cursor-pointer">
+        <svg class="w-4 h-3 rounded-[2px] shrink-0" viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="60" height="40" rx="2" fill="#DE2910"/>
+          <g transform="translate(30,20)" fill="#ffffff">
+            <g transform="rotate(0)">
+              <path d="M0,0 C-2.5,-4.5 -1.8,-10.5 1.8,-12.5 C4.2,-10.5 3.6,-5.2 0,0 Z"/>
+              <circle cx="0.6" cy="-7.2" r="0.75" fill="#DE2910"/>
+            </g>
+            <g transform="rotate(72)">
+              <path d="M0,0 C-2.5,-4.5 -1.8,-10.5 1.8,-12.5 C4.2,-10.5 3.6,-5.2 0,0 Z"/>
+              <circle cx="0.6" cy="-7.2" r="0.75" fill="#DE2910"/>
+            </g>
+            <g transform="rotate(144)">
+              <path d="M0,0 C-2.5,-4.5 -1.8,-10.5 1.8,-12.5 C4.2,-10.5 3.6,-5.2 0,0 Z"/>
+              <circle cx="0.6" cy="-7.2" r="0.75" fill="#DE2910"/>
+            </g>
+            <g transform="rotate(216)">
+              <path d="M0,0 C-2.5,-4.5 -1.8,-10.5 1.8,-12.5 C4.2,-10.5 3.6,-5.2 0,0 Z"/>
+              <circle cx="0.6" cy="-7.2" r="0.75" fill="#DE2910"/>
+            </g>
+            <g transform="rotate(288)">
+              <path d="M0,0 C-2.5,-4.5 -1.8,-10.5 1.8,-12.5 C4.2,-10.5 3.6,-5.2 0,0 Z"/>
+              <circle cx="0.6" cy="-7.2" r="0.75" fill="#DE2910"/>
+            </g>
           </g>
         </svg>
-        <span>繁</span>
+        <span>繁中</span>
       </button>
     </div>
   </header>
 
   <main class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-6 flex-1 flex flex-col justify-center">
     <div class="text-center max-w-2xl mx-auto mb-3 sm:mb-4 space-y-2.5">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigoPanel border border-white/20 text-[11px] font-semibold text-white/90">
-        <span class="w-2 h-2 rounded-full bg-[#00d285]"></span>
-        <span data-i18n="home.badge">Multi-User Collaborative Worldbuilding</span>
-      </div>
-      <h1 data-i18n="home.heroTitle" class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight" data-i18n="home.heroTitle">
         Chart Your Campaign Web Together
       </h1>
-      <p data-i18n="home.heroDesc" class="text-xs sm:text-sm text-white/75 leading-relaxed">
+      <p class="text-xs sm:text-sm text-white/75 leading-relaxed" data-i18n="home.heroDesc">
         Create a password-protected campaign room or join your party with a room code. Every new entry, link, note, and node position syncs automatically to Cloudflare D1 when edited.
       </p>
     </div>
 
-    <!-- Randomized 3D Glass-Token Relationship Showcase -->
+    <!-- Randomized 3D Glass-Token Relationship Showcase (Option 1A + 2A + 3C) -->
     <section id="relationshipShowcase" aria-label="Animated campaign relationship preview" class="rel-showcase-stage">
+      <!-- Real-time Bending Glowing Energy Stream & Arrowhead -->
       <svg id="relStreamSvg" class="absolute inset-0 w-full h-full pointer-events-none overflow-visible" viewBox="0 0 740 228" preserveAspectRatio="none">
         <defs>
           <filter id="streamNeonGlow" x="-25%" y="-25%" width="150%" height="150%">
@@ -334,9 +347,11 @@
           </linearGradient>
         </defs>
 
+        <!-- Ambient secondary purple tether -->
         <path id="relAmbientTrail" d="" fill="none" stroke="url(#tailFadeGrad)" stroke-width="2.4" stroke-linecap="round" opacity="0" />
         <polygon id="relAmbientArrow" points="0,0" fill="none" stroke="#c084fc" stroke-width="2" stroke-linejoin="round" opacity="0" />
 
+        <!-- Primary Glowing Energy Stream -->
         <g id="relStreamGroup" filter="url(#streamNeonGlow)">
           <path id="relCurveAura" d="" fill="none" stroke="#10b981" stroke-width="8" stroke-opacity="0.28" stroke-linecap="round" />
           <path id="relCurveCore" d="" fill="none" stroke="url(#emeraldStreamGrad)" stroke-width="2.8" stroke-linecap="round" />
@@ -345,6 +360,7 @@
           <polygon id="relArrowHead" points="0,0" fill="#0b2e2b" stroke="#a7f3d0" stroke-width="2.2" stroke-linejoin="round" />
         </g>
 
+        <!-- Dynamic Luminous Energy Sparks -->
         <g id="relSparksGroup">
           <circle id="relSpark0" cx="0" cy="0" r="2.2" fill="#6ee7b7">
             <animate attributeName="opacity" values="0.2;1;0.2" dur="2.1s" repeatCount="indefinite" />
@@ -364,16 +380,19 @@
         </g>
       </svg>
 
+      <!-- Persistent Left Node (Glides, Blurs at Midpoint, Morphs & Unblurs) -->
       <div id="relNodeLeft" class="rel-node-anchor" style="left: 24%; top: 56%;">
         <div id="relTokenLeft" class="w-[72px] h-[72px] sm:w-[82px] sm:h-[82px] flex items-center justify-center"></div>
         <div id="relNameLeft" class="glass-name-pill pill-theme-npc -mt-1">Bramwell "Iron-Eye" Vance</div>
         <div id="relRoleLeft" class="glass-role-pill pill-theme-npc">NPC</div>
       </div>
 
+      <!-- Center Relationship Capsule (Follows Curve Midpoint & Blur-Morphs) -->
       <div id="relPillCenter" class="rel-center-capsule">
         Located In
       </div>
 
+      <!-- Persistent Right Node (Glides, Blurs at Midpoint, Morphs & Unblurs) -->
       <div id="relNodeRight" class="rel-node-anchor" style="left: 76%; top: 36%;">
         <div id="relTokenRight" class="w-[72px] h-[72px] sm:w-[82px] sm:h-[82px] flex items-center justify-center"></div>
         <div id="relNameRight" class="glass-name-pill pill-theme-place -mt-1">Bryn Shander</div>
@@ -384,7 +403,7 @@
     <div id="alertBanner" class="hidden max-w-3xl mx-auto w-full mb-5 indigo-panel border-[#ff3b7f] px-4 py-3 rounded-2xl flex items-center justify-between gap-3 text-xs">
       <div class="flex items-center gap-2.5">
         <span class="w-2.5 h-2.5 rounded-full bg-[#ff3b7f] shrink-0"></span>
-        <span id="alertBannerText" class="text-white font-medium">Room not found.</span>
+        <span id="alertBannerText" class="text-white font-medium" data-i18n="home.alertNotFoundDefault">Room not found.</span>
       </div>
       <button id="btnCloseAlert" type="button" class="text-white/75 hover:text-white font-bold px-1.5">✕</button>
     </div>
@@ -399,30 +418,30 @@
                 <line x1="5" y1="12" x2="19" y2="12"></line>
               </svg>
             </div>
-            <span data-i18n="home.createBadge" class="px-2.5 py-0.5 rounded-md bg-indigoCard border border-white/20 text-[10px] font-bold uppercase tracking-wider text-white/85">New Room</span>
+            <span class="px-2.5 py-0.5 rounded-md bg-indigoCard border border-white/20 text-[10px] font-bold uppercase tracking-wider text-white/85" data-i18n="home.createBadge">New Room</span>
           </div>
 
           <div>
-            <h2 data-i18n="home.createTitle" class="text-lg font-bold text-white">Create Campaign Map</h2>
-            <p data-i18n="home.createDesc" class="text-xs text-white/75 mt-1 leading-relaxed">
+            <h2 class="text-lg font-bold text-white" data-i18n="home.createTitle">Create Campaign Map</h2>
+            <p class="text-xs text-white/75 mt-1 leading-relaxed" data-i18n="home.createDesc">
               Generate a fresh relationship canvas protected by a room password and a unique 6-character invite code.
             </p>
           </div>
 
           <form id="createRoomForm" class="space-y-3 pt-1">
             <div>
-              <label for="campaignTitleInput" data-i18n="home.campaignNameLabel" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
+              <label for="campaignTitleInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5" data-i18n="home.campaignNameLabel">
                 Campaign Name (Optional)
               </label>
-              <input id="campaignTitleInput" type="text" maxlength="40" data-i18n-placeholder="home.campaignNamePlaceholder" placeholder="e.g. Icewind Dale, Arc 2" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition" />
+              <input id="campaignTitleInput" type="text" maxlength="40" placeholder="e.g. Icewind Dale, Arc 2" data-i18n-placeholder="home.campaignNamePlaceholder" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition" />
             </div>
 
             <div>
-              <label for="campaignPasswordInput" data-i18n="home.campaignPwLabel" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
+              <label for="campaignPasswordInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5" data-i18n="home.campaignPwLabel">
                 Campaign Password *
               </label>
               <div class="relative">
-                <input id="campaignPasswordInput" type="password" required maxlength="64" data-i18n-placeholder="home.campaignPwCreatePlaceholder" placeholder="Set a password for players to join" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl pl-3.5 pr-12 py-2.5 text-sm text-white outline-none transition" />
+                <input id="campaignPasswordInput" type="password" required maxlength="64" placeholder="Set a password for players to join" data-i18n-placeholder="home.campaignPwCreatePlaceholder" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl pl-3.5 pr-12 py-2.5 text-sm text-white outline-none transition" />
                 <button type="button" data-toggle-pw="campaignPasswordInput" data-i18n="home.show" class="toggle-pw-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-white/70 hover:text-white px-1.5 py-0.5">Show</button>
               </div>
             </div>
@@ -446,30 +465,30 @@
                 <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
               </svg>
             </div>
-            <span data-i18n="home.joinBadge" class="px-2.5 py-0.5 rounded-md bg-indigoCard border border-white/20 text-[10px] font-bold uppercase tracking-wider text-white/85">Collaborate</span>
+            <span class="px-2.5 py-0.5 rounded-md bg-indigoCard border border-white/20 text-[10px] font-bold uppercase tracking-wider text-white/85" data-i18n="home.joinBadge">Collaborate</span>
           </div>
 
           <div>
-            <h2 data-i18n="home.joinTitle" class="text-lg font-bold text-white">Join Existing Map</h2>
-            <p data-i18n="home.joinDesc" class="text-xs text-white/75 mt-1 leading-relaxed">
+            <h2 class="text-lg font-bold text-white" data-i18n="home.joinTitle">Join Existing Map</h2>
+            <p class="text-xs text-white/75 mt-1 leading-relaxed" data-i18n="home.joinDesc">
               Enter the 6-character room code (or paste an invite link) and the campaign password to collaborate live.
             </p>
           </div>
 
           <form id="joinRoomForm" class="space-y-3 pt-1">
             <div>
-              <label for="joinCodeInput" data-i18n="home.roomCodeLabel" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
+              <label for="joinCodeInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5" data-i18n="home.roomCodeLabel">
                 Room Code or Invite Link *
               </label>
-              <input id="joinCodeInput" type="text" required data-i18n-placeholder="home.roomCodePlaceholder" placeholder="e.g. A7K9M2" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold tracking-widest uppercase text-white outline-none transition" />
+              <input id="joinCodeInput" type="text" required placeholder="e.g. A7K9M2" data-i18n-placeholder="home.roomCodePlaceholder" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold tracking-widest uppercase text-white outline-none transition" />
             </div>
 
             <div>
-              <label for="joinPasswordInput" data-i18n="home.campaignPwLabel" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
+              <label for="joinPasswordInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5" data-i18n="home.campaignPwLabel">
                 Campaign Password *
               </label>
               <div class="relative">
-                <input id="joinPasswordInput" type="password" maxlength="64" data-i18n-placeholder="home.campaignPwJoinPlaceholder" placeholder="Enter room password" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl pl-3.5 pr-12 py-2.5 text-sm text-white outline-none transition" />
+                <input id="joinPasswordInput" type="password" maxlength="64" placeholder="Enter room password" data-i18n-placeholder="home.campaignPwJoinPlaceholder" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl pl-3.5 pr-12 py-2.5 text-sm text-white outline-none transition" />
                 <button type="button" data-toggle-pw="joinPasswordInput" data-i18n="home.show" class="toggle-pw-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-white/70 hover:text-white px-1.5 py-0.5">Show</button>
               </div>
             </div>
@@ -485,8 +504,8 @@
 
     <section id="recentRoomsSection" class="hidden max-w-3xl mx-auto w-full mt-7 space-y-2.5">
       <div class="flex items-center justify-between px-1">
-        <h3 data-i18n="home.recentTitle" class="text-xs font-bold uppercase tracking-wider text-white/80">Recent Campaign Rooms</h3>
-        <span data-i18n="home.recentHint" class="text-[11px] text-white/55">Click to unlock &amp; rejoin</span>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-white/80" data-i18n="home.recentTitle">Recent Campaign Rooms</h3>
+        <span class="text-[11px] text-white/55" data-i18n="home.recentHint">Click to unlock &amp; rejoin</span>
       </div>
       <div id="recentRoomsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
     </section>
@@ -497,7 +516,7 @@
       <div class="px-5 py-3.5 bg-indigoCard border-b border-white/20 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-[#ffb703]"></span>
-          <h3 data-i18n="home.pwModalTitle" class="font-bold text-sm text-white">Room Password Required</h3>
+          <h3 class="font-bold text-sm text-white" data-i18n="home.pwModalTitle">Room Password Required</h3>
         </div>
         <button id="btnClosePwModal" type="button" class="text-white/80 hover:text-white text-sm font-bold">✕</button>
       </div>
@@ -505,131 +524,87 @@
         <div class="indigo-card rounded-xl p-3 flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div id="pwModalRoomTitle" class="text-xs font-bold text-white truncate">Campaign Room</div>
-            <div data-i18n="home.pwModalSubtitle" class="text-[11px] text-white/70">Enter password to unlock mapper</div>
+            <div class="text-[11px] text-white/70" data-i18n="home.pwModalSubtitle">Enter password to unlock mapper</div>
           </div>
           <span id="pwModalRoomCode" class="px-2.5 py-1 rounded-lg bg-indigoPanel border border-white/25 font-mono text-xs font-bold tracking-wider text-white shrink-0">------</span>
         </div>
 
-        <div id="pwModalErrorBox" class="hidden rounded-xl bg-[#ff3b7f]/15 border border-[#ff3b7f] px-3 py-2 text-xs text-white font-medium">
+        <div id="pwModalErrorBox" class="hidden rounded-xl bg-[#ff3b7f]/15 border border-[#ff3b7f] px-3 py-2 text-xs text-white font-medium" data-i18n="home.pwModalError">
           Incorrect campaign password.
         </div>
 
         <div>
-          <label for="pwModalInput" data-i18n="home.campaignPwLabel" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
+          <label for="pwModalInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5" data-i18n="home.campaignPwLabel">
             Campaign Password *
           </label>
           <div class="relative">
-            <input id="pwModalInput" type="password" required maxlength="64" data-i18n-placeholder="home.campaignPwJoinPlaceholder" placeholder="Enter room password" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl pl-3.5 pr-12 py-2.5 text-sm text-white outline-none transition" />
+            <input id="pwModalInput" type="password" required maxlength="64" placeholder="Enter room password" data-i18n-placeholder="home.campaignPwJoinPlaceholder" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl pl-3.5 pr-12 py-2.5 text-sm text-white outline-none transition" />
             <button type="button" data-toggle-pw="pwModalInput" data-i18n="home.show" class="toggle-pw-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-white/70 hover:text-white px-1.5 py-0.5">Show</button>
           </div>
         </div>
 
         <div class="flex justify-end gap-2 pt-1">
-          <button id="btnCancelPwModal" type="button" data-i18n="home.btnCancel" class="indigo-control px-4 py-2 rounded-xl text-xs font-semibold">Cancel</button>
-          <button id="btnSubmitPwModal" type="submit" data-i18n="home.btnUnlockEnter" class="indigo-control-active hover:bg-indigoHover px-4 py-2 rounded-xl text-xs font-bold">Unlock &amp; Enter →</button>
+          <button id="btnCancelPwModal" type="button" class="indigo-control px-4 py-2 rounded-xl text-xs font-semibold" data-i18n="home.btnCancel">Cancel</button>
+          <button id="btnSubmitPwModal" type="submit" class="indigo-control-active hover:bg-indigoHover px-4 py-2 rounded-xl text-xs font-bold" data-i18n="home.btnUnlockEnter">Unlock &amp; Enter →</button>
         </div>
       </form>
     </div>
   </div>
 
-  <footer data-i18n="home.footer" class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 text-center text-[11px] text-white/55">
-    Powered by Cloudflare Pages &amp; D1 • Password-protected collaborative campaign mapping
+  <footer class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 text-center text-[11px] text-white/55">
+    <span data-i18n="home.footer">Powered by Cloudflare Pages &amp; D1 • Password-protected collaborative campaign mapping</span> presented by DualTrigger
   </footer>
 
   <script>
     (function () {
       'use strict';
 
-      const I18N = window.D1_I18N;
-      const t = (key, vars) => (I18N ? I18N.t(key, vars) : key);
-      const getLang = () => (I18N ? I18N.getLang() : 'en');
-
-      if (I18N) {
-        I18N.applyTranslations(document);
+      const t = (key, vars) => (window.D1_I18N ? window.D1_I18N.t(key, vars) : key);
+      if (window.D1_I18N) {
+        window.D1_I18N.applyTranslations(document);
       }
 
       /* =====================================================================
-         1. RANDOMIZED 3D GLASS-TOKEN SHOWCASE (Bilingual EN / 繁)
+         1. RANDOMIZED 3D GLASS-TOKEN SHOWCASE (1A + 2A + 3C)
          ===================================================================== */
-      const ENTITY_POOLS_I18N = {
-        en: {
-          npc: [
-            'Bramwell "Iron-Eye" Vance',
-            'Lady Seraphina Ashwood',
-            'Fizzlewick Puddlejumper',
-            'Brother Malakor',
-            'Mirella Duskweaver',
-            'Vaelen the Hollow'
-          ],
-          player: [
-            'Melancholy Dandelion',
-            'LuLu',
-            'Finn Wolfhardt',
-            'Karabo',
-            'Viggo',
-            'Vesper'
-          ],
-          mission: [
-            'A Debt Paid in Blood',
-            'The Curse of the Crimson Crown',
-            'Whispers in the Briarwood',
-            'The Clockwork Conspiracy',
-            'Echoes of the Sunken Vault'
-          ],
-          faction: [
-            'The Obsidian Order',
-            'The Ironbound Vanguard',
-            'Keepers of the Verdant Flame',
-            'The Dawnbringers',
-            'The Harpers'
-          ],
-          location: [
-            'Bryn Shander',
-            'Thornwood',
-            'Spine of the World',
-            'The Sunken Foundry',
-            'The Mermaid Tavern'
-          ]
-        },
-        'zh-Hant': {
-          npc: [
-            '「鐵眼」布拉姆韋爾',
-            '塞拉菲娜·灰林夫人',
-            '菲茲威克·踏水者',
-            '馬拉科修士',
-            '米蕾拉·暮織者',
-            '空洞者瓦倫'
-          ],
-          player: [
-            '憂鬱蒲公英',
-            '露露',
-            '芬恩·狼心',
-            '卡拉博',
-            '維戈',
-            '維斯珀'
-          ],
-          mission: [
-            '血償之債',
-            '猩紅王冠的詛咒',
-            '荊棘林中的低語',
-            '發條陰謀',
-            '沉沒寶庫的迴響'
-          ],
-          faction: [
-            '黑曜石教團',
-            '鐵誓先鋒軍',
-            '翠焰守護者',
-            '破曉者聯盟',
-            '豎琴手同盟'
-          ],
-          location: [
-            '布林·尚德',
-            '荊棘林',
-            '世界之脊',
-            '沉沒鑄造廠',
-            '美人魚酒館'
-          ]
-        }
+      const ENTITY_POOLS = {
+        npc: [
+          'Bramwell "Iron-Eye" Vance',
+          'Lady Seraphina Ashwood',
+          'Fizzlewick Puddlejumper',
+          'Brother Malakor',
+          'Mirella Duskweaver',
+          'Vaelen the Hollow'
+        ],
+        player: [
+          'Melancholy Dandelion',
+          'LuLu',
+          'Finn Wolfhardt',
+          'Karabo',
+          'Viggo',
+          'Vesper'
+        ],
+        mission: [
+          'A Debt Paid in Blood',
+          'The Curse of the Crimson Crown',
+          'Whispers in the Briarwood',
+          'The Clockwork Conspiracy',
+          'Echoes of the Sunken Vault'
+        ],
+        faction: [
+          'The Obsidian Order',
+          'The Ironbound Vanguard',
+          'Keepers of the Verdant Flame',
+          'The Dawnbringers',
+          'The Harpers'
+        ],
+        location: [
+          'Bryn Shander',
+          'Thornwood',
+          'Spine of the World',
+          'The Sunken Foundry',
+          'The Mermaid Tavern'
+        ]
       };
 
       const ENTITY_STYLES = {
@@ -637,120 +612,51 @@
           palette: 'pink',
           icon: 'person',
           goldHalo: false,
-          roleKey: 'role.npc',
+          role: 'NPC',
           pillTheme: 'pill-theme-npc'
         },
         player: {
           palette: 'pink',
           icon: 'person',
           goldHalo: true,
-          roleKey: 'role.playerBadge',
+          role: 'PLAYER',
           pillTheme: 'pill-theme-player'
         },
         mission: {
           palette: 'gold',
           icon: 'flag',
           goldHalo: false,
-          roleKey: '',
+          role: '',
           pillTheme: 'pill-theme-mission'
         },
         faction: {
           palette: 'violet',
           icon: 'shield',
           goldHalo: false,
-          roleKey: '',
+          role: '',
           pillTheme: 'pill-theme-faction'
         },
         location: {
           palette: 'emerald',
           icon: 'pin',
           goldHalo: false,
-          roleKey: '',
+          role: '',
           pillTheme: 'pill-theme-place'
         }
       };
 
+      // Logic-matched D&D relationship templates across all 5 categories
       const RELATIONSHIP_TEMPLATES = [
-        {
-          source: 'npc',
-          target: 'location',
-          verbs: {
-            en: ['Located In', 'Hiding In', 'Frequents', 'Seen At'],
-            'zh-Hant': ['位於', '藏身於', '經常出沒於', '曾現身於']
-          }
-        },
-        {
-          source: 'player',
-          target: 'location',
-          verbs: {
-            en: ['Exploring', 'Traveling To', 'Camped Near', 'Investigating'],
-            'zh-Hant': ['正在探索', '前往', '紮營於附近', '正在調查']
-          }
-        },
-        {
-          source: 'npc',
-          target: 'mission',
-          verbs: {
-            en: ['Asking Help', 'Quest Giver', 'Knows Clue To', 'Hired Party For'],
-            'zh-Hant': ['尋求協助', '任務委託人', '知曉線索', '僱用小隊執行']
-          }
-        },
-        {
-          source: 'player',
-          target: 'mission',
-          verbs: {
-            en: ['Pursuing', 'Accepted Quest', 'Tracking Leads', 'Sworn To'],
-            'zh-Hant': ['追查中', '已接取任務', '追蹤線索', '立誓完成']
-          }
-        },
-        {
-          source: 'player',
-          target: 'faction',
-          verbs: {
-            en: ['Member of', 'Allied With', 'Hunted By', 'Infiltrating'],
-            'zh-Hant': ['隸屬於', '結盟於', '被追捕', '潛入中']
-          }
-        },
-        {
-          source: 'npc',
-          target: 'faction',
-          verbs: {
-            en: ['Agent of', 'Rival of', 'Sworn To', 'Betrayed'],
-            'zh-Hant': ['密探', '宿敵', '效忠於', '背叛了']
-          }
-        },
-        {
-          source: 'npc',
-          target: 'player',
-          verbs: {
-            en: ['Owes Debt To', 'Trusted Ally', 'Suspects', 'Mentor To'],
-            'zh-Hant': ['欠下人情', '值得信賴的盟友', '心存懷疑', '導師']
-          }
-        },
-        {
-          source: 'faction',
-          target: 'location',
-          verbs: {
-            en: ['Controls', 'Patrols', 'Secret Base In', 'Guards'],
-            'zh-Hant': ['控制著', '巡邏於', '秘密據點位於', '鎮守著']
-          }
-        },
-        {
-          source: 'mission',
-          target: 'location',
-          verbs: {
-            en: ['Set In', 'Leads To', 'Hidden Beneath'],
-            'zh-Hant': ['發生於', '指引前往', '隱藏於地底']
-          }
-        },
-        {
-          source: 'faction',
-          target: 'mission',
-          verbs: {
-            en: ['Sponsoring', 'Opposing', 'Uncovering'],
-            'zh-Hant': ['暗中資助', '極力阻撓', '正在揭開']
-          }
-        }
+        { source: 'npc', target: 'location', verbs: ['Located In', 'Hiding In', 'Frequents', 'Seen At'] },
+        { source: 'player', target: 'location', verbs: ['Exploring', 'Traveling To', 'Camped Near', 'Investigating'] },
+        { source: 'npc', target: 'mission', verbs: ['Asking Help', 'Quest Giver', 'Knows Clue To', 'Hired Party For'] },
+        { source: 'player', target: 'mission', verbs: ['Pursuing', 'Accepted Quest', 'Tracking Leads', 'Sworn To'] },
+        { source: 'player', target: 'faction', verbs: ['Member of', 'Allied With', 'Hunted By', 'Infiltrating'] },
+        { source: 'npc', target: 'faction', verbs: ['Agent of', 'Rival of', 'Sworn To', 'Betrayed'] },
+        { source: 'npc', target: 'player', verbs: ['Owes Debt To', 'Trusted Ally', 'Suspects', 'Mentor To'] },
+        { source: 'faction', target: 'location', verbs: ['Controls', 'Patrols', 'Secret Base In', 'Guards'] },
+        { source: 'mission', target: 'location', verbs: ['Set In', 'Leads To', 'Hidden Beneath'] },
+        { source: 'faction', target: 'mission', verbs: ['Sponsoring', 'Opposing', 'Uncovering'] }
       ];
 
       const TOKEN_PALETTES = {
@@ -875,8 +781,6 @@
         `;
       }
 
-      let refreshShowcaseLocale = null;
-
       (function initRandomizedShowcase() {
         const stage = document.getElementById('relationshipShowcase');
         if (!stage) return;
@@ -911,89 +815,76 @@
 
         const SVG_W = 740;
         const SVG_H = 228;
-        const GLIDE_DURATION = 940;
+        const GLIDE_DURATION = 940; // ms for smooth blur-glide
 
-        let usedIndices = new Set();
+        let usedNames = new Set();
         let lastTemplateIdx = -1;
         let lastTiltLeftLow = true;
 
-        function pickRandomIndex(len) {
-          return Math.floor(Math.random() * len);
+        function pickRandom(arr) {
+          return arr[Math.floor(Math.random() * arr.length)];
         }
 
-        function pickUniqueEntityIndex(category) {
-          const pool = ENTITY_POOLS_I18N.en[category] || ENTITY_POOLS_I18N.en.npc;
-          const allIndices = pool.map((_, idx) => idx);
-          const candidates = allIndices.filter(idx => !usedIndices.has(`${category}:${idx}`));
-          const chosenIdx = candidates.length > 0 ? candidates[pickRandomIndex(candidates.length)] : pickRandomIndex(pool.length);
-          const key = `${category}:${chosenIdx}`;
-          usedIndices.add(key);
-          if (usedIndices.size > 12) {
-            const first = usedIndices.values().next().value;
-            usedIndices.delete(first);
+        function pickUniqueName(category) {
+          const pool = ENTITY_POOLS[category] || ENTITY_POOLS.npc;
+          const candidates = pool.filter(n => !usedNames.has(n));
+          const chosen = candidates.length > 0 ? pickRandom(candidates) : pickRandom(pool);
+          usedNames.add(chosen);
+          if (usedNames.size > 12) {
+            const first = usedNames.values().next().value;
+            usedNames.delete(first);
           }
-          return chosenIdx;
-        }
-
-        function getLocalizedEntityName(category, nameIdx) {
-          const lang = getLang();
-          const langPools = ENTITY_POOLS_I18N[lang] || ENTITY_POOLS_I18N.en;
-          const pool = langPools[category] || ENTITY_POOLS_I18N.en[category] || [];
-          return pool[nameIdx % pool.length] || '';
-        }
-
-        function getLocalizedVerb(templateIdx, verbIdx) {
-          const lang = getLang();
-          const tpl = RELATIONSHIP_TEMPLATES[templateIdx] || RELATIONSHIP_TEMPLATES[0];
-          const verbs = tpl.verbs[lang] || tpl.verbs.en;
-          return verbs[verbIdx % verbs.length] || '';
+          return chosen;
         }
 
         function generateRandomScene() {
-          let tIdx = pickRandomIndex(RELATIONSHIP_TEMPLATES.length);
+          // Pick a relationship template distinct from the previous one
+          let tIdx = Math.floor(Math.random() * RELATIONSHIP_TEMPLATES.length);
           if (tIdx === lastTemplateIdx) {
             tIdx = (tIdx + 1) % RELATIONSHIP_TEMPLATES.length;
           }
           lastTemplateIdx = tIdx;
 
           const tpl = RELATIONSHIP_TEMPLATES[tIdx];
-          const verbIdx = pickRandomIndex(tpl.verbs.en.length);
+          const verb = pickRandom(tpl.verbs);
           const sourceEntity = {
             category: tpl.source,
-            nameIdx: pickUniqueEntityIndex(tpl.source),
+            name: pickUniqueName(tpl.source),
             ...ENTITY_STYLES[tpl.source]
           };
           const targetEntity = {
             category: tpl.target,
-            nameIdx: pickUniqueEntityIndex(tpl.target),
+            name: pickUniqueName(tpl.target),
             ...ENTITY_STYLES[tpl.target]
           };
 
+          // Randomize left-to-right vs right-to-left arrow direction
           const direction = Math.random() < 0.65 ? 'right' : 'left';
           const leftEntity = direction === 'right' ? sourceEntity : targetEntity;
           const rightEntity = direction === 'right' ? targetEntity : sourceEntity;
 
+          // Randomize spatial formation (alternating tilt bias + random organic jitter)
           const leftIsLower = Math.random() < 0.72 ? !lastTiltLeftLow : lastTiltLeftLow;
           lastTiltLeftLow = leftIsLower;
 
-          const leftX = 22.5 + Math.random() * 4.5;
-          const rightX = 73.0 + Math.random() * 4.5;
+          const leftX = 22.5 + Math.random() * 4.5;   // 22.5% .. 27.0%
+          const rightX = 73.0 + Math.random() * 4.5;  // 73.0% .. 77.5%
 
           const leftY = leftIsLower
-            ? (54 + Math.random() * 7)
-            : (33 + Math.random() * 7);
+            ? (54 + Math.random() * 7)   // 54% .. 61%
+            : (33 + Math.random() * 7);  // 33% .. 40%
 
           const rightY = leftIsLower
-            ? (33 + Math.random() * 7)
-            : (54 + Math.random() * 7);
+            ? (33 + Math.random() * 7)   // 33% .. 40%
+            : (54 + Math.random() * 7);  // 54% .. 61%
 
-          const ambientMode = Math.floor(Math.random() * 3);
+          // Randomize ambient purple background tether style
+          const ambientMode = Math.floor(Math.random() * 3); // 0: none, 1: left tail, 2: bottom incoming arrow
 
           return {
             left: { ...leftEntity, x: leftX, y: leftY },
             right: { ...rightEntity, x: rightX, y: rightY },
-            templateIdx: tIdx,
-            verbIdx,
+            relationship: verb,
             direction,
             ambientMode
           };
@@ -1005,11 +896,11 @@
           const roleEl = side === 'left' ? roleLeftEl : roleRightEl;
 
           tokenEl.innerHTML = buildGlassTokenSvg(`${side}-${uidSuffix}`, nodeData.palette, nodeData.icon, nodeData.goldHalo);
-          nameEl.textContent = getLocalizedEntityName(nodeData.category, nodeData.nameIdx);
+          nameEl.textContent = nodeData.name;
           nameEl.className = `glass-name-pill ${nodeData.pillTheme} -mt-1`;
 
-          if (nodeData.roleKey) {
-            roleEl.textContent = t(nodeData.roleKey);
+          if (nodeData.role) {
+            roleEl.textContent = nodeData.role;
             roleEl.className = `glass-role-pill ${nodeData.pillTheme}`;
           } else {
             roleEl.className = 'glass-role-pill hidden';
@@ -1032,8 +923,8 @@
           return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
         }
 
+        // Animation State
         let currentScene = generateRandomScene();
-        let activeScene = currentScene;
         let animState = {
           active: false,
           startTime: 0,
@@ -1051,17 +942,10 @@
         let liveAmbientMode = currentScene.ambientMode;
         let renderCounter = 0;
 
-        applyNodeVisuals('left', activeScene.left, ++renderCounter);
-        applyNodeVisuals('right', activeScene.right, ++renderCounter);
-        pillCenterEl.textContent = getLocalizedVerb(activeScene.templateIdx, activeScene.verbIdx);
-
-        refreshShowcaseLocale = function () {
-          nameLeftEl.textContent = getLocalizedEntityName(activeScene.left.category, activeScene.left.nameIdx);
-          if (activeScene.left.roleKey) roleLeftEl.textContent = t(activeScene.left.roleKey);
-          nameRightEl.textContent = getLocalizedEntityName(activeScene.right.category, activeScene.right.nameIdx);
-          if (activeScene.right.roleKey) roleRightEl.textContent = t(activeScene.right.roleKey);
-          pillCenterEl.textContent = getLocalizedVerb(activeScene.templateIdx, activeScene.verbIdx);
-        };
+        // Paint initial scene immediately
+        applyNodeVisuals('left', currentScene.left, ++renderCounter);
+        applyNodeVisuals('right', currentScene.right, ++renderCounter);
+        pillCenterEl.textContent = currentScene.relationship;
 
         function startBlurGlideTransition() {
           const nextScene = generateRandomScene();
@@ -1079,6 +963,7 @@
         }
 
         function updateConnectingStream(lxPct, lyPct, rxPct, ryPct, direction, ambientMode, streamBlurPx, streamOpacity) {
+          // Convert anchor % to SVG coordinates; puck center sits ~16px above anchor center
           const lx = (lxPct / 100) * SVG_W;
           const ly = (lyPct / 100) * SVG_H - 16;
           const rx = (rxPct / 100) * SVG_W;
@@ -1122,6 +1007,7 @@
           curveFilamentEl.setAttribute('d', filD);
           curvePulseEl.setAttribute('d', mainD);
 
+          // Arrowhead oriented along curve approach tangent
           const nearEnd = evalCubicBezier(0.90, p0, p1, p2, p3);
           const angle = Math.atan2(p3.y - nearEnd.y, p3.x - nearEnd.x);
           const tipX = p3.x + Math.cos(angle) * 13;
@@ -1138,10 +1024,12 @@
             `${(backX + perpX).toFixed(1)},${(backY + perpY).toFixed(1)} ${tipX.toFixed(1)},${tipY.toFixed(1)} ${(backX - perpX).toFixed(1)},${(backY - perpY).toFixed(1)} ${notchX.toFixed(1)},${notchY.toFixed(1)}`
           );
 
+          // Position center relationship capsule at exact Bézier midpoint
           const mid = evalCubicBezier(0.5, p0, p1, p2, p3);
           pillCenterEl.style.left = `${(mid.x / SVG_W) * 100}%`;
           pillCenterEl.style.top = `${(mid.y / SVG_H) * 100}%`;
 
+          // Position luminous sparks along the live curve
           const sparkTs = [0.16, 0.31, 0.67, 0.81, 0.88];
           const sparkOffsets = [7, -6, 6, -7, 8];
           for (let i = 0; i < sparkEls.length; i++) {
@@ -1150,6 +1038,7 @@
             sparkEls[i].setAttribute('cy', (pt.y + sparkOffsets[i]).toFixed(1));
           }
 
+          // Update subtle ambient purple background trail
           if (ambientMode === 1) {
             const startX = Math.max(18, lx - 115);
             const startY = Math.min(SVG_H - 12, ly + 72);
@@ -1179,6 +1068,7 @@
             ambientArrowEl.style.opacity = '0';
           }
 
+          // Apply smooth blur-out / unblur during glide
           const blurFilter = streamBlurPx > 0.05 ? `blur(${streamBlurPx.toFixed(2)}px)` : 'none';
           pillCenterEl.style.filter = blurFilter;
           pillCenterEl.style.opacity = streamOpacity.toFixed(3);
@@ -1197,6 +1087,7 @@
             const rawT = Math.min(1, (now - animState.startTime) / GLIDE_DURATION);
             const eased = easeInOutCubic(rawT);
 
+            // Curved trajectory interpolation for each persistent node
             const arcBell = Math.sin(Math.PI * rawT);
             liveLeft.x = animState.fromLeft.x + (animState.toScene.left.x - animState.fromLeft.x) * eased;
             liveLeft.y = animState.fromLeft.y + (animState.toScene.left.y - animState.fromLeft.y) * eased + arcBell * 3.8 * animState.arcSignLeft;
@@ -1204,19 +1095,20 @@
             liveRight.x = animState.fromRight.x + (animState.toScene.right.x - animState.fromRight.x) * eased;
             liveRight.y = animState.fromRight.y + (animState.toScene.right.y - animState.fromRight.y) * eased + arcBell * 3.8 * animState.arcSignRight;
 
+            // Blur-out to peak blur at t=0.5, then unblur smoothly to 0px at t=1.0
             const blurEnvelope = Math.sin(Math.PI * rawT);
             blurPx = blurEnvelope * 9.5;
             scale = 1 - blurEnvelope * 0.13;
             opacity = 1 - blurEnvelope * 0.56;
 
+            // Morph token, name, role badge & relationship text right at peak blur (midpoint)
             if (!animState.swapped && rawT >= 0.5) {
               animState.swapped = true;
-              activeScene = animState.toScene;
-              applyNodeVisuals('left', activeScene.left, ++renderCounter);
-              applyNodeVisuals('right', activeScene.right, ++renderCounter);
-              pillCenterEl.textContent = getLocalizedVerb(activeScene.templateIdx, activeScene.verbIdx);
-              liveDirection = activeScene.direction;
-              liveAmbientMode = activeScene.ambientMode;
+              applyNodeVisuals('left', animState.toScene.left, ++renderCounter);
+              applyNodeVisuals('right', animState.toScene.right, ++renderCounter);
+              pillCenterEl.textContent = animState.toScene.relationship;
+              liveDirection = animState.toScene.direction;
+              liveAmbientMode = animState.toScene.ambientMode;
             }
 
             if (rawT >= 1) {
@@ -1270,7 +1162,6 @@
       const RECENT_ROOMS_KEY = 'dnd_yi_recent_rooms_v1';
       const MAPPER_PAGE = 'd_collaborative_relationship_mapper.html';
       let pendingModalRoomCode = '';
-      let activeAlertState = null;
 
       function isOnMapperPath() {
         const p = window.location.pathname.toLowerCase();
@@ -1280,7 +1171,7 @@
       function navigateToMapper(url) {
         const resolved = new URL(url, window.location.href);
         if (resolved.pathname.toLowerCase() === window.location.pathname.toLowerCase()) {
-          showAlert('home.alertMapperMissing', { page: MAPPER_PAGE });
+          showAlert(t('home.alertMapperMissing', { page: MAPPER_PAGE }));
           return;
         }
         window.location.href = resolved.href;
@@ -1329,10 +1220,11 @@
       function saveRecentRoom(code, title) {
         const cleanCode = extractRoomCode(code);
         if (!cleanCode) return;
+        const untitled = t('brand.untitled');
         const existing = getRecentRooms().filter(r => r.code !== cleanCode);
         existing.unshift({
           code: cleanCode,
-          title: (title || '').trim() || t('brand.untitled'),
+          title: (title || untitled).trim() || untitled,
           lastVisited: Date.now()
         });
         try { localStorage.setItem(RECENT_ROOMS_KEY, JSON.stringify(existing.slice(0, 8))); } catch (_) {}
@@ -1344,15 +1236,13 @@
         renderRecentRooms();
       }
 
-      function showAlert(key, vars = {}) {
-        activeAlertState = { key, vars };
+      function showAlert(msg) {
         const banner = document.getElementById('alertBanner');
-        document.getElementById('alertBannerText').textContent = t(key, vars);
+        document.getElementById('alertBannerText').textContent = msg;
         banner.classList.remove('hidden');
       }
 
       function hideAlert() {
-        activeAlertState = null;
         document.getElementById('alertBanner').classList.add('hidden');
       }
 
@@ -1364,15 +1254,15 @@
           .replace(/"/g, '&quot;');
       }
 
-      function openPasswordPromptModal(code, title, errorKey = '') {
+      function openPasswordPromptModal(code, title, errorMessage = '') {
         pendingModalRoomCode = code;
         document.getElementById('pwModalRoomCode').textContent = code;
         document.getElementById('pwModalRoomTitle').textContent = title || `Campaign ${code}`;
         document.getElementById('pwModalInput').value = '';
 
         const errBox = document.getElementById('pwModalErrorBox');
-        if (errorKey) {
-          errBox.textContent = t(errorKey);
+        if (errorMessage) {
+          errBox.textContent = errorMessage;
           errBox.classList.remove('hidden');
         } else {
           errBox.classList.add('hidden');
@@ -1405,12 +1295,17 @@
         return { status: 'ok' };
       }
 
+      function resetJoinButton(joinBtn) {
+        joinBtn.disabled = false;
+        joinBtn.innerHTML = `<span data-i18n="home.btnJoin">${escapeHtml(t('home.btnJoin'))}</span><span>→</span>`;
+      }
+
       async function beginJoinFlow(rawCodeInput, passwordInput = '') {
         hideAlert();
         const code = extractRoomCode(rawCodeInput);
 
         if (!code || code.length < 4) {
-          showAlert('home.alertInvalidCode');
+          showAlert(t('home.alertInvalidCode'));
           return;
         }
 
@@ -1422,21 +1317,19 @@
           if (passwordInput) {
             const result = await verifyAndEnterRoom(code, passwordInput);
             if (result.status === 'not_found') {
-              showAlert('home.alertRoomNotExist', { code });
+              showAlert(t('home.alertRoomNotExist', { code }));
             } else if (result.status === 'wrong_password') {
-              showAlert('home.alertWrongPw', { code });
+              showAlert(t('home.alertWrongPw', { code }));
               document.getElementById('joinPasswordInput').focus();
             }
-            joinBtn.disabled = false;
-            joinBtn.innerHTML = `<span>${escapeHtml(t('home.btnJoin'))}</span><span>→</span>`;
+            resetJoinButton(joinBtn);
             return;
           }
 
           const infoRes = await fetch(`/api/rooms/${encodeURIComponent(code)}/info`);
           if (infoRes.status === 404) {
-            showAlert('home.alertRoomNotExist', { code });
-            joinBtn.disabled = false;
-            joinBtn.innerHTML = `<span>${escapeHtml(t('home.btnJoin'))}</span><span>→</span>`;
+            showAlert(t('home.alertRoomNotExist', { code }));
+            resetJoinButton(joinBtn);
             return;
           }
           if (!infoRes.ok) throw new Error('Server error ' + infoRes.status);
@@ -1447,8 +1340,7 @@
             saveSessionPassword(code, '');
             saveRecentRoom(code, info.title || `Campaign ${code}`);
             navigateToMapper(`${MAPPER_PAGE}?room=${encodeURIComponent(code)}`);
-            joinBtn.disabled = false;
-            joinBtn.innerHTML = `<span>${escapeHtml(t('home.btnJoin'))}</span><span>→</span>`;
+            resetJoinButton(joinBtn);
             return;
           }
 
@@ -1456,21 +1348,18 @@
           if (cachedPw) {
             const cachedResult = await verifyAndEnterRoom(code, cachedPw);
             if (cachedResult.status === 'ok') {
-              joinBtn.disabled = false;
-              joinBtn.innerHTML = `<span>${escapeHtml(t('home.btnJoin'))}</span><span>→</span>`;
+              resetJoinButton(joinBtn);
               return;
             }
           }
 
-          joinBtn.disabled = false;
-          joinBtn.innerHTML = `<span>${escapeHtml(t('home.btnJoin'))}</span><span>→</span>`;
+          resetJoinButton(joinBtn);
           openPasswordPromptModal(code, info.title);
         } catch (err) {
           saveSessionPassword(code, passwordInput || '');
           saveRecentRoom(code, `Campaign ${code}`);
           navigateToMapper(`${MAPPER_PAGE}?room=${encodeURIComponent(code)}&local=1`);
-          joinBtn.disabled = false;
-          joinBtn.innerHTML = `<span>${escapeHtml(t('home.btnJoin'))}</span><span>→</span>`;
+          resetJoinButton(joinBtn);
         }
       }
 
@@ -1484,24 +1373,22 @@
           return;
         }
 
-        const dateLocale = getLang() === 'zh-Hant' ? 'zh-Hant' : 'en-US';
+        const locale = window.D1_I18N && window.D1_I18N.getLang() === 'zh-Hant' ? 'zh-HK' : undefined;
         section.classList.remove('hidden');
         grid.innerHTML = rooms.map(r => {
-          const dateStr = new Date(r.lastVisited).toLocaleDateString(dateLocale, { month: 'short', day: 'numeric' });
-          const openedLabel = t('home.lastOpened', { date: dateStr });
-          const removeTitle = t('home.removeRecentTitle');
+          const dateStr = new Date(r.lastVisited).toLocaleDateString(locale, { month: 'short', day: 'numeric' });
           return `
             <div class="indigo-card hover:border-white/60 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 transition">
               <button type="button" data-rejoin-room="${escapeHtml(r.code)}" class="rejoin-room-btn flex-1 min-w-0 flex items-center justify-between gap-2 text-left cursor-pointer">
                 <div class="min-w-0">
                   <div class="text-xs font-bold text-white truncate">${escapeHtml(r.title)}</div>
-                  <div class="text-[10px] text-white/65">${escapeHtml(openedLabel)}</div>
+                  <div class="text-[10px] text-white/65">${escapeHtml(t('home.lastOpened', { date: dateStr }))}</div>
                 </div>
                 <span class="px-2 py-0.5 rounded-md bg-indigoPanel border border-white/25 font-mono text-xs font-bold tracking-wider text-white shrink-0">
                   ${escapeHtml(r.code)}
                 </span>
               </button>
-              <button type="button" data-remove-room="${escapeHtml(r.code)}" title="${escapeHtml(removeTitle)}" class="text-white/55 hover:text-white text-xs font-bold px-1.5 py-1">✕</button>
+              <button type="button" data-remove-room="${escapeHtml(r.code)}" title="${escapeHtml(t('home.removeRecentTitle'))}" class="text-white/55 hover:text-white text-xs font-bold px-1.5 py-1">✕</button>
             </div>
           `;
         }).join('');
@@ -1522,15 +1409,6 @@
         });
       }
 
-      function updatePasswordToggleLabels() {
-        document.querySelectorAll('.toggle-pw-btn').forEach(btn => {
-          const targetId = btn.getAttribute('data-toggle-pw');
-          const input = document.getElementById(targetId);
-          if (!input) return;
-          btn.textContent = input.type === 'password' ? t('home.show') : t('home.hide');
-        });
-      }
-
       document.querySelectorAll('.toggle-pw-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const targetId = btn.getAttribute('data-toggle-pw');
@@ -1538,7 +1416,9 @@
           if (!input) return;
           const isHidden = input.type === 'password';
           input.type = isHidden ? 'text' : 'password';
-          btn.textContent = isHidden ? t('home.hide') : t('home.show');
+          const key = isHidden ? 'home.hide' : 'home.show';
+          btn.setAttribute('data-i18n', key);
+          btn.textContent = t(key);
         });
       });
 
@@ -1551,7 +1431,7 @@
         const password = document.getElementById('campaignPasswordInput').value.trim();
 
         if (!password) {
-          showAlert('home.alertSetPwFirst');
+          showAlert(t('home.alertSetPwFirst'));
           document.getElementById('campaignPasswordInput').focus();
           return;
         }
@@ -1580,7 +1460,7 @@
           navigateToMapper(`${MAPPER_PAGE}?room=${encodeURIComponent(fallbackCode)}&local=1`);
         } finally {
           btn.disabled = false;
-          btn.innerHTML = `<span>${escapeHtml(t('home.btnCreate'))}</span><span>→</span>`;
+          btn.innerHTML = `<span data-i18n="home.btnCreate">${escapeHtml(t('home.btnCreate'))}</span><span>→</span>`;
         }
       });
 
@@ -1607,7 +1487,7 @@
           const result = await verifyAndEnterRoom(pendingModalRoomCode, password);
           if (result.status === 'not_found') {
             closePasswordPromptModal();
-            showAlert('home.alertRoomNotExist', { code: pendingModalRoomCode });
+            showAlert(t('home.alertRoomNotExist', { code: pendingModalRoomCode }));
           } else if (result.status === 'wrong_password') {
             errBox.textContent = t('home.pwModalErrorRetry');
             errBox.classList.remove('hidden');
@@ -1626,23 +1506,16 @@
       document.getElementById('btnCancelPwModal').addEventListener('click', closePasswordPromptModal);
       document.getElementById('btnCloseAlert').addEventListener('click', hideAlert);
 
-      // Re-translate dynamic elements when switching between EN and 繁
       window.addEventListener('d1:langchange', () => {
-        document.title = t('meta.homeTitle');
-        updatePasswordToggleLabels();
         renderRecentRooms();
-        if (typeof refreshShowcaseLocale === 'function') refreshShowcaseLocale();
-        if (activeAlertState) {
-          document.getElementById('alertBannerText').textContent = t(activeAlertState.key, activeAlertState.vars);
-        }
       });
 
       const params = new URLSearchParams(window.location.search);
       if (isOnMapperPath()) {
-        showAlert('home.alertMapperMissing', { page: MAPPER_PAGE });
+        showAlert(t('home.alertMapperMissing', { page: MAPPER_PAGE }));
       } else if (params.get('error') === 'not_found') {
         const missingCode = params.get('code') || '';
-        showAlert('home.alertRoomMissingParam', { code: missingCode ? `"${missingCode}"` : '' });
+        showAlert(t('home.alertRoomMissingParam', { code: missingCode ? '"' + missingCode + '"' : '' }));
       } else if (params.get('room')) {
         const inviteCode = extractRoomCode(params.get('room'));
         if (inviteCode) {
