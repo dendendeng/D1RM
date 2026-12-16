@@ -186,4 +186,106 @@
           <div class="flex items-center justify-between">
             <div class="w-10 h-10 rounded-xl bg-indigoCard border border-white/25 flex items-center justify-center">
               <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-md bg-indigoCard border border-white/20 text-[10px] font-bold uppercase tracking-wider text-white/85">Collaborate</span>
+          </div>
+
+          <div>
+            <h2 class="text-lg font-bold text-white">Join Existing Map</h2>
+            <p class="text-xs text-white/75 mt-1 leading-relaxed">
+              Enter the 6-character room code (or paste an invite link) and the campaign password to collaborate live.
+            </p>
+          </div>
+
+          <form id="joinRoomForm" class="space-y-3 pt-1">
+            <div>
+              <label for="joinCodeInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
+                Room Code or Invite Link *
+              </label>
+              <input id="joinCodeInput" type="text" required placeholder="e.g. A7K9M2" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold tracking-widest uppercase text-white outline-none transition" />
+            </div>
+
+            <div>
+              <label for="joinPasswordInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
+                Campaign Password *
+              </label>
+              <div class="relative">
+                <input id="joinPasswordInput" type="password" maxlength="64" placeholder="Enter room password" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl pl-3.5 pr-12 py-2.5 text-sm text-white outline-none transition" />
+                <button type="button" data-toggle-pw="joinPasswordInput" class="toggle-pw-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-white/70 hover:text-white px-1.5 py-0.5">Show</button>
+              </div>
+            </div>
+
+            <button id="btnJoinRoom" type="submit" class="w-full indigo-control py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
+              <span>Join Campaign Room</span>
+              <span>→</span>
+            </button>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <section id="recentRoomsSection" class="hidden max-w-3xl mx-auto w-full mt-7 space-y-2.5">
+      <div class="flex items-center justify-between px-1">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-white/80">Recent Campaign Rooms</h3>
+        <span class="text-[11px] text-white/55">Click to unlock &amp; rejoin</span>
+      </div>
+      <div id="recentRoomsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+    </section>
+  </main>
+
+  <div id="passwordPromptModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="indigo-panel rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 bg-indigoCard border-b border-white/20 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#ffb703]"></span>
+          <h3 class="font-bold text-sm text-white">Room Password Required</h3>
+        </div>
+        <button id="btnClosePwModal" type="button" class="text-white/80 hover:text-white text-sm font-bold">✕</button>
+      </div>
+      <form id="passwordPromptForm" class="p-5 space-y-4">
+        <div class="indigo-card rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div id="pwModalRoomTitle" class="text-xs font-bold text-white truncate">Campaign Room</div>
+            <div class="text-[11px] text-white/70">Enter password to unlock mapper</div>
+          </div>
+          <span id="pwModalRoomCode" class="px-2.5 py-1 rounded-lg bg-indigoPanel border border-white/25 font-mono text-xs font-bold tracking-wider text-white shrink-0">------</span>
+        </div>
+
+        <div id="pwModalErrorBox" class="hidden rounded-xl bg-[#ff3b7f]/15 border border-[#ff3b7f] px-3 py-2 text-xs text-white font-medium">
+          Incorrect campaign password.
+        </div>
+
+        <div>
+          <label for="pwModalInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
+            Campaign Password *
+          </label>
+          <div class="relative">
+            <input id="pwModalInput" type="password" required maxlength="64" placeholder="Enter room password" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl pl-3.5 pr-12 py-2.5 text-sm text-white outline-none transition" />
+            <button type="button" data-toggle-pw="pwModalInput" class="toggle-pw-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-white/70 hover:text-white px-1.5 py-0.5">Show</button>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="btnCancelPwModal" type="button" class="indigo-control px-4 py-2 rounded-xl text-xs font-semibold">Cancel</button>
+          <button id="btnSubmitPwModal" type="submit" class="indigo-control-active hover:bg-indigoHover px-4 py-2 rounded-xl text-xs font-bold">Unlock &amp; Enter →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 text-center text-[11px] text-white/55">
+    Powered by Cloudflare Pages &amp; D1 • Password-protected collaborative campaign mapping presented by DualTrigger
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const RECENT_ROOMS_KEY = 'dnd_yi_recent_rooms_v1';
+      const MAPPER_PAGE = 'd_collaborative_relationship_mapper.html';
+      let pendingModalRoomCode = '';
