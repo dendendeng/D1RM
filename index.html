@@ -90,14 +90,14 @@
     .rel-showcase-stage {
       position: relative;
       width: 100%;
-      max-width: 720px;
-      height: 222px;
+      max-width: 740px;
+      height: 228px;
       margin: 0 auto 1.25rem auto;
       user-select: none;
     }
     @media (max-width: 640px) {
       .rel-showcase-stage {
-        height: 196px;
+        height: 204px;
         margin-bottom: 1rem;
       }
     }
@@ -108,60 +108,16 @@
       flex-direction: column;
       align-items: center;
       transform: translate(-50%, -50%);
-      transition:
-        left 0.95s cubic-bezier(0.22, 1, 0.36, 1),
-        top 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: left, top, filter, opacity, transform;
       z-index: 10;
-    }
-
-    .rel-node-float-a {
-      animation: nodeBobA 4.8s ease-in-out infinite;
-    }
-    .rel-node-float-b {
-      animation: nodeBobB 5.4s ease-in-out infinite;
-    }
-
-    @keyframes nodeBobA {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-5px); }
-    }
-    @keyframes nodeBobB {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(5px); }
-    }
-
-    /* Dual-Layer Silky Cross-Dissolve */
-    .rel-cross-layer {
-      transition:
-        opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.78s cubic-bezier(0.22, 1, 0.36, 1),
-        filter 0.72s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: opacity, transform, filter;
-    }
-    .rel-layer-enter {
-      opacity: 0;
-      transform: scale(0.92) translateY(5px);
-      filter: blur(5px);
-      pointer-events: none;
-    }
-    .rel-layer-active {
-      opacity: 1;
-      transform: scale(1) translateY(0px);
-      filter: blur(0px);
-    }
-    .rel-layer-exit {
-      opacity: 0;
-      transform: scale(1.04) translateY(-5px);
-      filter: blur(5px);
-      pointer-events: none;
     }
 
     /* 3D Extruded Glass Name & Role Pills */
     .glass-name-pill {
       position: relative;
-      padding: 5px 15px;
+      padding: 5px 14px;
       border-radius: 9999px;
-      font-size: 12.5px;
+      font-size: clamp(10.5px, 2.5vw, 12.5px);
       font-weight: 700;
       letter-spacing: 0.01em;
       white-space: nowrap;
@@ -170,8 +126,7 @@
     }
     @media (max-width: 640px) {
       .glass-name-pill {
-        padding: 4px 11px;
-        font-size: 11px;
+        padding: 4px 10px;
       }
     }
 
@@ -179,7 +134,7 @@
       margin-top: 5px;
       padding: 2px 11px;
       border-radius: 9999px;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -236,20 +191,15 @@
     }
 
     /* Central Relationship Capsule */
-    .rel-center-anchor {
+    .rel-center-capsule {
       position: absolute;
       left: 50%;
-      top: 48%;
+      top: 46%;
       transform: translate(-50%, -50%);
       z-index: 15;
-      display: grid;
-      place-items: center;
-    }
-    .rel-center-capsule {
-      grid-area: 1 / 1;
-      padding: 6px 18px;
+      padding: 6px 17px;
       border-radius: 9999px;
-      font-size: 12.5px;
+      font-size: clamp(10.5px, 2.5vw, 12.5px);
       font-weight: 700;
       letter-spacing: 0.015em;
       white-space: nowrap;
@@ -262,11 +212,11 @@
         inset 0 1px 1.5px rgba(255, 255, 255, 0.45);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
+      will-change: left, top, filter, opacity, transform;
     }
     @media (max-width: 640px) {
       .rel-center-capsule {
-        padding: 4px 13px;
-        font-size: 11px;
+        padding: 4px 12px;
       }
     }
 
@@ -330,32 +280,81 @@
       </p>
     </div>
 
-    <!-- Animated 3D Glass-Token Relationship Web Showcase (Dual-Layer Cross-Dissolve) -->
+    <!-- Randomized 3D Glass-Token Relationship Showcase (Option 1A + 2A + 3C) -->
     <section id="relationshipShowcase" aria-label="Animated campaign relationship preview" class="rel-showcase-stage">
-      <!-- Dual Stacked SVG Layers for Silky Stream & Arrowhead Cross-Dissolve -->
-      <svg id="relStreamSvg0" class="rel-cross-layer rel-layer-active absolute inset-0 w-full h-full pointer-events-none overflow-visible" viewBox="0 0 720 222" preserveAspectRatio="none"></svg>
-      <svg id="relStreamSvg1" class="rel-cross-layer rel-layer-enter absolute inset-0 w-full h-full pointer-events-none overflow-visible" viewBox="0 0 720 222" preserveAspectRatio="none"></svg>
+      <!-- Real-time Bending Glowing Energy Stream & Arrowhead -->
+      <svg id="relStreamSvg" class="absolute inset-0 w-full h-full pointer-events-none overflow-visible" viewBox="0 0 740 228" preserveAspectRatio="none">
+        <defs>
+          <filter id="streamNeonGlow" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="4.5" result="blur1" />
+            <feGaussianBlur stdDeviation="1.5" result="blur2" />
+            <feMerge>
+              <feMergeNode in="blur1" />
+              <feMergeNode in="blur2" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <linearGradient id="emeraldStreamGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+            <stop offset="0%" stop-color="#34d399" stop-opacity="0.88" />
+            <stop offset="50%" stop-color="#a7f3d0" stop-opacity="1" />
+            <stop offset="100%" stop-color="#34d399" stop-opacity="0.95" />
+          </linearGradient>
+          <linearGradient id="tailFadeGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#a855f7" stop-opacity="0" />
+            <stop offset="100%" stop-color="#c084fc" stop-opacity="0.68" />
+          </linearGradient>
+        </defs>
 
-      <!-- Left Node Anchor (Dual Stacked Layers) -->
-      <div id="relNodeLeft" class="rel-node-anchor" style="left: 24%; top: 58%;">
-        <div class="rel-node-float-a grid place-items-center">
-          <div id="relLeftLayer0" style="grid-area: 1 / 1;" class="rel-cross-layer rel-layer-active flex flex-col items-center"></div>
-          <div id="relLeftLayer1" style="grid-area: 1 / 1;" class="rel-cross-layer rel-layer-enter flex flex-col items-center"></div>
-        </div>
+        <!-- Ambient secondary purple tether -->
+        <path id="relAmbientTrail" d="" fill="none" stroke="url(#tailFadeGrad)" stroke-width="2.4" stroke-linecap="round" opacity="0" />
+        <polygon id="relAmbientArrow" points="0,0" fill="none" stroke="#c084fc" stroke-width="2" stroke-linejoin="round" opacity="0" />
+
+        <!-- Primary Glowing Energy Stream -->
+        <g id="relStreamGroup" filter="url(#streamNeonGlow)">
+          <path id="relCurveAura" d="" fill="none" stroke="#10b981" stroke-width="8" stroke-opacity="0.28" stroke-linecap="round" />
+          <path id="relCurveCore" d="" fill="none" stroke="url(#emeraldStreamGrad)" stroke-width="2.8" stroke-linecap="round" />
+          <path id="relCurveFilament" d="" fill="none" stroke="#6ee7b7" stroke-width="1.35" stroke-opacity="0.78" stroke-linecap="round" />
+          <path id="relCurvePulse" d="" fill="none" stroke="#ecfdf5" stroke-width="2.4" stroke-linecap="round" class="energy-stream-dash" />
+          <polygon id="relArrowHead" points="0,0" fill="#0b2e2b" stroke="#a7f3d0" stroke-width="2.2" stroke-linejoin="round" />
+        </g>
+
+        <!-- Dynamic Luminous Energy Sparks -->
+        <g id="relSparksGroup">
+          <circle id="relSpark0" cx="0" cy="0" r="2.2" fill="#6ee7b7">
+            <animate attributeName="opacity" values="0.2;1;0.2" dur="2.1s" repeatCount="indefinite" />
+          </circle>
+          <circle id="relSpark1" cx="0" cy="0" r="1.7" fill="#a7f3d0">
+            <animate attributeName="opacity" values="0.9;0.2;0.9" dur="1.8s" repeatCount="indefinite" />
+          </circle>
+          <circle id="relSpark2" cx="0" cy="0" r="2.3" fill="#34d399">
+            <animate attributeName="opacity" values="0.3;1;0.3" dur="2.4s" repeatCount="indefinite" />
+          </circle>
+          <circle id="relSpark3" cx="0" cy="0" r="1.8" fill="#a7f3d0">
+            <animate attributeName="opacity" values="0.8;0.15;0.8" dur="1.9s" repeatCount="indefinite" />
+          </circle>
+          <circle id="relSpark4" cx="0" cy="0" r="1.5" fill="#6ee7b7">
+            <animate attributeName="opacity" values="0.2;0.95;0.2" dur="2.2s" repeatCount="indefinite" />
+          </circle>
+        </g>
+      </svg>
+
+      <!-- Persistent Left Node (Glides, Blurs at Midpoint, Morphs & Unblurs) -->
+      <div id="relNodeLeft" class="rel-node-anchor" style="left: 24%; top: 56%;">
+        <div id="relTokenLeft" class="w-[72px] h-[72px] sm:w-[82px] sm:h-[82px] flex items-center justify-center"></div>
+        <div id="relNameLeft" class="glass-name-pill pill-theme-npc -mt-1">Bramwell "Iron-Eye" Vance</div>
+        <div id="relRoleLeft" class="glass-role-pill pill-theme-npc">NPC</div>
       </div>
 
-      <!-- Center Relationship Capsule (Dual Stacked Layers) -->
-      <div class="rel-center-anchor">
-        <div id="relCenterLayer0" class="rel-center-capsule rel-cross-layer rel-layer-active"></div>
-        <div id="relCenterLayer1" class="rel-center-capsule rel-cross-layer rel-layer-enter"></div>
+      <!-- Center Relationship Capsule (Follows Curve Midpoint & Blur-Morphs) -->
+      <div id="relPillCenter" class="rel-center-capsule">
+        Located In
       </div>
 
-      <!-- Right Node Anchor (Dual Stacked Layers) -->
+      <!-- Persistent Right Node (Glides, Blurs at Midpoint, Morphs & Unblurs) -->
       <div id="relNodeRight" class="rel-node-anchor" style="left: 76%; top: 36%;">
-        <div class="rel-node-float-b grid place-items-center">
-          <div id="relRightLayer0" style="grid-area: 1 / 1;" class="rel-cross-layer rel-layer-active flex flex-col items-center"></div>
-          <div id="relRightLayer1" style="grid-area: 1 / 1;" class="rel-cross-layer rel-layer-enter flex flex-col items-center"></div>
-        </div>
+        <div id="relTokenRight" class="w-[72px] h-[72px] sm:w-[82px] sm:h-[82px] flex items-center justify-center"></div>
+        <div id="relNameRight" class="glass-name-pill pill-theme-place -mt-1">Bryn Shander</div>
+        <div id="relRoleRight" class="glass-role-pill hidden"></div>
       </div>
     </section>
 
@@ -519,8 +518,100 @@
       'use strict';
 
       /* =====================================================================
-         1. ANIMATED 3D GLASS-TOKEN RELATIONSHIP WEB SHOWCASE (3S CYCLE)
+         1. RANDOMIZED 3D GLASS-TOKEN SHOWCASE (1A + 2A + 3C)
          ===================================================================== */
+      const ENTITY_POOLS = {
+        npc: [
+          'Bramwell "Iron-Eye" Vance',
+          'Lady Seraphina Ashwood',
+          'Fizzlewick Puddlejumper',
+          'Brother Malakor',
+          'Mirella Duskweaver',
+          'Vaelen the Hollow'
+        ],
+        player: [
+          'Melancholy Dandelion',
+          'LuLu',
+          'Finn Wolfhardt',
+          'Karabo',
+          'Viggo',
+          'Vesper'
+        ],
+        mission: [
+          'A Debt Paid in Blood',
+          'The Curse of the Crimson Crown',
+          'Whispers in the Briarwood',
+          'The Clockwork Conspiracy',
+          'Echoes of the Sunken Vault'
+        ],
+        faction: [
+          'The Obsidian Order',
+          'The Ironbound Vanguard',
+          'Keepers of the Verdant Flame',
+          'The Dawnbringers',
+          'The Harpers'
+        ],
+        location: [
+          'Bryn Shander',
+          'Thornwood',
+          'Spine of the World',
+          'The Sunken Foundry',
+          'The Mermaid Tavern'
+        ]
+      };
+
+      const ENTITY_STYLES = {
+        npc: {
+          palette: 'pink',
+          icon: 'person',
+          goldHalo: false,
+          role: 'NPC',
+          pillTheme: 'pill-theme-npc'
+        },
+        player: {
+          palette: 'pink',
+          icon: 'person',
+          goldHalo: true,
+          role: 'PLAYER',
+          pillTheme: 'pill-theme-player'
+        },
+        mission: {
+          palette: 'gold',
+          icon: 'flag',
+          goldHalo: false,
+          role: '',
+          pillTheme: 'pill-theme-mission'
+        },
+        faction: {
+          palette: 'violet',
+          icon: 'shield',
+          goldHalo: false,
+          role: '',
+          pillTheme: 'pill-theme-faction'
+        },
+        location: {
+          palette: 'emerald',
+          icon: 'pin',
+          goldHalo: false,
+          role: '',
+          pillTheme: 'pill-theme-place'
+        }
+      };
+
+      // Logic-matched D&D relationship templates across all 5 categories
+      const RELATIONSHIP_TEMPLATES = [
+        { source: 'npc', target: 'location', verbs: ['Located In', 'Hiding In', 'Frequents', 'Seen At'] },
+        { source: 'player', target: 'location', verbs: ['Exploring', 'Traveling To', 'Camped Near', 'Investigating'] },
+        { source: 'npc', target: 'mission', verbs: ['Asking Help', 'Quest Giver', 'Knows Clue To', 'Hired Party For'] },
+        { source: 'player', target: 'mission', verbs: ['Pursuing', 'Accepted Quest', 'Tracking Leads', 'Sworn To'] },
+        { source: 'player', target: 'faction', verbs: ['Member of', 'Allied With', 'Hunted By', 'Infiltrating'] },
+        { source: 'npc', target: 'faction', verbs: ['Agent of', 'Rival of', 'Sworn To', 'Betrayed'] },
+        { source: 'npc', target: 'player', verbs: ['Owes Debt To', 'Trusted Ally', 'Suspects', 'Mentor To'] },
+        { source: 'faction', target: 'location', verbs: ['Controls', 'Patrols', 'Secret Base In', 'Guards'] },
+        { source: 'mission', target: 'location', verbs: ['Set In', 'Leads To', 'Hidden Beneath'] },
+        { source: 'faction', target: 'mission', verbs: ['Sponsoring', 'Opposing', 'Uncovering'] }
+      ];
+
       const TOKEN_PALETTES = {
         pink: {
           sideDark: '#831843',
@@ -631,16 +722,11 @@
 
             ${haloMarkup}
 
-            <!-- 3D Extruded Cylinder Back/Side Wall -->
             <ellipse cx="50.5" cy="48.5" rx="33" ry="33" fill="url(#sideGrad-${uid})" stroke="${p.rimMid}" stroke-width="1.4" />
-            <!-- Front Translucent Acrylic Face -->
             <ellipse cx="46" cy="46" rx="33" ry="33" fill="url(#faceGrad-${uid})" stroke="url(#rimGrad-${uid})" stroke-width="2.3" />
-            <!-- Inner Recessed Glass Bevel Ring -->
             <ellipse cx="46" cy="46" rx="27.5" ry="27.5" fill="none" stroke="${p.rimBright}" stroke-opacity="0.34" stroke-width="1.2" />
-            <!-- Top-Left Glossy Glass Specular Arc -->
             <path d="M 23 33 A 27 27 0 0 1 56 20.5" fill="none" stroke="#ffffff" stroke-opacity="0.58" stroke-width="2.1" stroke-linecap="round" />
 
-            <!-- Glowing Neon Symbol -->
             <g filter="url(#iconNeon-${uid})">
               ${iconMarkup}
             </g>
@@ -648,267 +734,379 @@
         `;
       }
 
-      function buildNodeLayerMarkup(uid, nodeData) {
-        const roleHtml = nodeData.role
-          ? `<div class="glass-role-pill ${nodeData.pillTheme}">${nodeData.role}</div>`
-          : '';
-        return `
-          <div class="w-[74px] h-[74px] sm:w-[84px] sm:h-[84px] flex items-center justify-center">
-            ${buildGlassTokenSvg(uid, nodeData.palette, nodeData.icon, nodeData.goldHalo)}
-          </div>
-          <div class="glass-name-pill ${nodeData.pillTheme} -mt-1">${nodeData.name}</div>
-          ${roleHtml}
-        `;
-      }
-
-      function buildStreamSvgMarkup(layerIdx, scene) {
-        const sparksMarkup = (scene.sparks || []).map(s => `
-          <circle cx="${s.cx}" cy="${s.cy}" r="${s.r}" fill="${s.color}" opacity="0.85">
-            <animate attributeName="opacity" values="0.2;1;0.2" dur="${s.dur}s" repeatCount="indefinite" />
-          </circle>
-        `).join('');
-
-        const ambientTrailMarkup = scene.ambientTrail
-          ? `<path d="${scene.ambientTrail}" fill="none" stroke="url(#tailFade-${layerIdx})" stroke-width="2.4" stroke-linecap="round" />`
-          : '';
-
-        const ambientArrowMarkup = scene.ambientArrowPoints
-          ? `<polygon points="${scene.ambientArrowPoints}" fill="none" stroke="#c084fc" stroke-width="2" stroke-linejoin="round" opacity="0.82" />`
-          : '';
-
-        return `
-          <defs>
-            <filter id="streamNeonGlow-${layerIdx}" x="-25%" y="-25%" width="150%" height="150%">
-              <feGaussianBlur stdDeviation="4.5" result="blur1" />
-              <feGaussianBlur stdDeviation="1.5" result="blur2" />
-              <feMerge>
-                <feMergeNode in="blur1" />
-                <feMergeNode in="blur2" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-            <linearGradient id="emeraldStreamGrad-${layerIdx}" x1="0%" y1="50%" x2="100%" y2="50%">
-              <stop offset="0%" stop-color="#34d399" stop-opacity="0.85" />
-              <stop offset="50%" stop-color="#a7f3d0" stop-opacity="1" />
-              <stop offset="100%" stop-color="#34d399" stop-opacity="0.95" />
-            </linearGradient>
-            <linearGradient id="tailFade-${layerIdx}" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#a855f7" stop-opacity="0" />
-              <stop offset="100%" stop-color="#c084fc" stop-opacity="0.68" />
-            </linearGradient>
-          </defs>
-
-          ${ambientTrailMarkup}
-          ${ambientArrowMarkup}
-
-          <g filter="url(#streamNeonGlow-${layerIdx})">
-            <path d="${scene.curveCore}" fill="none" stroke="#10b981" stroke-width="8" stroke-opacity="0.28" stroke-linecap="round" />
-            <path d="${scene.curveCore}" fill="none" stroke="url(#emeraldStreamGrad-${layerIdx})" stroke-width="2.8" stroke-linecap="round" />
-            <path d="${scene.curveFilament}" fill="none" stroke="#6ee7b7" stroke-width="1.35" stroke-opacity="0.78" stroke-linecap="round" />
-            <path d="${scene.curveCore}" fill="none" stroke="#ecfdf5" stroke-width="2.4" stroke-linecap="round" class="energy-stream-dash" />
-            <polygon points="${scene.arrowPoints}" fill="#0b2e2b" stroke="#a7f3d0" stroke-width="2.2" stroke-linejoin="round" />
-          </g>
-
-          <g>${sparksMarkup}</g>
-        `;
-      }
-
-      const RELATIONSHIP_SCENES = [
-        {
-          left: {
-            x: 24,
-            y: 58,
-            palette: 'pink',
-            icon: 'person',
-            goldHalo: false,
-            name: 'Garret Velryn',
-            role: 'NPC',
-            pillTheme: 'pill-theme-npc'
-          },
-          right: {
-            x: 76,
-            y: 36,
-            palette: 'emerald',
-            icon: 'pin',
-            goldHalo: false,
-            name: 'Targos',
-            role: '',
-            pillTheme: 'pill-theme-place'
-          },
-          relationship: 'Located In',
-          curveCore: 'M 218 128 C 325 126, 395 78, 496 76',
-          curveFilament: 'M 222 134 C 330 132, 392 71, 492 71',
-          arrowPoints: '494,69 510,76 494,83 498,76',
-          ambientTrail: 'M 42 198 Q 95 156 142 142',
-          ambientArrowPoints: '',
-          sparks: [
-            { cx: 268, cy: 132, r: 2.2, color: '#6ee7b7', dur: 2.1 },
-            { cx: 310, cy: 112, r: 1.7, color: '#a7f3d0', dur: 1.8 },
-            { cx: 418, cy: 90, r: 2.3, color: '#34d399', dur: 2.4 },
-            { cx: 456, cy: 66, r: 1.8, color: '#a7f3d0', dur: 1.9 },
-            { cx: 478, cy: 88, r: 1.5, color: '#6ee7b7', dur: 2.2 }
-          ]
-        },
-        {
-          left: {
-            x: 24,
-            y: 58,
-            palette: 'pink',
-            icon: 'person',
-            goldHalo: false,
-            name: '矮人科鲁克斯 (Korux)',
-            role: 'NPC',
-            pillTheme: 'pill-theme-npc'
-          },
-          right: {
-            x: 76,
-            y: 36,
-            palette: 'gold',
-            icon: 'flag',
-            goldHalo: false,
-            name: 'Retrieve the Sled',
-            role: '',
-            pillTheme: 'pill-theme-mission'
-          },
-          relationship: 'Asking Help',
-          curveCore: 'M 218 128 C 325 126, 395 78, 496 76',
-          curveFilament: 'M 222 134 C 330 132, 392 71, 492 71',
-          arrowPoints: '494,69 510,76 494,83 498,76',
-          ambientTrail: '',
-          ambientArrowPoints: '',
-          sparks: [
-            { cx: 264, cy: 130, r: 2.1, color: '#6ee7b7', dur: 2.0 },
-            { cx: 318, cy: 114, r: 1.8, color: '#a7f3d0', dur: 1.7 },
-            { cx: 416, cy: 92, r: 2.2, color: '#34d399', dur: 2.3 },
-            { cx: 462, cy: 68, r: 1.9, color: '#a7f3d0', dur: 1.9 }
-          ]
-        },
-        {
-          left: {
-            x: 24,
-            y: 36,
-            palette: 'violet',
-            icon: 'shield',
-            goldHalo: false,
-            name: '竖琴手 (Harpers)',
-            role: '',
-            pillTheme: 'pill-theme-faction'
-          },
-          right: {
-            x: 76,
-            y: 58,
-            palette: 'pink',
-            icon: 'person',
-            goldHalo: true,
-            name: 'Eiger',
-            role: 'PLAYER',
-            pillTheme: 'pill-theme-player'
-          },
-          relationship: 'Member of',
-          curveCore: 'M 500 128 C 395 126, 325 78, 224 76',
-          curveFilament: 'M 496 134 C 390 132, 328 71, 228 71',
-          arrowPoints: '226,69 210,76 226,83 222,76',
-          ambientTrail: 'M 382 208 Q 416 160 486 146',
-          ambientArrowPoints: '482,140 496,144 485,153 487,146',
-          sparks: [
-            { cx: 452, cy: 132, r: 2.2, color: '#6ee7b7', dur: 2.1 },
-            { cx: 408, cy: 112, r: 1.7, color: '#a7f3d0', dur: 1.8 },
-            { cx: 302, cy: 90, r: 2.3, color: '#34d399', dur: 2.4 },
-            { cx: 264, cy: 66, r: 1.8, color: '#a7f3d0', dur: 1.9 },
-            { cx: 242, cy: 88, r: 1.5, color: '#6ee7b7', dur: 2.2 }
-          ]
-        }
-      ];
-
-      (function initRelationshipShowcase() {
+      (function initRandomizedShowcase() {
         const stage = document.getElementById('relationshipShowcase');
         if (!stage) return;
 
-        const nodeLeft = document.getElementById('relNodeLeft');
-        const nodeRight = document.getElementById('relNodeRight');
+        const nodeLeftEl = document.getElementById('relNodeLeft');
+        const tokenLeftEl = document.getElementById('relTokenLeft');
+        const nameLeftEl = document.getElementById('relNameLeft');
+        const roleLeftEl = document.getElementById('relRoleLeft');
 
-        const layers = [
-          {
-            svg: document.getElementById('relStreamSvg0'),
-            left: document.getElementById('relLeftLayer0'),
-            center: document.getElementById('relCenterLayer0'),
-            right: document.getElementById('relRightLayer0')
-          },
-          {
-            svg: document.getElementById('relStreamSvg1'),
-            left: document.getElementById('relLeftLayer1'),
-            center: document.getElementById('relCenterLayer1'),
-            right: document.getElementById('relRightLayer1')
-          }
+        const nodeRightEl = document.getElementById('relNodeRight');
+        const tokenRightEl = document.getElementById('relTokenRight');
+        const nameRightEl = document.getElementById('relNameRight');
+        const roleRightEl = document.getElementById('relRoleRight');
+
+        const pillCenterEl = document.getElementById('relPillCenter');
+
+        const curveAuraEl = document.getElementById('relCurveAura');
+        const curveCoreEl = document.getElementById('relCurveCore');
+        const curveFilamentEl = document.getElementById('relCurveFilament');
+        const curvePulseEl = document.getElementById('relCurvePulse');
+        const arrowHeadEl = document.getElementById('relArrowHead');
+        const ambientTrailEl = document.getElementById('relAmbientTrail');
+        const ambientArrowEl = document.getElementById('relAmbientArrow');
+
+        const sparkEls = [
+          document.getElementById('relSpark0'),
+          document.getElementById('relSpark1'),
+          document.getElementById('relSpark2'),
+          document.getElementById('relSpark3'),
+          document.getElementById('relSpark4')
         ];
 
-        let activeSceneIdx = 0;
-        let activeLayerIdx = 0;
+        const SVG_W = 740;
+        const SVG_H = 228;
+        const GLIDE_DURATION = 940; // ms for smooth blur-glide
 
-        function populateLayer(layerIdx, sceneIdx) {
-          const layer = layers[layerIdx];
-          const scene = RELATIONSHIP_SCENES[sceneIdx];
-          layer.svg.innerHTML = buildStreamSvgMarkup(layerIdx, scene);
-          layer.left.innerHTML = buildNodeLayerMarkup(`l${layerIdx}-s${sceneIdx}`, scene.left);
-          layer.center.textContent = scene.relationship;
-          layer.right.innerHTML = buildNodeLayerMarkup(`r${layerIdx}-s${sceneIdx}`, scene.right);
+        let usedNames = new Set();
+        let lastTemplateIdx = -1;
+        let lastTiltLeftLow = true;
+
+        function pickRandom(arr) {
+          return arr[Math.floor(Math.random() * arr.length)];
         }
 
-        function setLayerState(layerIdx, stateClass) {
-          const layer = layers[layerIdx];
-          [layer.svg, layer.left, layer.center, layer.right].forEach(el => {
-            el.classList.remove('rel-layer-enter', 'rel-layer-active', 'rel-layer-exit');
-            el.classList.add(stateClass);
-          });
+        function pickUniqueName(category) {
+          const pool = ENTITY_POOLS[category] || ENTITY_POOLS.npc;
+          const candidates = pool.filter(n => !usedNames.has(n));
+          const chosen = candidates.length > 0 ? pickRandom(candidates) : pickRandom(pool);
+          usedNames.add(chosen);
+          if (usedNames.size > 12) {
+            const first = usedNames.values().next().value;
+            usedNames.delete(first);
+          }
+          return chosen;
         }
 
-        function setLayerTransitionDisabled(layerIdx, disabled) {
-          const layer = layers[layerIdx];
-          const val = disabled ? 'none' : '';
-          [layer.svg, layer.left, layer.center, layer.right].forEach(el => {
-            el.style.transition = val;
-          });
+        function generateRandomScene() {
+          // Pick a relationship template distinct from the previous one
+          let tIdx = Math.floor(Math.random() * RELATIONSHIP_TEMPLATES.length);
+          if (tIdx === lastTemplateIdx) {
+            tIdx = (tIdx + 1) % RELATIONSHIP_TEMPLATES.length;
+          }
+          lastTemplateIdx = tIdx;
+
+          const tpl = RELATIONSHIP_TEMPLATES[tIdx];
+          const verb = pickRandom(tpl.verbs);
+          const sourceEntity = {
+            category: tpl.source,
+            name: pickUniqueName(tpl.source),
+            ...ENTITY_STYLES[tpl.source]
+          };
+          const targetEntity = {
+            category: tpl.target,
+            name: pickUniqueName(tpl.target),
+            ...ENTITY_STYLES[tpl.target]
+          };
+
+          // Randomize left-to-right vs right-to-left arrow direction
+          const direction = Math.random() < 0.65 ? 'right' : 'left';
+          const leftEntity = direction === 'right' ? sourceEntity : targetEntity;
+          const rightEntity = direction === 'right' ? targetEntity : sourceEntity;
+
+          // Randomize spatial formation (alternating tilt bias + random organic jitter)
+          const leftIsLower = Math.random() < 0.72 ? !lastTiltLeftLow : lastTiltLeftLow;
+          lastTiltLeftLow = leftIsLower;
+
+          const leftX = 22.5 + Math.random() * 4.5;   // 22.5% .. 27.0%
+          const rightX = 73.0 + Math.random() * 4.5;  // 73.0% .. 77.5%
+
+          const leftY = leftIsLower
+            ? (54 + Math.random() * 7)   // 54% .. 61%
+            : (33 + Math.random() * 7);  // 33% .. 40%
+
+          const rightY = leftIsLower
+            ? (33 + Math.random() * 7)   // 33% .. 40%
+            : (54 + Math.random() * 7);  // 54% .. 61%
+
+          // Randomize ambient purple background tether style
+          const ambientMode = Math.floor(Math.random() * 3); // 0: none, 1: left tail, 2: bottom incoming arrow
+
+          return {
+            left: { ...leftEntity, x: leftX, y: leftY },
+            right: { ...rightEntity, x: rightX, y: rightY },
+            relationship: verb,
+            direction,
+            ambientMode
+          };
         }
 
-        // Initial Render
-        const initialScene = RELATIONSHIP_SCENES[0];
-        nodeLeft.style.left = initialScene.left.x + '%';
-        nodeLeft.style.top = initialScene.left.y + '%';
-        nodeRight.style.left = initialScene.right.x + '%';
-        nodeRight.style.top = initialScene.right.y + '%';
-        populateLayer(0, 0);
-        setLayerState(0, 'rel-layer-active');
-        setLayerState(1, 'rel-layer-enter');
+        function applyNodeVisuals(side, nodeData, uidSuffix) {
+          const tokenEl = side === 'left' ? tokenLeftEl : tokenRightEl;
+          const nameEl = side === 'left' ? nameLeftEl : nameRightEl;
+          const roleEl = side === 'left' ? roleLeftEl : roleRightEl;
 
-        function advanceScene() {
-          const nextSceneIdx = (activeSceneIdx + 1) % RELATIONSHIP_SCENES.length;
-          const outgoingLayerIdx = activeLayerIdx;
-          const incomingLayerIdx = activeLayerIdx === 0 ? 1 : 0;
-          const nextScene = RELATIONSHIP_SCENES[nextSceneIdx];
+          tokenEl.innerHTML = buildGlassTokenSvg(`${side}-${uidSuffix}`, nodeData.palette, nodeData.icon, nodeData.goldHalo);
+          nameEl.textContent = nodeData.name;
+          nameEl.className = `glass-name-pill ${nodeData.pillTheme} -mt-1`;
 
-          // 1. Prepare incoming layer in its initial 'enter' state without transition
-          setLayerTransitionDisabled(incomingLayerIdx, true);
-          populateLayer(incomingLayerIdx, nextSceneIdx);
-          setLayerState(incomingLayerIdx, 'rel-layer-enter');
-
-          // 2. Flush layout so incoming layer start state is committed
-          void stage.offsetWidth;
-
-          // 3. Re-enable smooth CSS transitions and cross-dissolve + glide simultaneously
-          setLayerTransitionDisabled(incomingLayerIdx, false);
-          nodeLeft.style.left = nextScene.left.x + '%';
-          nodeLeft.style.top = nextScene.left.y + '%';
-          nodeRight.style.left = nextScene.right.x + '%';
-          nodeRight.style.top = nextScene.right.y + '%';
-
-          setLayerState(outgoingLayerIdx, 'rel-layer-exit');
-          setLayerState(incomingLayerIdx, 'rel-layer-active');
-
-          activeSceneIdx = nextSceneIdx;
-          activeLayerIdx = incomingLayerIdx;
+          if (nodeData.role) {
+            roleEl.textContent = nodeData.role;
+            roleEl.className = `glass-role-pill ${nodeData.pillTheme}`;
+          } else {
+            roleEl.className = 'glass-role-pill hidden';
+          }
         }
 
-        setInterval(advanceScene, 3000);
+        function evalCubicBezier(t, p0, p1, p2, p3) {
+          const u = 1 - t;
+          const tt = t * t;
+          const uu = u * u;
+          const uuu = uu * u;
+          const ttt = tt * t;
+          return {
+            x: uuu * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + ttt * p3.x,
+            y: uuu * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + ttt * p3.y
+          };
+        }
+
+        function easeInOutCubic(t) {
+          return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        }
+
+        // Animation State
+        let currentScene = generateRandomScene();
+        let animState = {
+          active: false,
+          startTime: 0,
+          swapped: false,
+          fromLeft: { x: currentScene.left.x, y: currentScene.left.y },
+          fromRight: { x: currentScene.right.x, y: currentScene.right.y },
+          toScene: currentScene,
+          arcSignLeft: 1,
+          arcSignRight: -1
+        };
+
+        let liveLeft = { x: currentScene.left.x, y: currentScene.left.y };
+        let liveRight = { x: currentScene.right.x, y: currentScene.right.y };
+        let liveDirection = currentScene.direction;
+        let liveAmbientMode = currentScene.ambientMode;
+        let renderCounter = 0;
+
+        // Paint initial scene immediately
+        applyNodeVisuals('left', currentScene.left, ++renderCounter);
+        applyNodeVisuals('right', currentScene.right, ++renderCounter);
+        pillCenterEl.textContent = currentScene.relationship;
+
+        function startBlurGlideTransition() {
+          const nextScene = generateRandomScene();
+          animState = {
+            active: true,
+            startTime: performance.now(),
+            swapped: false,
+            fromLeft: { x: liveLeft.x, y: liveLeft.y },
+            fromRight: { x: liveRight.x, y: liveRight.y },
+            toScene: nextScene,
+            arcSignLeft: Math.random() < 0.5 ? 1 : -1,
+            arcSignRight: Math.random() < 0.5 ? 1 : -1
+          };
+          currentScene = nextScene;
+        }
+
+        function updateConnectingStream(lxPct, lyPct, rxPct, ryPct, direction, ambientMode, streamBlurPx, streamOpacity) {
+          // Convert anchor % to SVG coordinates; puck center sits ~16px above anchor center
+          const lx = (lxPct / 100) * SVG_W;
+          const ly = (lyPct / 100) * SVG_H - 16;
+          const rx = (rxPct / 100) * SVG_W;
+          const ry = (ryPct / 100) * SVG_H - 16;
+
+          const puckRadius = 35;
+          const arrowGap = 11;
+
+          let p0, p1, p2, p3;
+          let f0, f1, f2, f3;
+
+          if (direction === 'right') {
+            p0 = { x: lx + puckRadius, y: ly };
+            p3 = { x: rx - puckRadius - arrowGap, y: ry };
+            const dx = (p3.x - p0.x) * 0.48;
+            p1 = { x: p0.x + dx, y: p0.y };
+            p2 = { x: p3.x - dx, y: p3.y };
+
+            f0 = { x: p0.x + 3, y: p0.y + 6 };
+            f3 = { x: p3.x - 2, y: p3.y - 5 };
+            f1 = { x: f0.x + dx * 1.04, y: f0.y };
+            f2 = { x: f3.x - dx * 1.04, y: f3.y };
+          } else {
+            p0 = { x: rx - puckRadius, y: ry };
+            p3 = { x: lx + puckRadius + arrowGap, y: ly };
+            const dx = (p0.x - p3.x) * 0.48;
+            p1 = { x: p0.x - dx, y: p0.y };
+            p2 = { x: p3.x + dx, y: p3.y };
+
+            f0 = { x: p0.x - 3, y: p0.y + 6 };
+            f3 = { x: p3.x + 2, y: p3.y - 5 };
+            f1 = { x: f0.x - dx * 1.04, y: f0.y };
+            f2 = { x: f3.x + dx * 1.04, y: f3.y };
+          }
+
+          const mainD = `M ${p0.x.toFixed(1)} ${p0.y.toFixed(1)} C ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}, ${p3.x.toFixed(1)} ${p3.y.toFixed(1)}`;
+          const filD = `M ${f0.x.toFixed(1)} ${f0.y.toFixed(1)} C ${f1.x.toFixed(1)} ${f1.y.toFixed(1)}, ${f2.x.toFixed(1)} ${f2.y.toFixed(1)}, ${f3.x.toFixed(1)} ${f3.y.toFixed(1)}`;
+
+          curveAuraEl.setAttribute('d', mainD);
+          curveCoreEl.setAttribute('d', mainD);
+          curveFilamentEl.setAttribute('d', filD);
+          curvePulseEl.setAttribute('d', mainD);
+
+          // Arrowhead oriented along curve approach tangent
+          const nearEnd = evalCubicBezier(0.90, p0, p1, p2, p3);
+          const angle = Math.atan2(p3.y - nearEnd.y, p3.x - nearEnd.x);
+          const tipX = p3.x + Math.cos(angle) * 13;
+          const tipY = p3.y + Math.sin(angle) * 13;
+          const backX = p3.x - Math.cos(angle) * 3;
+          const backY = p3.y - Math.sin(angle) * 3;
+          const notchX = p3.x + Math.cos(angle) * 1.5;
+          const notchY = p3.y + Math.sin(angle) * 1.5;
+          const perpX = -Math.sin(angle) * 7.2;
+          const perpY = Math.cos(angle) * 7.2;
+
+          arrowHeadEl.setAttribute(
+            'points',
+            `${(backX + perpX).toFixed(1)},${(backY + perpY).toFixed(1)} ${tipX.toFixed(1)},${tipY.toFixed(1)} ${(backX - perpX).toFixed(1)},${(backY - perpY).toFixed(1)} ${notchX.toFixed(1)},${notchY.toFixed(1)}`
+          );
+
+          // Position center relationship capsule at exact Bézier midpoint
+          const mid = evalCubicBezier(0.5, p0, p1, p2, p3);
+          pillCenterEl.style.left = `${(mid.x / SVG_W) * 100}%`;
+          pillCenterEl.style.top = `${(mid.y / SVG_H) * 100}%`;
+
+          // Position luminous sparks along the live curve
+          const sparkTs = [0.16, 0.31, 0.67, 0.81, 0.88];
+          const sparkOffsets = [7, -6, 6, -7, 8];
+          for (let i = 0; i < sparkEls.length; i++) {
+            const pt = evalCubicBezier(sparkTs[i], p0, p1, p2, p3);
+            sparkEls[i].setAttribute('cx', pt.x.toFixed(1));
+            sparkEls[i].setAttribute('cy', (pt.y + sparkOffsets[i]).toFixed(1));
+          }
+
+          // Update subtle ambient purple background trail
+          if (ambientMode === 1) {
+            const startX = Math.max(18, lx - 115);
+            const startY = Math.min(SVG_H - 12, ly + 72);
+            const endX = lx - 34;
+            const endY = ly + 12;
+            const ctrlX = (startX + endX) * 0.45;
+            const ctrlY = endY + 14;
+            ambientTrailEl.setAttribute('d', `M ${startX.toFixed(1)} ${startY.toFixed(1)} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${endX.toFixed(1)} ${endY.toFixed(1)}`);
+            ambientTrailEl.style.opacity = String(0.85 * streamOpacity);
+            ambientArrowEl.style.opacity = '0';
+          } else if (ambientMode === 2) {
+            const startX = rx - 135;
+            const startY = Math.min(SVG_H - 8, ry + 84);
+            const endX = rx - 46;
+            const endY = ry + 22;
+            const ctrlX = startX + 34;
+            const ctrlY = endY + 14;
+            ambientTrailEl.setAttribute('d', `M ${startX.toFixed(1)} ${startY.toFixed(1)} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${endX.toFixed(1)} ${endY.toFixed(1)}`);
+            ambientTrailEl.style.opacity = String(0.85 * streamOpacity);
+            ambientArrowEl.setAttribute(
+              'points',
+              `${(endX - 5).toFixed(1)},${(endY - 6).toFixed(1)} ${(endX + 9).toFixed(1)},${(endY - 2).toFixed(1)} ${(endX - 2).toFixed(1)},${(endY + 7).toFixed(1)} ${endX.toFixed(1)},${endY.toFixed(1)}`
+            );
+            ambientArrowEl.style.opacity = String(0.75 * streamOpacity);
+          } else {
+            ambientTrailEl.style.opacity = '0';
+            ambientArrowEl.style.opacity = '0';
+          }
+
+          // Apply smooth blur-out / unblur during glide
+          const blurFilter = streamBlurPx > 0.05 ? `blur(${streamBlurPx.toFixed(2)}px)` : 'none';
+          pillCenterEl.style.filter = blurFilter;
+          pillCenterEl.style.opacity = streamOpacity.toFixed(3);
+          pillCenterEl.style.transform = `translate(-50%, -50%) scale(${(1 - streamBlurPx * 0.011).toFixed(3)})`;
+        }
+
+        function tick(now) {
+          const idleBobA = Math.sin(now * 0.0014) * 1.6;
+          const idleBobB = Math.cos(now * 0.00125) * 1.6;
+
+          let blurPx = 0;
+          let scale = 1;
+          let opacity = 1;
+
+          if (animState.active) {
+            const rawT = Math.min(1, (now - animState.startTime) / GLIDE_DURATION);
+            const eased = easeInOutCubic(rawT);
+
+            // Curved trajectory interpolation for each persistent node
+            const arcBell = Math.sin(Math.PI * rawT);
+            liveLeft.x = animState.fromLeft.x + (animState.toScene.left.x - animState.fromLeft.x) * eased;
+            liveLeft.y = animState.fromLeft.y + (animState.toScene.left.y - animState.fromLeft.y) * eased + arcBell * 3.8 * animState.arcSignLeft;
+
+            liveRight.x = animState.fromRight.x + (animState.toScene.right.x - animState.fromRight.x) * eased;
+            liveRight.y = animState.fromRight.y + (animState.toScene.right.y - animState.fromRight.y) * eased + arcBell * 3.8 * animState.arcSignRight;
+
+            // Blur-out to peak blur at t=0.5, then unblur smoothly to 0px at t=1.0
+            const blurEnvelope = Math.sin(Math.PI * rawT);
+            blurPx = blurEnvelope * 9.5;
+            scale = 1 - blurEnvelope * 0.13;
+            opacity = 1 - blurEnvelope * 0.56;
+
+            // Morph token, name, role badge & relationship text right at peak blur (midpoint)
+            if (!animState.swapped && rawT >= 0.5) {
+              animState.swapped = true;
+              applyNodeVisuals('left', animState.toScene.left, ++renderCounter);
+              applyNodeVisuals('right', animState.toScene.right, ++renderCounter);
+              pillCenterEl.textContent = animState.toScene.relationship;
+              liveDirection = animState.toScene.direction;
+              liveAmbientMode = animState.toScene.ambientMode;
+            }
+
+            if (rawT >= 1) {
+              animState.active = false;
+              liveLeft.x = animState.toScene.left.x;
+              liveLeft.y = animState.toScene.left.y;
+              liveRight.x = animState.toScene.right.x;
+              liveRight.y = animState.toScene.right.y;
+              blurPx = 0;
+              scale = 1;
+              opacity = 1;
+            }
+          }
+
+          const renderLeftY = liveLeft.y + idleBobA;
+          const renderRightY = liveRight.y + idleBobB;
+
+          nodeLeftEl.style.left = `${liveLeft.x.toFixed(3)}%`;
+          nodeLeftEl.style.top = `${renderLeftY.toFixed(3)}%`;
+          nodeLeftEl.style.filter = blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : 'none';
+          nodeLeftEl.style.opacity = opacity.toFixed(3);
+          nodeLeftEl.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+
+          nodeRightEl.style.left = `${liveRight.x.toFixed(3)}%`;
+          nodeRightEl.style.top = `${renderRightY.toFixed(3)}%`;
+          nodeRightEl.style.filter = blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : 'none';
+          nodeRightEl.style.opacity = opacity.toFixed(3);
+          nodeRightEl.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+
+          updateConnectingStream(
+            liveLeft.x,
+            renderLeftY,
+            liveRight.x,
+            renderRightY,
+            liveDirection,
+            liveAmbientMode,
+            blurPx * 0.75,
+            1 - (blurPx / 9.5) * 0.48
+          );
+
+          requestAnimationFrame(tick);
+        }
+
+        requestAnimationFrame(tick);
+        setInterval(startBlurGlideTransition, 3000);
       })();
 
       /* =====================================================================
