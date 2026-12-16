@@ -154,9 +154,9 @@
         <button id="btnCopyRoomInvite" type="button" title="Copy Room Invite Link" class="indigo-control px-2 sm:px-2.5 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 shrink-0">
           <span id="roomCodeBadge" class="font-mono font-bold tracking-wider text-white">LOCAL</span>
         </button>
-        <button id="btnSyncNow" type="button" title="Adaptive D1 Sync (5s Active / 20s Idle) — Click to Sync Now" class="indigo-control px-2 sm:px-2.5 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 shrink-0">
+        <button id="btnSyncNow" type="button" title="Adaptive D1 Sync (5s Active / 20s Idle) — Click to Sync Now" class="indigo-control w-[86px] sm:w-[96px] px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1.5 shrink-0 overflow-hidden">
           <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-[#00d285] shrink-0"></span>
-          <span id="syncStatusText" class="text-[10px] text-white/90 font-semibold">Live</span>
+          <span id="syncStatusText" class="text-[10px] text-white/90 font-semibold truncate">Live</span>
         </button>
       </div>
     </div>
@@ -253,6 +253,7 @@
         <button id="btnZoomIn" type="button" title="Zoom In" class="indigo-control w-10 h-9 sm:w-9 sm:h-8 rounded-lg font-bold text-base sm:text-sm flex items-center justify-center">+</button>
         <button id="btnZoomOut" type="button" title="Zoom Out" class="indigo-control w-10 h-9 sm:w-9 sm:h-8 rounded-lg font-bold text-base sm:text-sm flex items-center justify-center">−</button>
         <button id="btnZoomFit" type="button" title="Fit View" class="indigo-control px-3 sm:px-2.5 h-9 sm:h-8 rounded-lg font-semibold text-xs sm:text-[11px] flex items-center justify-center">Fit</button>
+        <button id="btnTidyLayout" type="button" title="Auto-Arrange & Untangle Boxes" class="indigo-control px-3 sm:px-2.5 h-9 sm:h-8 rounded-lg font-semibold text-xs sm:text-[11px] flex items-center justify-center">Tidy</button>
       </div>
     </section>
 
@@ -273,63 +274,13 @@
       <div class="px-4 py-3 bg-indigoCard border-b border-white/20 flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2 min-w-0">
           <span id="inspectorCatDot" class="w-3 h-3 rounded-full bg-[#ff3b7f] shrink-0"></span>
-          <span id="inspectorHeaderLabel" class="text-xs font-bold uppercase tracking-wider text-white truncate">Entity Details</span>
+          <span id="inspectorHeaderLabel" class="text-xs font-bold uppercase tracking-wider text-white truncate">Entity Inspector</span>
           <span id="inspectorHeaderRoleBadge" class="hidden px-2 py-0.5 rounded-md bg-indigoControl border border-white/45 text-[10px] font-bold uppercase tracking-wider text-white shrink-0">NPC</span>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btnDoneModify" type="button" class="hidden indigo-control-active hover:bg-indigoHover px-2.5 py-1 rounded-lg text-xs font-bold">Done</button>
-          <button id="btnCloseInspector" type="button" title="Close Inspector" class="indigo-control px-2.5 py-1 rounded-lg text-xs font-bold">✕</button>
-        </div>
+        <button id="btnCloseInspector" type="button" title="Close Inspector" class="indigo-control px-2.5 py-1 rounded-lg text-xs font-bold shrink-0">✕</button>
       </div>
 
-      <!-- Read-Only Entity View Mode -->
-      <div id="nodeInspectorViewContent" class="flex-1 min-h-0 flex flex-col">
-        <div class="flex-1 overflow-y-auto p-4 space-y-4">
-          <div class="relative rounded-2xl overflow-hidden border border-white/20 bg-indigoCard min-h-[175px] flex flex-col justify-end p-4 shadow-lg">
-            <div id="viewPreviewImgLayer" class="absolute inset-0 bg-cover bg-center pointer-events-none transition-opacity duration-150" style="opacity: 0;"></div>
-            <div id="viewPreviewGradLayer" class="absolute inset-0 bg-gradient-to-t from-[#141742] via-[#141742]/80 to-[#1b1f54]/45 pointer-events-none transition-opacity duration-150"></div>
-
-            <div class="relative z-10 space-y-2">
-              <div class="flex items-end justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 mb-1.5 flex-wrap">
-                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-indigoPanel/95 border border-white/20 text-[10px] font-bold uppercase tracking-wider text-white">
-                      <span id="viewCatDot" class="w-2 h-2 rounded-full bg-[#ff3b7f]"></span>
-                      <span id="viewCatText">People</span>
-                    </span>
-                    <span id="viewRolePill" class="hidden px-2 py-0.5 rounded-md bg-indigoControl/95 border border-white/45 text-[10px] font-bold uppercase tracking-wider text-white">NPC</span>
-                  </div>
-                  <h3 id="viewEntityName" class="font-bold text-lg text-white leading-snug break-words">Entity Name</h3>
-                </div>
-                <span id="viewStatusPill" class="shrink-0 px-2.5 py-0.5 rounded-md bg-indigoPanel/95 border border-white/20 text-[11px] font-semibold text-white">Status</span>
-              </div>
-              <div id="viewTagsRow" class="hidden flex flex-wrap gap-1 pt-0.5"></div>
-            </div>
-          </div>
-
-          <div class="indigo-card rounded-xl p-3.5 space-y-1.5">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-white/80">Notes &amp; Lore</div>
-            <p id="viewNotesText" class="text-xs leading-relaxed text-white/90 whitespace-pre-wrap break-words">No notes recorded yet.</p>
-          </div>
-
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-white/85">Connections (<span id="viewConnCount">0</span>)</span>
-            </div>
-            <div id="viewConnList" class="space-y-1.5"></div>
-          </div>
-        </div>
-
-        <div class="p-3.5 bg-indigoCard border-t border-white/20 shrink-0">
-          <button id="btnEnterModifyMode" type="button" class="indigo-control-active hover:bg-indigoHover w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-lg">
-            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-            <span>Modify</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Full Editable Entity Inspector Mode -->
-      <div id="nodeInspectorEditContent" class="hidden flex-1 overflow-y-auto p-4 space-y-4">
+      <div id="nodeInspectorContent" class="flex-1 overflow-y-auto p-4 space-y-4">
         <div class="relative rounded-2xl overflow-hidden border border-white/20 bg-indigoCard min-h-[130px] flex flex-col justify-end p-3.5">
           <div id="inspectorPreviewImgLayer" class="absolute inset-0 bg-cover bg-center pointer-events-none transition-opacity duration-150" style="opacity: 0;"></div>
           <div id="inspectorPreviewGradLayer" class="absolute inset-0 bg-gradient-to-t from-[#141742] via-[#141742]/80 to-[#1b1f54]/45 pointer-events-none transition-opacity duration-150"></div>
@@ -476,13 +427,11 @@
           </div>
         </div>
 
-        <div class="pt-2 border-t border-white/20 space-y-2">
-          <button id="btnFinishEditBottom" type="button" class="indigo-control-active hover:bg-indigoHover w-full py-2 rounded-xl text-xs font-bold">Done Editing</button>
+        <div class="pt-2 border-t border-white/20">
           <button id="btnDeleteEntity" type="button" class="indigo-control w-full py-2 rounded-xl text-xs font-semibold">Delete Entry</button>
         </div>
       </div>
 
-      <!-- Relationship Edge Inspector -->
       <div id="edgeInspectorContent" class="hidden flex-1 overflow-y-auto p-4 space-y-4">
         <div class="indigo-card rounded-xl p-3 text-center space-y-2">
           <div id="edgeSourceBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigoPanel border border-white/20 text-xs font-semibold text-white"></div>
@@ -697,17 +646,16 @@
       const ROOM_CODE = (urlParams.get('room') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
       const STORAGE_KEY = ROOM_CODE ? `dnd_yi_campaign_room_${ROOM_CODE}` : 'dnd_yi_campaign_v1';
 
-      // Layout & Spacious Box Constants
+      // Layout & Box Constants (Option 2A)
       const MAX_NAME_LENGTH = 24;
       const MAX_STATUS_LENGTH = 20;
       const MAX_NAME_PILL_WIDTH = 176;
       const MAX_STATUS_PILL_WIDTH = 140;
-      const BOX_PAD_X = 28;
-      const BOX_PAD_Y = 24;
-      const SPRING_REST_LENGTH = 330;
-      const SPRING_SLACK_BAND = 150;
+      const BOX_PAD_X = 16;
+      const BOX_PAD_Y = 14;
+      const SPRING_REST_LENGTH = 245;
 
-      // Adaptive D1 Sync Constants
+      // Adaptive D1 Sync Constants (Option 3A)
       const TOMBSTONE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
       const ACTIVE_POLL_MS = 5000;
       const IDLE_POLL_MS = 20000;
@@ -734,11 +682,11 @@
       }
 
       const CATEGORIES = {
-        person:  { label: 'People',   singular: 'Person',  color: '#ff3b7f', glow: 'rgba(255, 59, 127, 0.34)' },
-        place:   { label: 'Places',   singular: 'Place',   color: '#00d285', glow: 'rgba(0, 210, 133, 0.34)' },
-        mission: { label: 'Missions', singular: 'Mission', color: '#ffb703', glow: 'rgba(255, 183, 3, 0.34)' },
-        faction: { label: 'Factions', singular: 'Faction', color: '#9d4edd', glow: 'rgba(157, 78, 221, 0.34)' },
-        item:    { label: 'Items',    singular: 'Item',    color: '#00b4d8', glow: 'rgba(0, 180, 216, 0.34)' }
+        person:  { label: 'People',   singular: 'Person',  color: '#ff3b7f', rgb: '255, 59, 127', glow: 'rgba(255, 59, 127, 0.45)' },
+        place:   { label: 'Places',   singular: 'Place',   color: '#00d285', rgb: '0, 210, 133',  glow: 'rgba(0, 210, 133, 0.45)' },
+        mission: { label: 'Missions', singular: 'Mission', color: '#ffb703', rgb: '255, 183, 3',  glow: 'rgba(255, 183, 3, 0.45)' },
+        faction: { label: 'Factions', singular: 'Faction', color: '#9d4edd', rgb: '157, 78, 221', glow: 'rgba(157, 78, 221, 0.45)' },
+        item:    { label: 'Items',    singular: 'Item',    color: '#00b4d8', rgb: '0, 180, 216',  glow: 'rgba(0, 180, 216, 0.45)' }
       };
 
       const TONES = {
@@ -975,6 +923,7 @@
         };
       }
 
+      // Option 3A: Debounced single-PUT D1 writer (zero extra pre-write GET reads)
       function scheduleD1Sync(delayMs = DEBOUNCE_EDIT_MS) {
         if (!syncState.roomCode || syncState.isLocked) return;
         markUserActive();
@@ -1020,6 +969,7 @@
           if (result.data) {
             const serverData = typeof result.data === 'string' ? JSON.parse(result.data) : result.data;
             const { changedFromRemote } = applyRemoteCampaignData(serverData, result.revision, result.title, { silent: true });
+            // If server returned concurrent updates from another device that merged with local edits, persist merged result once
             if (changedFromRemote && !syncState.hasPendingPush) {
               syncState.hasPendingPush = true;
               clearTimeout(syncState.pushTimer);
@@ -1049,7 +999,6 @@
         }
 
         const prevPositions = new Map(state.nodes.map(n => [n.id, { x: n.x, y: n.y, vx: n.vx, vy: n.vy }]));
-        const prevEdgeAnchors = new Map(state.edges.map(e => [e.id, { _mx: e._mx, _my: e._my }]));
         const localSnapshot = buildSerializablePayload();
         const { data: merged, changedFromRemote } = mergeCampaignStates(localSnapshot, remoteData);
 
@@ -1079,14 +1028,7 @@
           computeNodeMetrics(n);
         });
 
-        merged.edges.forEach(e => {
-          computeEdgeMetrics(e);
-          const prevA = prevEdgeAnchors.get(e.id);
-          if (prevA && typeof prevA._mx === 'number') {
-            e._mx = prevA._mx;
-            e._my = prevA._my;
-          }
-        });
+        merged.edges.forEach(computeEdgeMetrics);
 
         if (isTypingInInspector && state.selectedEdgeId) {
           const mergedEdge = merged.edges.find(e => e.id === state.selectedEdgeId);
@@ -1107,19 +1049,15 @@
         if (!isTypingInInspector) {
           const validIds = new Set(state.nodes.map(n => n.id));
           if (state.selectedNodeId) {
-            validIds.has(state.selectedNodeId)
-              ? openNodeInspector(state.selectedNodeId, { preserveFocus: true, editMode: state.inspectorEditMode })
-              : closeInspector();
+            validIds.has(state.selectedNodeId) ? openNodeInspector(state.selectedNodeId, { preserveFocus: true }) : closeInspector();
           } else if (state.selectedEdgeId) {
-            state.edges.some(e => e.id === state.selectedEdgeId)
-              ? openEdgeInspector(state.selectedEdgeId, { preserveFocus: true })
-              : closeInspector();
+            state.edges.some(e => e.id === state.selectedEdgeId) ? openEdgeInspector(state.selectedEdgeId, { preserveFocus: true }) : closeInspector();
           }
         }
 
         if (changedFromRemote) {
           syncState.lastActivityAt = Date.now();
-          wakeSimulation();
+          wakeSimulation(0.35);
           if (!options.silent) showToast('Synced update from party');
         }
         return { changedFromRemote };
@@ -1170,6 +1108,7 @@
         }
       }
 
+      // Option 3A: Adaptive Poll Scheduler (5s active -> 20s idle -> 0 when hidden)
       function getAdaptivePollDelay() {
         return (Date.now() - syncState.lastActivityAt) > IDLE_THRESHOLD_MS ? IDLE_POLL_MS : ACTIVE_POLL_MS;
       }
@@ -1227,7 +1166,6 @@
         roleFilter: 'all',
         selectedNodeId: null,
         selectedEdgeId: null,
-        inspectorEditMode: false,
         hoveredNodeId: null,
         hoveredEdgeId: null,
         linkMode: false,
@@ -1237,9 +1175,8 @@
         mouseWorld: { x: 0, y: 0 },
         camera: { x: 0, y: 0, scale: 1 },
         cameraAnim: null,
-        lastActionAt: 0,
+        simEnergy: 0,
         isSimAwake: false,
-        edgesSettling: false,
         renderRequested: true,
         draggingNodeId: null,
         dragStartWorld: { x: 0, y: 0 },
@@ -1257,6 +1194,7 @@
         return measureCanvasCtx;
       }
 
+      // Option 1A + 2A: Cache text box metrics on mutation instead of per-frame
       function computeNodeMetrics(node) {
         if (!node) return null;
         const ctx = getMeasureContext();
@@ -1315,8 +1253,8 @@
         state.renderRequested = true;
       }
 
-      function wakeSimulation() {
-        state.lastActionAt = performance.now();
+      function wakeSimulation(energy = 0.65) {
+        state.simEnergy = Math.max(state.simEnergy, energy);
         state.isSimAwake = true;
         requestRender();
       }
@@ -1358,9 +1296,7 @@
           tone: validTones.includes(mappedTone) ? mappedTone : 'neutral',
           bidirectional: Boolean(raw.bidirectional),
           notes: raw.notes || '',
-          updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : Date.now(),
-          _mx: null,
-          _my: null
+          updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : Date.now()
         };
         computeEdgeMetrics(edge);
         return edge;
@@ -1449,14 +1385,13 @@
         overlay.classList.toggle('hidden', !(state.nodes.length === 0 && state.viewMode === 'web'));
       }
 
-      // Smooth proportional 2D bounding-box separation with generous spacing
+      // Option 2A: 2D Rectangular Bounding-Box Repulsion with Velocity Damping
       function resolveBoxCollisions() {
         const nodes = state.nodes;
         const count = nodes.length;
-        if (count < 2) return false;
-        let hasClash = false;
+        if (count < 2) return;
 
-        for (let pass = 0; pass < 3; pass++) {
+        for (let pass = 0; pass < 4; pass++) {
           for (let i = 0; i < count; i++) {
             const a = nodes[i];
             const boxA = getNodeBoxBounds(a);
@@ -1465,20 +1400,19 @@
               const boxB = getNodeBoxBounds(b);
 
               const overlapX = (boxA.halfW + boxB.halfW) - Math.abs(boxA.cx - boxB.cx);
-              if (overlapX <= 0.25) continue;
+              if (overlapX <= 0) continue;
 
               const overlapY = (boxA.halfH + boxB.halfH) - Math.abs(boxA.cy - boxB.cy);
-              if (overlapY <= 0.25) continue;
+              if (overlapY <= 0) continue;
 
-              hasClash = true;
               let pushX = 0;
               let pushY = 0;
               if (overlapX < overlapY) {
                 const dir = boxA.cx <= boxB.cx ? -1 : 1;
-                pushX = dir * (overlapX * 0.45);
+                pushX = dir * (overlapX * 0.5 + 1.5);
               } else {
                 const dir = boxA.cy <= boxB.cy ? -1 : 1;
-                pushY = dir * (overlapY * 0.45);
+                pushY = dir * (overlapY * 0.5 + 1.5);
               }
 
               const aDrag = state.draggingNodeId === a.id;
@@ -1487,133 +1421,112 @@
               if (aDrag && !bDrag) {
                 b.x -= pushX * 2;
                 b.y -= pushY * 2;
-                b.vx = b.vx * 0.55 - pushX * 0.16;
-                b.vy = b.vy * 0.55 - pushY * 0.16;
+                b.vx *= 0.4;
+                b.vy *= 0.4;
               } else if (bDrag && !aDrag) {
                 a.x += pushX * 2;
                 a.y += pushY * 2;
-                a.vx = a.vx * 0.55 + pushX * 0.16;
-                a.vy = a.vy * 0.55 + pushY * 0.16;
+                a.vx *= 0.4;
+                a.vy *= 0.4;
               } else if (!aDrag && !bDrag) {
                 a.x += pushX;
                 a.y += pushY;
                 b.x -= pushX;
                 b.y -= pushY;
-                a.vx = a.vx * 0.6 + pushX * 0.14;
-                a.vy = a.vy * 0.6 + pushY * 0.14;
-                b.vx = b.vx * 0.6 - pushX * 0.14;
-                b.vy = b.vy * 0.6 - pushY * 0.14;
+                if (pushX !== 0) { a.vx *= 0.35; b.vx *= 0.35; }
+                if (pushY !== 0) { a.vy *= 0.35; b.vy *= 0.35; }
               }
             }
           }
         }
-        return hasClash;
       }
 
-      // Spacious, anti-sticky physics with zero inter-group attraction and gradual idle coast-down
-      function stepForceLayout(now = performance.now()) {
+      // Option 1A: Settle-and-Sleep Force Layout (0% CPU when equilibrium reached)
+      function stepForceLayout() {
         const nodes = state.nodes;
         if (nodes.length === 0) {
           state.isSimAwake = false;
+          state.simEnergy = 0;
           return;
         }
 
-        if (state.draggingNodeId) {
-          state.lastActionAt = now;
-        }
+        let sumX = 0, sumY = 0;
+        for (let i = 0; i < nodes.length; i++) { sumX += nodes[i].x; sumY += nodes[i].y; }
+        const centerX = sumX / nodes.length;
+        const centerY = sumY / nodes.length;
 
-        const hasClash = resolveBoxCollisions();
-        if (hasClash) {
-          state.lastActionAt = Math.max(state.lastActionAt, now - 350);
-        }
-
-        const noActionMs = Math.max(0, now - state.lastActionAt);
-        const idleProgress = Math.min(1, Math.max(0, (noActionMs - 450) / 2750));
-        const activityEnvelope = Math.pow(1 - idleProgress, 1.8);
-
-        if (activityEnvelope > 0.01) {
-          for (let i = 0; i < nodes.length; i++) {
-            const a = nodes[i];
-            const mA = a._metrics || computeNodeMetrics(a);
-            for (let j = i + 1; j < nodes.length; j++) {
-              const b = nodes[j];
-              const mB = b._metrics || computeNodeMetrics(b);
-              let dx = b.x - a.x;
-              let dy = b.y - a.y;
-              let distSq = dx * dx + dy * dy;
-              if (distSq < 1) {
-                dx = Math.cos(i + j + 0.5) * 6;
-                dy = Math.sin(i + j + 0.5) * 6;
-                distSq = dx * dx + dy * dy;
-              }
-              const dist = Math.sqrt(distSq);
-              const reach = Math.max(440, mA.halfW + mB.halfW + 130);
-              if (dist < reach) {
-                const force = Math.min(12, 24000 / distSq) * activityEnvelope;
-                const fx = (dx / dist) * force;
-                const fy = (dy / dist) * force;
-                a.vx -= fx; a.vy -= fy;
-                b.vx += fx; b.vy += fy;
-              }
+        // Pairwise soft repulsion for breathing room
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            let dx = b.x - a.x;
+            let dy = b.y - a.y;
+            let distSq = dx * dx + dy * dy;
+            if (distSq < 1) {
+              dx = Math.cos(i + j + 0.5) * 6;
+              dy = Math.sin(i + j + 0.5) * 6;
+              distSq = dx * dx + dy * dy;
+            }
+            const dist = Math.sqrt(distSq);
+            if (dist < 360) {
+              const force = Math.min(14, 18000 / distSq);
+              const fx = (dx / dist) * force;
+              const fy = (dy / dist) * force;
+              a.vx -= fx; a.vy -= fy;
+              b.vx += fx; b.vy += fy;
             }
           }
-
-          const nodeMap = new Map(nodes.map(n => [n.id, n]));
-          state.edges.forEach(edge => {
-            const s = nodeMap.get(edge.source);
-            const t = nodeMap.get(edge.target);
-            if (!s || !t) return;
-            const mS = s._metrics || computeNodeMetrics(s);
-            const mT = t._metrics || computeNodeMetrics(t);
-            const dx = t.x - s.x;
-            const dy = t.y - s.y;
-            const dist = Math.max(1, Math.sqrt(dx * dx + dy * dy));
-            const extraSpan = ((edge._labelW || 60) > 100) ? 35 : 0;
-            const minSpan = Math.max(SPRING_REST_LENGTH + extraSpan, mS.halfW + mT.halfW + 95);
-            const maxSpan = minSpan + SPRING_SLACK_BAND;
-
-            let diff = 0;
-            let stiffness = 0;
-            if (dist < minSpan) {
-              diff = dist - minSpan;
-              stiffness = 0.014;
-            } else if (dist > maxSpan) {
-              diff = dist - maxSpan;
-              stiffness = 0.0055;
-            }
-
-            if (diff !== 0) {
-              const fx = (dx / dist) * diff * stiffness * activityEnvelope;
-              const fy = (dy / dist) * diff * stiffness * activityEnvelope;
-              s.vx += fx; s.vy += fy;
-              t.vx -= fx; t.vy -= fy;
-            }
-          });
         }
 
-        const baseDamping = 0.86 - idleProgress * 0.30;
-        let maxSpeed = 0;
+        // Longer springs (Option 2A) so stacked pills + edge label fit without clashing
+        const nodeMap = new Map(nodes.map(n => [n.id, n]));
+        state.edges.forEach(edge => {
+          const s = nodeMap.get(edge.source);
+          const t = nodeMap.get(edge.target);
+          if (!s || !t) return;
+          const dx = t.x - s.x;
+          const dy = t.y - s.y;
+          const dist = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+          const extraSpan = ((edge._labelW || 60) > 100) ? 30 : 0;
+          const restLen = SPRING_REST_LENGTH + extraSpan;
+          const diff = dist - restLen;
+          const fx = (dx / dist) * diff * 0.015;
+          const fy = (dy / dist) * diff * 0.015;
+          s.vx += fx; s.vy += fy;
+          t.vx -= fx; t.vy -= fy;
+        });
 
+        let maxSpeed = 0;
         nodes.forEach(n => {
           if (n.id === state.draggingNodeId) {
             n.vx = 0;
             n.vy = 0;
             return;
           }
-          const nodeDamp = n.pinned ? Math.min(baseDamping, 0.56) : baseDamping;
-          n.vx *= nodeDamp;
-          n.vy *= nodeDamp;
+          if (n.pinned) {
+            n.vx *= 0.5;
+            n.vy *= 0.5;
+          } else {
+            const pullX = (centerX - n.x) * 0.0014;
+            const pullY = (centerY - n.y) * 0.0014;
+            n.vx = (n.vx + pullX) * 0.72;
+            n.vy = (n.vy + pullY) * 0.72;
+          }
           n.x += n.vx;
           n.y += n.vy;
           const speed = Math.hypot(n.vx, n.vy);
           if (speed > maxSpeed) maxSpeed = speed;
         });
 
-        const stillClashing = resolveBoxCollisions();
+        resolveBoxCollisions();
 
-        if (!state.draggingNodeId && !stillClashing && idleProgress >= 0.92 && maxSpeed < 0.035) {
+        state.simEnergy *= 0.94;
+        if (!state.draggingNodeId && maxSpeed < 0.08 && state.simEnergy < 0.02) {
           nodes.forEach(n => { n.vx = 0; n.vy = 0; });
+          state.simEnergy = 0;
           state.isSimAwake = false;
+          // Persist settled layout locally without burning D1 writes
           saveToStorage({ sync: false });
         }
       }
@@ -1675,6 +1588,26 @@
         else animateCameraTo(targetX, targetY, scale, 300);
       }
 
+      function tidyAndUntangleLayout() {
+        if (state.nodes.length === 0) return;
+        const count = state.nodes.length;
+        const radius = Math.max(190, count * 38);
+        state.nodes.forEach((n, idx) => {
+          n.pinned = false;
+          const angle = (idx / count) * Math.PI * 2;
+          n.x = Math.cos(angle) * radius;
+          n.y = Math.sin(angle) * radius;
+          n.vx = 0;
+          n.vy = 0;
+          touchNode(n);
+        });
+        wakeSimulation(1.0);
+        for (let i = 0; i < 45; i++) stepForceLayout();
+        fitAndRecenterCamera(false);
+        saveToStorage({ sync: true, delayMs: DEBOUNCE_EDIT_MS });
+        showToast('Web layout untangled');
+      }
+
       function screenToWorld(clientX, clientY) {
         const rect = canvas.getBoundingClientRect();
         return {
@@ -1721,7 +1654,7 @@
         ctx.restore();
       }
 
-      // Twitch-free edge label layout with smooth temporal damping
+      // Option 2A: Route edge label pills clear of node bounding boxes & sibling labels
       function buildEdgeLabelLayouts(edges, nodeMap) {
         const layouts = new Map();
         const boxes = [];
@@ -1745,12 +1678,9 @@
           const nx = -dy / dist, ny = dx / dist;
           const spreadOffset = countInGroup > 1 ? (idxInGroup - (countInGroup - 1) / 2) * 38 * (edge.source < edge.target ? 1 : -1) : 0;
           const item = {
-            edge,
             edgeId: edge.id,
             mx: (s.x + t.x) * 0.5 + nx * spreadOffset,
             my: (s.y + t.y) * 0.5 + ny * spreadOffset,
-            nx,
-            ny,
             w: edge._labelW || computeEdgeMetrics(edge),
             h: 20
           };
@@ -1759,7 +1689,7 @@
         });
 
         const nodeObstacles = Array.from(nodeMap.values()).map(getNodeBoxBounds);
-        for (let iter = 0; iter < 6; iter++) {
+        for (let iter = 0; iter < 5; iter++) {
           for (let i = 0; i < boxes.length; i++) {
             const box = boxes[i];
             for (let j = i + 1; j < boxes.length; j++) {
@@ -1767,60 +1697,21 @@
               const ox = (box.w * 0.5 + b.w * 0.5 + 10) - Math.abs(box.mx - b.mx);
               const oy = (box.h * 0.5 + b.h * 0.5 + 8) - Math.abs(box.my - b.my);
               if (ox > 0 && oy > 0) {
-                if (ox < oy) {
-                  const d = box.mx <= b.mx ? -1 : 1;
-                  box.mx += d * ox * 0.25;
-                  b.mx -= d * ox * 0.25;
-                } else {
-                  const d = box.my <= b.my ? -1 : 1;
-                  box.my += d * oy * 0.25;
-                  b.my -= d * oy * 0.25;
-                }
+                if (ox < oy) { const d = box.mx <= b.mx ? -1 : 1; box.mx += d * (ox * 0.5 + 1); b.mx -= d * (ox * 0.5 + 1); }
+                else { const d = box.my <= b.my ? -1 : 1; box.my += d * (oy * 0.5 + 1); b.my -= d * (oy * 0.5 + 1); }
               }
             }
             for (let k = 0; k < nodeObstacles.length; k++) {
               const ob = nodeObstacles[k];
-              const spanX = box.w * 0.5 + ob.halfW + 10;
-              const spanY = box.h * 0.5 + ob.halfH + 10;
-              const ox = spanX - Math.abs(box.mx - ob.cx);
-              const oy = spanY - Math.abs(box.my - ob.cy);
+              const ox = (box.w * 0.5 + ob.halfW + 12) - Math.abs(box.mx - ob.cx);
+              const oy = (box.h * 0.5 + ob.halfH + 12) - Math.abs(box.my - ob.cy);
               if (ox > 0 && oy > 0) {
-                const penX = ox / spanX;
-                const penY = oy / spanY;
-                if (penX < penY) {
-                  const d = box.mx <= ob.cx ? -1 : 1;
-                  box.mx += d * ox * 0.45;
-                } else {
-                  const d = box.my <= ob.cy ? -1 : 1;
-                  box.my += d * oy * 0.45;
-                }
+                if (ox < oy) box.mx += (box.mx <= ob.cx ? -1 : 1) * (ox + 2);
+                else box.my += (box.my <= ob.cy ? -1 : 1) * (oy + 2);
               }
             }
           }
         }
-
-        let anySettling = false;
-        boxes.forEach(item => {
-          const e = item.edge;
-          if (typeof e._mx !== 'number' || typeof e._my !== 'number') {
-            e._mx = item.mx;
-            e._my = item.my;
-          } else {
-            const diffX = item.mx - e._mx;
-            const diffY = item.my - e._my;
-            if (Math.hypot(diffX, diffY) < 0.15) {
-              e._mx = item.mx;
-              e._my = item.my;
-            } else {
-              e._mx += diffX * 0.26;
-              e._my += diffY * 0.26;
-              anySettling = true;
-            }
-          }
-          item.mx = e._mx;
-          item.my = e._my;
-        });
-        state.edgesSettling = anySettling;
         return layouts;
       }
 
@@ -1872,7 +1763,7 @@
           const my = layout ? layout.my : (s.y + t.y) * 0.5;
           const cx = 2 * mx - 0.5 * (s.x + t.x);
           const cy = 2 * my - 0.5 * (s.y + t.y);
-          const isCurved = Math.hypot(mx - (s.x + t.x) * 0.5, my - (s.y + t.y) * 0.5) > 0.6;
+          const isCurved = Math.hypot(mx - (s.x + t.x) * 0.5, my - (s.y + t.y) * 0.5) > 2;
 
           const isSelected = state.selectedEdgeId === edge.id;
           const isHovered = state.hoveredEdgeId === edge.id;
@@ -1895,7 +1786,8 @@
 
           ctx.strokeStyle = isSelected ? '#ffffff' : grad;
           ctx.lineWidth = isSelected || isHovered ? 3.2 : (isFocusRelated ? 2.6 : 2);
-          ctx.setLineDash(tone.dashed ? [6, 6] : []);
+          if (tone.dashed) { ctx.setLineDash([6, 6]); ctx.lineDashOffset = -timeSec * 14; }
+          else ctx.setLineDash([]);
 
           ctx.beginPath();
           ctx.moveTo(s.x, s.y);
@@ -1969,26 +1861,38 @@
           const isHovered = state.hoveredNodeId === node.id;
           const isLinkSource = state.linkMode && state.linkSourceId === node.id;
           const isPlayer = node.category === 'person' && node.role === 'player';
+          const isHighlighted = isSelected || isHovered || isLinkSource;
 
           const isFilterDimmed = hasActiveFilter && !matchingIds.has(node.id);
           const isFocusDimmed = state.selectedNodeId && !focusNodeIds.has(node.id);
           ctx.save();
           ctx.globalAlpha = (isFilterDimmed || isFocusDimmed) ? 0.22 : 1;
 
-          const auraRadius = isPlayer ? 33 : 29;
-          const auraGrad = ctx.createRadialGradient(node.x, node.y, 12, node.x, node.y, auraRadius + 10);
-          auraGrad.addColorStop(0, isPlayer ? 'rgba(255, 209, 102, 0.35)' : cat.glow);
-          auraGrad.addColorStop(1, 'rgba(11, 13, 43, 0)');
+          // Radial glow radiating from the node's own category colour
+          const glowRadius = isHighlighted ? 68 : 56;
+          const auraGrad = ctx.createRadialGradient(node.x, node.y, 18, node.x, node.y, glowRadius);
+          auraGrad.addColorStop(0, `rgba(${cat.rgb}, ${isHighlighted ? 0.72 : 0.56})`);
+          auraGrad.addColorStop(0.4, `rgba(${cat.rgb}, ${isHighlighted ? 0.34 : 0.24})`);
+          auraGrad.addColorStop(0.75, `rgba(${cat.rgb}, ${isHighlighted ? 0.11 : 0.07})`);
+          auraGrad.addColorStop(1, `rgba(${cat.rgb}, 0)`);
           ctx.fillStyle = auraGrad;
-          ctx.beginPath(); ctx.arc(node.x, node.y, auraRadius + 10, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, glowRadius, 0, Math.PI * 2);
+          ctx.fill();
 
           if (isPlayer) {
             ctx.beginPath(); ctx.arc(node.x, node.y, 27.5, 0, Math.PI * 2);
             ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2.6; ctx.stroke();
           }
 
+          ctx.save();
+          ctx.shadowColor = cat.color;
+          ctx.shadowBlur = isHighlighted ? 22 : 14;
           ctx.beginPath(); ctx.arc(node.x, node.y, 23, 0, Math.PI * 2);
           ctx.fillStyle = cat.color; ctx.fill();
+          ctx.restore();
+
+          ctx.beginPath(); ctx.arc(node.x, node.y, 23, 0, Math.PI * 2);
           ctx.lineWidth = isSelected || isLinkSource ? 3 : (isHovered ? 2.4 : 1.5);
           ctx.strokeStyle = isSelected || isLinkSource || isHovered ? '#ffffff' : 'rgba(255, 255, 255, 0.72)';
           ctx.stroke();
@@ -2077,13 +1981,7 @@
         if (!grid) return;
 
         if (headerBar) headerBar.classList.toggle('hidden', state.nodes.length > 0);
-        // Players always on top, sorted alphabetically A–Z
-        const filtered = state.nodes.filter(nodeMatchesFilters).sort((a, b) => {
-          const aIsPlayer = a.category === 'person' && a.role === 'player';
-          const bIsPlayer = b.category === 'person' && b.role === 'player';
-          if (aIsPlayer !== bIsPlayer) return aIsPlayer ? -1 : 1;
-          return (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' });
-        });
+        const filtered = state.nodes.filter(nodeMatchesFilters);
         if (countLabel) countLabel.textContent = `Showing ${filtered.length} of ${state.nodes.length} entries`;
 
         if (filtered.length === 0) {
@@ -2200,116 +2098,6 @@
         });
       }
 
-      // Read-only Entity Details View updater
-      function updateNodeReadOnlyView(node) {
-        const cat = CATEGORIES[node.category] || CATEGORIES.person;
-        const isPlayer = node.category === 'person' && node.role === 'player';
-        const opacity = typeof node.bgOpacity === 'number' ? node.bgOpacity : 0.35;
-
-        document.getElementById('inspectorCatDot').style.backgroundColor = cat.color;
-        document.getElementById('viewCatDot').style.backgroundColor = cat.color;
-        document.getElementById('viewCatText').textContent = cat.label;
-        document.getElementById('viewEntityName').textContent = node.name || 'Unnamed Entry';
-
-        const statusPill = document.getElementById('viewStatusPill');
-        if (node.status) {
-          statusPill.textContent = node.status;
-          statusPill.classList.remove('hidden');
-        } else {
-          statusPill.classList.add('hidden');
-        }
-
-        const headerRoleBadge = document.getElementById('inspectorHeaderRoleBadge');
-        const viewRolePill = document.getElementById('viewRolePill');
-        if (node.category === 'person') {
-          const text = isPlayer ? 'PLAYER' : 'NPC';
-          headerRoleBadge.textContent = text;
-          headerRoleBadge.classList.remove('hidden');
-          viewRolePill.textContent = text;
-          viewRolePill.classList.remove('hidden');
-        } else {
-          headerRoleBadge.classList.add('hidden');
-          viewRolePill.classList.add('hidden');
-        }
-
-        const imgLayer = document.getElementById('viewPreviewImgLayer');
-        const gradLayer = document.getElementById('viewPreviewGradLayer');
-        if (node.bgImage) {
-          imgLayer.style.backgroundImage = `url('${node.bgImage.replace(/'/g, "\\'")}')`;
-          imgLayer.style.opacity = String(opacity);
-          gradLayer.style.opacity = String(Math.max(0.15, 0.95 - opacity * 0.78));
-        } else {
-          imgLayer.style.backgroundImage = 'none';
-          imgLayer.style.opacity = '0';
-          gradLayer.style.opacity = '1';
-        }
-
-        const tagsRow = document.getElementById('viewTagsRow');
-        const tags = Array.isArray(node.tags) ? node.tags.filter(Boolean) : [];
-        if (tags.length > 0) {
-          tagsRow.innerHTML = tags.map(tag =>
-            `<span class="px-2 py-0.5 rounded-md bg-indigoPanel/95 border border-white/20 text-[10px] font-semibold text-white">#${escapeHtml(tag)}</span>`
-          ).join('');
-          tagsRow.classList.remove('hidden');
-        } else {
-          tagsRow.innerHTML = '';
-          tagsRow.classList.add('hidden');
-        }
-
-        const notesEl = document.getElementById('viewNotesText');
-        if (node.notes && node.notes.trim()) {
-          notesEl.textContent = node.notes;
-          notesEl.className = 'text-xs leading-relaxed text-white/95 whitespace-pre-wrap break-words';
-        } else {
-          notesEl.textContent = 'No notes recorded yet.';
-          notesEl.className = 'text-xs leading-relaxed text-white/55 italic';
-        }
-
-        renderReadOnlyConnections(node.id);
-      }
-
-      function renderReadOnlyConnections(nodeId) {
-        const listEl = document.getElementById('viewConnList');
-        const countEl = document.getElementById('viewConnCount');
-        const relatedEdges = state.edges.filter(e => e.source === nodeId || e.target === nodeId);
-        countEl.textContent = String(relatedEdges.length);
-        const nodeMap = new Map(state.nodes.map(n => [n.id, n]));
-
-        if (relatedEdges.length === 0) {
-          listEl.innerHTML = `<div class="text-xs text-white/65 bg-indigoCard/60 rounded-xl px-3 py-2.5 border border-white/15">No connections recorded.</div>`;
-          return;
-        }
-
-        listEl.innerHTML = relatedEdges.map(edge => {
-          const isOutgoing = edge.source === nodeId;
-          const other = nodeMap.get(isOutgoing ? edge.target : edge.source);
-          if (!other) return '';
-          const otherCat = CATEGORIES[other.category] || CATEGORIES.person;
-          const tone = TONES[edge.tone] || TONES.neutral;
-          return `
-            <button type="button" data-view-jump-id="${escapeAttr(other.id)}" class="view-jump-node-btn w-full indigo-card hover:bg-indigoHover rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-left transition">
-              <div class="flex items-center gap-2 min-w-0 flex-1">
-                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${otherCat.color};"></span>
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-white truncate">${escapeHtml(other.name)}</div>
-                  <div class="text-[11px] text-white/80 flex items-center gap-1 truncate">
-                    <span>${edge.bidirectional ? '↔' : (isOutgoing ? '→' : '←')}</span>
-                    <span class="font-semibold" style="color: ${tone.stroke};">${escapeHtml(edge.label)}</span>
-                  </div>
-                </div>
-              </div>
-              <span class="text-[11px] text-white/50 shrink-0">›</span>
-            </button>`;
-        }).join('');
-
-        listEl.querySelectorAll('.view-jump-node-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const tid = btn.getAttribute('data-view-jump-id');
-            if (tid) openNodeInspector(tid);
-          });
-        });
-      }
-
       function updateInspectorPreviewCard(node) {
         const cat = CATEGORIES[node.category] || CATEGORIES.person;
         const isPlayer = node.category === 'person' && node.role === 'player';
@@ -2413,7 +2201,6 @@
               state.edges = state.edges.filter(e => e.id !== eid);
               saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
               renderInspectorConnections(nodeId);
-              renderReadOnlyConnections(nodeId);
               showToast('Connection removed');
             });
           });
@@ -2427,7 +2214,26 @@
         if (prevVal && otherNodes.some(n => n.id === prevVal)) targetSelect.value = prevVal;
       }
 
-      function populateNodeEditFields(node, preserveCardUrlRow = false) {
+      function openNodeInspector(nodeId, options = { preserveFocus: false }) {
+        const node = state.nodes.find(n => n.id === nodeId);
+        if (!node) return;
+        const wasAlreadyOpen = state.selectedNodeId === node.id && !document.getElementById('inspectorDrawer').classList.contains('hidden');
+        state.selectedNodeId = node.id;
+        state.selectedEdgeId = null;
+        requestRender();
+
+        const drawer = document.getElementById('inspectorDrawer');
+        document.getElementById('inspectorHeaderLabel').textContent = 'Entity Inspector';
+        document.getElementById('nodeInspectorContent').classList.remove('hidden');
+        document.getElementById('edgeInspectorContent').classList.add('hidden');
+        drawer.classList.remove('hidden');
+
+        if (!wasAlreadyOpen && !options.preserveFocus) {
+          drawer.style.pointerEvents = 'none';
+          clearTimeout(drawer._touchGuardTimer);
+          drawer._touchGuardTimer = setTimeout(() => { drawer.style.pointerEvents = ''; }, 240);
+        }
+
         document.getElementById('inspNameInput').value = (node.name || '').slice(0, MAX_NAME_LENGTH);
         document.getElementById('inspNameCount').textContent = `${document.getElementById('inspNameInput').value.length} / ${MAX_NAME_LENGTH}`;
         document.getElementById('inspCategorySelect').value = node.category;
@@ -2440,75 +2246,14 @@
         if (node.category === 'person') {
           roleSection.classList.remove('hidden');
           updateInspectorRoleButtons(node.role || 'npc');
-        } else {
-          roleSection.classList.add('hidden');
-        }
+        } else roleSection.classList.add('hidden');
 
-        if (!preserveCardUrlRow) {
+        if (!options.preserveFocus) {
           document.getElementById('cardBgUrlRow').classList.add('hidden');
         }
         document.getElementById('cardBgUrlInput').value = node.bgImage && !node.bgImage.startsWith('data:') ? node.bgImage : '';
         updateInspectorPreviewCard(node);
         renderInspectorConnections(node.id);
-      }
-
-      function setNodeInspectorEditMode(isEdit) {
-        const node = state.nodes.find(n => n.id === state.selectedNodeId);
-        if (!node) return;
-        state.inspectorEditMode = Boolean(isEdit);
-
-        const viewEl = document.getElementById('nodeInspectorViewContent');
-        const editEl = document.getElementById('nodeInspectorEditContent');
-        const doneBtn = document.getElementById('btnDoneModify');
-        const headerLabel = document.getElementById('inspectorHeaderLabel');
-
-        if (state.inspectorEditMode) {
-          headerLabel.textContent = 'Entity Inspector';
-          viewEl.classList.add('hidden');
-          editEl.classList.remove('hidden');
-          doneBtn.classList.remove('hidden');
-          populateNodeEditFields(node, false);
-        } else {
-          headerLabel.textContent = 'Entity Details';
-          editEl.classList.add('hidden');
-          viewEl.classList.remove('hidden');
-          doneBtn.classList.add('hidden');
-          updateNodeReadOnlyView(node);
-        }
-      }
-
-      function openNodeInspector(nodeId, options = { preserveFocus: false, editMode: false }) {
-        const node = state.nodes.find(n => n.id === nodeId);
-        if (!node) return;
-        const wasAlreadyOpen = state.selectedNodeId === node.id && !document.getElementById('inspectorDrawer').classList.contains('hidden');
-        state.selectedNodeId = node.id;
-        state.selectedEdgeId = null;
-        state.inspectorEditMode = Boolean(options.editMode);
-        requestRender();
-
-        const drawer = document.getElementById('inspectorDrawer');
-        document.getElementById('edgeInspectorContent').classList.add('hidden');
-        drawer.classList.remove('hidden');
-
-        if (!wasAlreadyOpen && !options.preserveFocus) {
-          drawer.style.pointerEvents = 'none';
-          clearTimeout(drawer._touchGuardTimer);
-          drawer._touchGuardTimer = setTimeout(() => { drawer.style.pointerEvents = ''; }, 240);
-        }
-
-        if (state.inspectorEditMode) {
-          document.getElementById('inspectorHeaderLabel').textContent = 'Entity Inspector';
-          document.getElementById('nodeInspectorViewContent').classList.add('hidden');
-          document.getElementById('nodeInspectorEditContent').classList.remove('hidden');
-          document.getElementById('btnDoneModify').classList.remove('hidden');
-          populateNodeEditFields(node, Boolean(options.preserveFocus));
-        } else {
-          document.getElementById('inspectorHeaderLabel').textContent = 'Entity Details';
-          document.getElementById('nodeInspectorEditContent').classList.add('hidden');
-          document.getElementById('nodeInspectorViewContent').classList.remove('hidden');
-          document.getElementById('btnDoneModify').classList.add('hidden');
-          updateNodeReadOnlyView(node);
-        }
       }
 
       function openEdgeInspector(edgeId, options = { preserveFocus: false }) {
@@ -2517,15 +2262,12 @@
         const wasAlreadyOpen = state.selectedEdgeId === edge.id && !document.getElementById('inspectorDrawer').classList.contains('hidden');
         state.selectedEdgeId = edge.id;
         state.selectedNodeId = null;
-        state.inspectorEditMode = false;
         requestRender();
 
         const drawer = document.getElementById('inspectorDrawer');
         document.getElementById('inspectorHeaderLabel').textContent = 'Relationship Inspector';
         document.getElementById('inspectorHeaderRoleBadge').classList.add('hidden');
-        document.getElementById('btnDoneModify').classList.add('hidden');
-        document.getElementById('nodeInspectorViewContent').classList.add('hidden');
-        document.getElementById('nodeInspectorEditContent').classList.add('hidden');
+        document.getElementById('nodeInspectorContent').classList.add('hidden');
         document.getElementById('edgeInspectorContent').classList.remove('hidden');
         drawer.classList.remove('hidden');
 
@@ -2564,7 +2306,6 @@
       function closeInspector() {
         state.selectedNodeId = null;
         state.selectedEdgeId = null;
-        state.inspectorEditMode = false;
         document.getElementById('inspectorDrawer').classList.add('hidden');
         requestRender();
       }
@@ -2759,6 +2500,7 @@
         document.getElementById('btnZoomIn').addEventListener('click', () => zoomCameraBy(1.24));
         document.getElementById('btnZoomOut').addEventListener('click', () => zoomCameraBy(0.8));
         document.getElementById('btnZoomFit').addEventListener('click', () => fitAndRecenterCamera(false));
+        document.getElementById('btnTidyLayout').addEventListener('click', tidyAndUntangleLayout);
 
         const openNewEntryModal = () => {
           document.getElementById('newEntryForm').reset();
@@ -2803,16 +2545,16 @@
           const rect = canvas.getBoundingClientRect();
           const created = sanitizeNode({
             name, category, role: category === 'person' ? state.newModalRole : undefined, status, tags, notes,
-            x: (rect.width * 0.5 - state.camera.x) / state.camera.scale + (Math.random() - 0.5) * 110,
-            y: (rect.height * 0.5 - state.camera.y) / state.camera.scale + (Math.random() - 0.5) * 110,
+            x: (rect.width * 0.5 - state.camera.x) / state.camera.scale + (Math.random() - 0.5) * 90,
+            y: (rect.height * 0.5 - state.camera.y) / state.camera.scale + (Math.random() - 0.5) * 90,
             updatedAt: Date.now()
           });
 
           state.nodes.push(created);
-          wakeSimulation();
+          wakeSimulation(0.85);
           saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
           document.getElementById('newEntryModal').classList.add('hidden');
-          openNodeInspector(created.id, { editMode: false });
+          openNodeInspector(created.id);
           showToast(`Added "${created.name}"`);
         });
 
@@ -2849,14 +2591,11 @@
             tone,
             updatedAt: Date.now()
           }));
-          wakeSimulation();
+          wakeSimulation(0.65);
           saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
           document.getElementById('linkModal').classList.add('hidden');
           exitLinkMode();
-          if (state.selectedNodeId) {
-            renderInspectorConnections(state.selectedNodeId);
-            renderReadOnlyConnections(state.selectedNodeId);
-          }
+          if (state.selectedNodeId) renderInspectorConnections(state.selectedNodeId);
           showToast('Relationship forged');
         });
 
@@ -2891,7 +2630,7 @@
               state.nodes.forEach(n => { delete state.deleted[n.id]; });
               state.edges.forEach(ed => { delete state.deleted[ed.id]; });
               closeInspector();
-              wakeSimulation();
+              wakeSimulation(0.8);
               saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
               fitAndRecenterCamera(false);
               showToast(`Imported ${state.nodes.length} entries`);
@@ -2902,9 +2641,6 @@
         });
 
         document.getElementById('btnCloseInspector').addEventListener('click', closeInspector);
-        document.getElementById('btnEnterModifyMode').addEventListener('click', () => setNodeInspectorEditMode(true));
-        document.getElementById('btnDoneModify').addEventListener('click', () => setNodeInspectorEditMode(false));
-        document.getElementById('btnFinishEditBottom').addEventListener('click', () => setNodeInspectorEditMode(false));
 
         document.getElementById('inspNameInput').addEventListener('input', (e) => {
           const node = state.nodes.find(n => n.id === state.selectedNodeId);
@@ -2915,7 +2651,7 @@
           computeNodeMetrics(node);
           touchNode(node);
           updateInspectorPreviewCard(node);
-          wakeSimulation();
+          wakeSimulation(0.25);
           saveToStorage({ sync: true, delayMs: DEBOUNCE_EDIT_MS });
         });
 
@@ -2929,7 +2665,7 @@
           computeNodeMetrics(node);
           touchNode(node);
           updateInspectorPreviewCard(node);
-          wakeSimulation();
+          wakeSimulation(0.25);
           saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
         });
 
@@ -2941,7 +2677,6 @@
           touchNode(node);
           updateInspectorRoleButtons('npc');
           updateInspectorPreviewCard(node);
-          wakeSimulation();
           saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
         });
 
@@ -2953,7 +2688,6 @@
           touchNode(node);
           updateInspectorRoleButtons('player');
           updateInspectorPreviewCard(node);
-          wakeSimulation();
           saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
         });
 
@@ -2966,7 +2700,7 @@
           computeNodeMetrics(node);
           touchNode(node);
           updateInspectorPreviewCard(node);
-          wakeSimulation();
+          wakeSimulation(0.25);
           saveToStorage({ sync: true, delayMs: DEBOUNCE_EDIT_MS });
         });
 
@@ -3068,8 +2802,8 @@
               name: newName,
               category: newCat,
               role: newCat === 'person' ? document.getElementById('quickNewRoleSelect').value : undefined,
-              x: srcNode.x + Math.cos(angle) * (SPRING_REST_LENGTH + 40),
-              y: srcNode.y + Math.sin(angle) * (SPRING_REST_LENGTH + 40),
+              x: srcNode.x + Math.cos(angle) * SPRING_REST_LENGTH,
+              y: srcNode.y + Math.sin(angle) * SPRING_REST_LENGTH,
               updatedAt: Date.now()
             });
             state.nodes.push(created);
@@ -3085,10 +2819,9 @@
             updatedAt: Date.now()
           }));
           document.getElementById('quickLinkLabelInput').value = '';
-          wakeSimulation();
+          wakeSimulation(0.75);
           saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
           renderInspectorConnections(srcNode.id);
-          renderReadOnlyConnections(srcNode.id);
           showToast('Quick link added');
         });
 
@@ -3216,7 +2949,7 @@
               node.x = world.x;
               node.y = world.y;
               node.pinned = true;
-              wakeSimulation();
+              wakeSimulation(0.35);
             }
             return;
           }
@@ -3251,13 +2984,13 @@
           if (wasDraggingNode && state.pointerMoved) {
             const movedNode = state.nodes.find(n => n.id === draggedId);
             if (movedNode) touchNode(movedNode);
-            wakeSimulation();
+            wakeSimulation(0.3);
             saveToStorage({ sync: true, delayMs: DEBOUNCE_EDIT_MS });
             return;
           }
           if (!state.pointerMoved && !state.linkMode) {
             const world = screenToWorld(e.clientX, e.clientY);
-            if (draggedId) { openNodeInspector(draggedId, { editMode: false }); return; }
+            if (draggedId) { openNodeInspector(draggedId); return; }
             const hitEdgeId = hitTestEdge(world.x, world.y);
             if (hitEdgeId) { openEdgeInspector(hitEdgeId); return; }
             closeInspector();
@@ -3320,9 +3053,9 @@
       }
 
       function hasActiveVisualAnimation() {
-        if (state.isSimAwake || state.edgesSettling || state.cameraAnim || state.draggingNodeId || state.isPanning || state.linkMode) return true;
+        if (state.isSimAwake || state.cameraAnim || state.draggingNodeId || state.isPanning || state.linkMode) return true;
         if (state.selectedNodeId || state.selectedEdgeId || state.hoveredEdgeId) return true;
-        return false;
+        return state.edges.some(e => e.tone === 'secret');
       }
 
       function mainLoop(now) {
@@ -3332,7 +3065,7 @@
         }
         if (state.viewMode === 'web') {
           if (state.isSimAwake) {
-            stepForceLayout(now);
+            stepForceLayout();
             state.renderRequested = true;
           }
           if (state.renderRequested || hasActiveVisualAnimation()) {
@@ -3356,7 +3089,7 @@
           await pullLatestFromD1({ silent: true, forceFull: true });
           startCollaboratorPolling();
         }
-        wakeSimulation();
+        wakeSimulation(0.5);
         fitAndRecenterCamera(true);
         requestAnimationFrame(mainLoop);
       }
