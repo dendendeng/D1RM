@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="color-scheme" content="dark" />
   <title data-i18n="meta.mapperTitle">D壹 - Campaign Relationship Mapper</title>
-  <script src="i18n.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <script src="i18n.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -123,7 +123,7 @@
 
   <header class="indigo-panel border-t-0 border-x-0 px-2.5 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-x-1.5 gap-y-2 z-30 shrink-0">
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 order-1">
-      <a href="index.html" data-i18n-title="mapper.homeTitle" class="d20-emblem-wrap shrink-0 flex items-center justify-center" title="Back to Home (Create / Join Rooms)">
+      <a href="index.html" class="d20-emblem-wrap shrink-0 flex items-center justify-center" title="Back to Home (Create / Join Rooms)" data-i18n-title="mapper.homeTitle">
         <svg class="w-8 h-8 sm:w-11 sm:h-11" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M 50 7 L 87 28.5 L 87 71.5 L 50 93 L 13 71.5 L 13 28.5 Z" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" fill="none" />
           <path d="M 50 20 L 22 67.5 L 78 67.5 Z" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" fill="none" />
@@ -152,101 +152,120 @@
       </div>
 
       <div class="flex items-center gap-1 shrink-0">
-        <button id="btnCopyRoomInvite" type="button" data-i18n-title="mapper.copyInviteTitle" title="Copy Room Invite Link" class="indigo-control px-2 sm:px-2.5 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 shrink-0">
+        <button id="btnCopyRoomInvite" type="button" title="Copy Room Invite Link" data-i18n-title="mapper.copyInviteTitle" class="indigo-control px-2 sm:px-2.5 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 shrink-0">
           <span id="roomCodeBadge" class="font-mono font-bold tracking-wider text-white">LOCAL</span>
         </button>
-        <button id="btnSyncNow" type="button" data-i18n-title="mapper.syncTitle" title="Adaptive D1 Sync (5s Active / 20s Idle) — Click to Sync Now" class="indigo-control w-[78px] sm:w-[92px] px-2 py-1 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1.5 shrink-0 overflow-hidden">
+        <button id="btnSyncNow" type="button" title="Adaptive D1 Sync (5s Active / 20s Idle) — Click to Sync Now" data-i18n-title="mapper.syncTitle" class="indigo-control px-2 sm:px-2.5 py-1 rounded-xl text-[11px] font-semibold flex items-center gap-1.5 shrink-0">
           <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-[#00d285] shrink-0"></span>
-          <span id="syncStatusText" data-i18n="mapper.sync.live" class="text-[10px] text-white/90 font-semibold truncate">Live</span>
+          <span id="syncStatusText" class="text-[10px] text-white/90 font-semibold" data-i18n="mapper.sync.live">Live</span>
         </button>
       </div>
     </div>
 
     <div class="relative w-full md:w-auto md:flex-1 md:max-w-md min-w-0 order-3 md:order-2">
       <svg class="w-3.5 h-3.5 text-white/80 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input id="searchInput" type="text" data-i18n-placeholder="mapper.searchPlaceholder" placeholder="Search" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl pl-8 pr-7 py-1.5 text-xs text-white outline-none transition" />
+      <input id="searchInput" type="text" placeholder="Search" data-i18n-placeholder="mapper.searchPlaceholder" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl pl-8 pr-7 py-1.5 text-xs text-white outline-none transition" />
       <button id="clearSearchBtn" type="button" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-white/80 hover:text-white text-xs font-bold px-1">✕</button>
     </div>
 
     <div class="flex items-center gap-1 sm:gap-2 shrink-0 order-2 md:order-3">
-      <button id="btnNewEntry" type="button" class="indigo-control-active hover:bg-indigoHover px-2 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5 transition shrink-0">
-        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span data-i18n="mapper.newEntry" class="whitespace-nowrap">New Entry</span>
-      </button>
-
-      <button id="btnLinkEntries" type="button" data-i18n-title="mapper.linkEntries" title="Link Entries" class="indigo-control px-2 sm:px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 shrink-0">
-        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-        <span data-i18n="mapper.linkEntries" class="hidden lg:inline">Link Entries</span>
-      </button>
-
-      <button id="btnExportJson" type="button" data-i18n-title="mapper.exportTitle" class="indigo-control px-1.5 sm:px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 shrink-0" title="Export Campaign JSON">
-        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span data-i18n="mapper.export" class="hidden xl:inline">Export</span>
-      </button>
-
-      <button id="btnImportJson" type="button" data-i18n-title="mapper.importTitle" class="indigo-control px-1.5 sm:px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 shrink-0" title="Import Campaign JSON">
-        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        <span data-i18n="mapper.import" class="hidden xl:inline">Import</span>
-      </button>
-      <input id="importJsonInput" type="file" accept=".json" class="hidden" />
-
-      <!-- Language Switcher: England Flag (EN) & Hong Kong Flag (繁) -->
-      <div role="group" aria-label="Language Switcher" class="flex items-center gap-0.5 bg-indigoCard p-0.5 rounded-xl border border-white/20 shrink-0">
-        <button type="button" data-set-lang="en" aria-pressed="false" class="px-1.5 sm:px-2 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 text-white/75 hover:text-white transition cursor-pointer">
-          <svg class="w-3.5 h-2.5 rounded-[2px] shrink-0 shadow-sm" viewBox="0 0 24 16" aria-hidden="true">
-            <rect width="24" height="16" fill="#ffffff" />
-            <rect x="10.2" y="0" width="3.6" height="16" fill="#ce1124" />
-            <rect x="0" y="6.2" width="24" height="3.6" fill="#ce1124" />
-          </svg>
-          <span>EN</span>
-        </button>
-        <button type="button" data-set-lang="zh-Hant" aria-pressed="true" class="px-1.5 sm:px-2 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 text-white/75 hover:text-white transition cursor-pointer">
-          <svg class="w-3.5 h-2.5 rounded-[2px] shrink-0 shadow-sm" viewBox="0 0 24 16" aria-hidden="true">
-            <rect width="24" height="16" fill="#de2910" />
-            <g transform="translate(12,8)" fill="#ffffff">
-              <path d="M0,0 C-1.4,-2.2 -1.1,-4.7 0.5,-5.5 C1.7,-4.5 1.5,-2.1 0,0 Z" transform="rotate(0)" />
-              <path d="M0,0 C-1.4,-2.2 -1.1,-4.7 0.5,-5.5 C1.7,-4.5 1.5,-2.1 0,0 Z" transform="rotate(72)" />
-              <path d="M0,0 C-1.4,-2.2 -1.1,-4.7 0.5,-5.5 C1.7,-4.5 1.5,-2.1 0,0 Z" transform="rotate(144)" />
-              <path d="M0,0 C-1.4,-2.2 -1.1,-4.7 0.5,-5.5 C1.7,-4.5 1.5,-2.1 0,0 Z" transform="rotate(216)" />
-              <path d="M0,0 C-1.4,-2.2 -1.1,-4.7 0.5,-5.5 C1.7,-4.5 1.5,-2.1 0,0 Z" transform="rotate(288)" />
-              <circle cx="0" cy="0" r="0.85" fill="#de2910" />
+      <!-- Language Toggle: English (UK Flag) / Traditional Chinese (HK Flag) -->
+      <div class="flex items-center bg-indigoCard p-0.5 sm:p-1 rounded-xl border border-white/20 shrink-0" role="group" aria-label="Language Toggle">
+        <button type="button" data-set-lang="en" aria-pressed="true" title="English" class="px-1.5 sm:px-2 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1 indigo-control-active transition cursor-pointer">
+          <svg class="w-3.5 h-2.5 sm:w-4 sm:h-3 rounded-[2px] shrink-0" viewBox="0 0 60 30" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <clipPath id="ukFlagClipMapper"><rect width="60" height="30" rx="2"/></clipPath>
+            <g clip-path="url(#ukFlagClipMapper)">
+              <rect width="60" height="30" fill="#012169"/>
+              <path d="M0,0 L60,30 M60,0 L0,30" stroke="#ffffff" stroke-width="6"/>
+              <path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="3.6"/>
+              <path d="M30,0 v30 M0,15 h60" stroke="#ffffff" stroke-width="10"/>
+              <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/>
             </g>
           </svg>
-          <span>繁</span>
+          <span class="hidden sm:inline">EN</span>
+        </button>
+        <button type="button" data-set-lang="zh-Hant" aria-pressed="false" title="繁體中文" class="px-1.5 sm:px-2 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1 text-white/75 hover:text-white transition cursor-pointer">
+          <svg class="w-3.5 h-2.5 sm:w-4 sm:h-3 rounded-[2px] shrink-0" viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="60" height="40" rx="2" fill="#DE2910"/>
+            <g transform="translate(30,20)" fill="#ffffff">
+              <g transform="rotate(0)">
+                <path d="M0,0 C-2.5,-4.5 -1.8,-10.5 1.8,-12.5 C4.2,-10.5 3.6,-5.2 0,0 Z"/>
+                <circle cx="0.6" cy="-7.2" r="0.75" fill="#DE2910"/>
+              </g>
+              <g transform="rotate(72)">
+                <path d="M0,0 C-2.5,-4.5 -1.8,-10.5 1.8,-12.5 C4.2,-10.5 3.6,-5.2 0,0 Z"/>
+                <circle cx="0.6" cy="-7.2" r="0.75" fill="#DE2910"/>
+              </g>
+              <g transform="rotate(144)">
+                <path d="M0,0 C-2.5,-4.5 -1.8,-10.5 1.8,-12.5 C4.2,-10.5 3.6,-5.2 0,0 Z"/>
+                <circle cx="0.6" cy="-7.2" r="0.75" fill="#DE2910"/>
+              </g>
+              <g transform="rotate(216)">
+                <path d="M0,0 C-2.5,-4.5 -1.8,-10.5 1.8,-12.5 C4.2,-10.5 3.6,-5.2 0,0 Z"/>
+                <circle cx="0.6" cy="-7.2" r="0.75" fill="#DE2910"/>
+              </g>
+              <g transform="rotate(288)">
+                <path d="M0,0 C-2.5,-4.5 -1.8,-10.5 1.8,-12.5 C4.2,-10.5 3.6,-5.2 0,0 Z"/>
+                <circle cx="0.6" cy="-7.2" r="0.75" fill="#DE2910"/>
+              </g>
+            </g>
+          </svg>
+          <span class="hidden sm:inline">繁中</span>
         </button>
       </div>
+
+      <button id="btnNewEntry" type="button" class="indigo-control-active hover:bg-indigoHover px-2 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5 transition shrink-0">
+        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span class="whitespace-nowrap" data-i18n="mapper.newEntry">New Entry</span>
+      </button>
+
+      <button id="btnLinkEntries" type="button" title="Link Entries" data-i18n-title="mapper.linkEntries" class="indigo-control px-2 sm:px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 shrink-0">
+        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span class="hidden lg:inline" data-i18n="mapper.linkEntries">Link Entries</span>
+      </button>
+
+      <button id="btnExportJson" type="button" class="indigo-control px-1.5 sm:px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 shrink-0" title="Export Campaign JSON" data-i18n-title="mapper.exportTitle">
+        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span class="hidden xl:inline" data-i18n="mapper.export">Export</span>
+      </button>
+
+      <button id="btnImportJson" type="button" class="indigo-control px-1.5 sm:px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 shrink-0" title="Import Campaign JSON" data-i18n-title="mapper.importTitle">
+        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span class="hidden xl:inline" data-i18n="mapper.import">Import</span>
+      </button>
+      <input id="importJsonInput" type="file" accept=".json" class="hidden" />
     </div>
   </header>
 
   <div id="secondaryFilterBar" class="indigo-panel border-t-0 border-x-0 px-3 sm:px-4 py-1.5 flex items-center justify-between gap-2 z-20 shrink-0">
     <div id="categoryFilterBar" class="flex items-center gap-1 min-w-0 flex-1 overflow-x-auto no-scrollbar touch-pan-x">
-      <button type="button" data-cat="all" data-i18n-title="cat.all" title="All" class="cat-pill px-2.5 py-1 rounded-lg text-xs font-semibold indigo-control-active flex items-center gap-1.5 shrink-0">
+      <button type="button" data-cat="all" title="All" data-i18n-title="cat.all" class="cat-pill px-2.5 py-1 rounded-lg text-xs font-semibold indigo-control-active flex items-center gap-1.5 shrink-0">
         <span data-i18n="cat.all">All</span>
         <span id="count-all" style="background-color:#0b0d2b;color:#ffffff;" class="cat-count-badge px-1.5 py-0.5 rounded text-[10px] font-bold leading-none">0</span>
       </button>
-      <button type="button" data-cat="person" data-i18n-title="cat.person" title="People" class="cat-pill px-2.5 py-1 rounded-lg text-xs font-medium text-white/85 hover:text-white hover:bg-indigoHover flex items-center gap-1.5 shrink-0">
+      <button type="button" data-cat="person" title="People" data-i18n-title="cat.person" class="cat-pill px-2.5 py-1 rounded-lg text-xs font-medium text-white/85 hover:text-white hover:bg-indigoHover flex items-center gap-1.5 shrink-0">
         <span class="w-2.5 h-2.5 rounded-full bg-[#ff3b7f] shrink-0"></span>
-        <span data-i18n="cat.person" class="cat-label">People</span>
+        <span class="cat-label" data-i18n="cat.person">People</span>
         <span id="count-person" style="background-color:#0b0d2b;color:#ffffff;" class="cat-count-badge px-1.5 py-0.5 rounded text-[10px] font-bold leading-none">0</span>
       </button>
-      <button type="button" data-cat="place" data-i18n-title="cat.place" title="Places" class="cat-pill px-2.5 py-1 rounded-lg text-xs font-medium text-white/85 hover:text-white hover:bg-indigoHover flex items-center gap-1.5 shrink-0">
+      <button type="button" data-cat="place" title="Places" data-i18n-title="cat.place" class="cat-pill px-2.5 py-1 rounded-lg text-xs font-medium text-white/85 hover:text-white hover:bg-indigoHover flex items-center gap-1.5 shrink-0">
         <span class="w-2.5 h-2.5 rounded-full bg-[#00d285] shrink-0"></span>
-        <span data-i18n="cat.place" class="cat-label">Places</span>
+        <span class="cat-label" data-i18n="cat.place">Places</span>
         <span id="count-place" style="background-color:#0b0d2b;color:#ffffff;" class="cat-count-badge px-1.5 py-0.5 rounded text-[10px] font-bold leading-none">0</span>
       </button>
-      <button type="button" data-cat="mission" data-i18n-title="cat.mission" title="Missions" class="cat-pill px-2.5 py-1 rounded-lg text-xs font-medium text-white/85 hover:text-white hover:bg-indigoHover flex items-center gap-1.5 shrink-0">
+      <button type="button" data-cat="mission" title="Missions" data-i18n-title="cat.mission" class="cat-pill px-2.5 py-1 rounded-lg text-xs font-medium text-white/85 hover:text-white hover:bg-indigoHover flex items-center gap-1.5 shrink-0">
         <span class="w-2.5 h-2.5 rounded-full bg-[#ffb703] shrink-0"></span>
-        <span data-i18n="cat.mission" class="cat-label">Missions</span>
+        <span class="cat-label" data-i18n="cat.mission">Missions</span>
         <span id="count-mission" style="background-color:#0b0d2b;color:#ffffff;" class="cat-count-badge px-1.5 py-0.5 rounded text-[10px] font-bold leading-none">0</span>
       </button>
-      <button type="button" data-cat="faction" data-i18n-title="cat.faction" title="Factions" class="cat-pill px-2.5 py-1 rounded-lg text-xs font-medium text-white/85 hover:text-white hover:bg-indigoHover flex items-center gap-1.5 shrink-0">
+      <button type="button" data-cat="faction" title="Factions" data-i18n-title="cat.faction" class="cat-pill px-2.5 py-1 rounded-lg text-xs font-medium text-white/85 hover:text-white hover:bg-indigoHover flex items-center gap-1.5 shrink-0">
         <span class="w-2.5 h-2.5 rounded-full bg-[#9d4edd] shrink-0"></span>
-        <span data-i18n="cat.faction" class="cat-label">Factions</span>
+        <span class="cat-label" data-i18n="cat.faction">Factions</span>
         <span id="count-faction" style="background-color:#0b0d2b;color:#ffffff;" class="cat-count-badge px-1.5 py-0.5 rounded text-[10px] font-bold leading-none">0</span>
       </button>
-      <button type="button" data-cat="item" data-i18n-title="cat.item" title="Items" class="cat-pill px-2.5 py-1 rounded-lg text-xs font-medium text-white/85 hover:text-white hover:bg-indigoHover flex items-center gap-1.5 shrink-0">
+      <button type="button" data-cat="item" title="Items" data-i18n-title="cat.item" class="cat-pill px-2.5 py-1 rounded-lg text-xs font-medium text-white/85 hover:text-white hover:bg-indigoHover flex items-center gap-1.5 shrink-0">
         <span class="w-2.5 h-2.5 rounded-full bg-[#00b4d8] shrink-0"></span>
-        <span data-i18n="cat.item" class="cat-label">Items</span>
+        <span class="cat-label" data-i18n="cat.item">Items</span>
         <span id="count-item" style="background-color:#0b0d2b;color:#ffffff;" class="cat-count-badge px-1.5 py-0.5 rounded text-[10px] font-bold leading-none">0</span>
       </button>
     </div>
@@ -261,7 +280,7 @@
   <main class="flex-1 min-h-0 flex relative overflow-hidden">
     <div id="linkModeBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 indigo-panel px-4 py-2 rounded-full flex items-center gap-3 text-xs shadow-xl">
       <span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
-      <span id="linkModeBannerText" data-i18n-html="mapper.linkSelectSource" class="font-medium text-white">Link Mode: Select the <strong class="underline">Source</strong> node...</span>
+      <span id="linkModeBannerText" class="font-medium text-white" data-i18n-html="mapper.linkSelectSource">Link Mode: Select the <strong class="underline">Source</strong> node...</span>
       <button id="btnCancelLinkMode" type="button" data-i18n="mapper.cancel" class="indigo-control px-2.5 py-0.5 rounded-full text-[11px] font-semibold">Cancel</button>
     </div>
 
@@ -270,17 +289,16 @@
 
       <div id="emptyCanvasOverlay" class="hidden absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
         <div class="indigo-panel rounded-2xl p-6 max-w-sm text-center pointer-events-auto shadow-2xl">
-          <h3 data-i18n="mapper.emptyTitle" class="font-bold text-base text-white mb-1.5">Uncharted Campaign Web</h3>
-          <p data-i18n="mapper.emptyDesc" class="text-xs text-white/80 mb-4 leading-relaxed">Your campaign canvas is completely blank. Create your first Player, NPC, Place, Mission, Faction, or Item to begin mapping relationships.</p>
+          <h3 class="font-bold text-base text-white mb-1.5" data-i18n="mapper.emptyTitle">Uncharted Campaign Web</h3>
+          <p class="text-xs text-white/80 mb-4 leading-relaxed" data-i18n="mapper.emptyDesc">Your campaign canvas is completely blank. Create your first Player, NPC, Place, Mission, Faction, or Item to begin mapping relationships.</p>
           <button id="btnEmptyAdd" type="button" data-i18n="mapper.emptyBtn" class="indigo-control-active hover:bg-indigoHover px-4 py-2 rounded-xl text-xs font-bold">+ Create First Entry</button>
         </div>
       </div>
 
       <div class="zoom-controls-dock fixed sm:absolute z-20 flex items-center gap-1.5 indigo-panel p-1.5 rounded-xl shadow-2xl">
-        <button id="btnZoomIn" type="button" data-i18n-title="mapper.zoomInTitle" title="Zoom In" class="indigo-control w-10 h-9 sm:w-9 sm:h-8 rounded-lg font-bold text-base sm:text-sm flex items-center justify-center">+</button>
-        <button id="btnZoomOut" type="button" data-i18n-title="mapper.zoomOutTitle" title="Zoom Out" class="indigo-control w-10 h-9 sm:w-9 sm:h-8 rounded-lg font-bold text-base sm:text-sm flex items-center justify-center">−</button>
-        <button id="btnZoomFit" type="button" data-i18n-title="mapper.fitTitle" data-i18n="mapper.fit" title="Fit View" class="indigo-control px-3 sm:px-2.5 h-9 sm:h-8 rounded-lg font-semibold text-xs sm:text-[11px] flex items-center justify-center">Fit</button>
-        <button id="btnTidyLayout" type="button" data-i18n-title="mapper.tidyTitle" data-i18n="mapper.tidy" title="Auto-Arrange & Untangle Boxes" class="indigo-control px-3 sm:px-2.5 h-9 sm:h-8 rounded-lg font-semibold text-xs sm:text-[11px] flex items-center justify-center">Tidy</button>
+        <button id="btnZoomIn" type="button" title="Zoom In" data-i18n-title="mapper.zoomInTitle" class="indigo-control w-10 h-9 sm:w-9 sm:h-8 rounded-lg font-bold text-base sm:text-sm flex items-center justify-center">+</button>
+        <button id="btnZoomOut" type="button" title="Zoom Out" data-i18n-title="mapper.zoomOutTitle" class="indigo-control w-10 h-9 sm:w-9 sm:h-8 rounded-lg font-bold text-base sm:text-sm flex items-center justify-center">−</button>
+        <button id="btnZoomFit" type="button" title="Fit View" data-i18n-title="mapper.fitTitle" data-i18n="mapper.fit" class="indigo-control px-3 sm:px-2.5 h-9 sm:h-8 rounded-lg font-semibold text-xs sm:text-[11px] flex items-center justify-center">Fit</button>
       </div>
     </section>
 
@@ -288,8 +306,8 @@
       <div class="max-w-6xl mx-auto space-y-4">
         <div id="directoryHeaderBar" class="indigo-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 data-i18n="dir.title" class="font-bold text-base text-white">Campaign Compendium Directory</h2>
-            <p id="directoryCountLabel" class="text-xs text-white/80">Showing 0 entries</p>
+            <h2 class="font-bold text-base text-white" data-i18n="dir.title">Campaign Compendium Directory</h2>
+            <p id="directoryCountLabel" class="text-xs text-white/80">Showing 0 of 0 entries</p>
           </div>
           <button id="btnDirNewEntry" type="button" data-i18n="dir.newEntry" class="indigo-control-active hover:bg-indigoHover px-3 py-1.5 rounded-xl text-xs font-bold">+ New Entry</button>
         </div>
@@ -301,13 +319,63 @@
       <div class="px-4 py-3 bg-indigoCard border-b border-white/20 flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2 min-w-0">
           <span id="inspectorCatDot" class="w-3 h-3 rounded-full bg-[#ff3b7f] shrink-0"></span>
-          <span id="inspectorHeaderLabel" data-i18n="insp.entityTitle" class="text-xs font-bold uppercase tracking-wider text-white truncate">Entity Inspector</span>
+          <span id="inspectorHeaderLabel" class="text-xs font-bold uppercase tracking-wider text-white truncate">Entity Details</span>
           <span id="inspectorHeaderRoleBadge" class="hidden px-2 py-0.5 rounded-md bg-indigoControl border border-white/45 text-[10px] font-bold uppercase tracking-wider text-white shrink-0">NPC</span>
         </div>
-        <button id="btnCloseInspector" type="button" data-i18n-title="insp.closeTitle" title="Close Inspector" class="indigo-control px-2.5 py-1 rounded-lg text-xs font-bold shrink-0">✕</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnDoneModify" type="button" class="hidden indigo-control-active hover:bg-indigoHover px-2.5 py-1 rounded-lg text-xs font-bold">Done</button>
+          <button id="btnCloseInspector" type="button" title="Close Inspector" data-i18n-title="insp.closeTitle" class="indigo-control px-2.5 py-1 rounded-lg text-xs font-bold">✕</button>
+        </div>
       </div>
 
-      <div id="nodeInspectorContent" class="flex-1 overflow-y-auto p-4 space-y-4">
+      <!-- Read-Only Entity View Mode -->
+      <div id="nodeInspectorViewContent" class="flex-1 min-h-0 flex flex-col">
+        <div class="flex-1 overflow-y-auto p-4 space-y-4">
+          <div class="relative rounded-2xl overflow-hidden border border-white/20 bg-indigoCard min-h-[175px] flex flex-col justify-end p-4 shadow-lg">
+            <div id="viewPreviewImgLayer" class="absolute inset-0 bg-cover bg-center pointer-events-none transition-opacity duration-150" style="opacity: 0;"></div>
+            <div id="viewPreviewGradLayer" class="absolute inset-0 bg-gradient-to-t from-[#141742] via-[#141742]/80 to-[#1b1f54]/45 pointer-events-none transition-opacity duration-150"></div>
+
+            <div class="relative z-10 space-y-2">
+              <div class="flex items-end justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 mb-1.5 flex-wrap">
+                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-indigoPanel/95 border border-white/20 text-[10px] font-bold uppercase tracking-wider text-white">
+                      <span id="viewCatDot" class="w-2 h-2 rounded-full bg-[#ff3b7f]"></span>
+                      <span id="viewCatText">People</span>
+                    </span>
+                    <span id="viewRolePill" class="hidden px-2 py-0.5 rounded-md bg-indigoControl/95 border border-white/45 text-[10px] font-bold uppercase tracking-wider text-white">NPC</span>
+                  </div>
+                  <h3 id="viewEntityName" class="font-bold text-lg text-white leading-snug break-words" data-i18n="insp.defaultName">Entity Name</h3>
+                </div>
+                <span id="viewStatusPill" class="shrink-0 px-2.5 py-0.5 rounded-md bg-indigoPanel/95 border border-white/20 text-[11px] font-semibold text-white">Status</span>
+              </div>
+              <div id="viewTagsRow" class="hidden flex flex-wrap gap-1 pt-0.5"></div>
+            </div>
+          </div>
+
+          <div class="indigo-card rounded-xl p-3.5 space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-white/80" data-i18n="insp.notesLabel">Notes &amp; Lore</div>
+            <p id="viewNotesText" class="text-xs leading-relaxed text-white/90 whitespace-pre-wrap break-words" data-i18n="dir.noNotes">No notes recorded yet.</p>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-white/85"><span data-i18n="insp.connections">Connections</span> (<span id="viewConnCount">0</span>)</span>
+            </div>
+            <div id="viewConnList" class="space-y-1.5"></div>
+          </div>
+        </div>
+
+        <div class="p-3.5 bg-indigoCard border-t border-white/20 shrink-0">
+          <button id="btnEnterModifyMode" type="button" class="indigo-control-active hover:bg-indigoHover w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-lg">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <span id="btnEnterModifyModeText">Modify</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Full Editable Entity Inspector Mode -->
+      <div id="nodeInspectorEditContent" class="hidden flex-1 overflow-y-auto p-4 space-y-4">
         <div class="relative rounded-2xl overflow-hidden border border-white/20 bg-indigoCard min-h-[130px] flex flex-col justify-end p-3.5">
           <div id="inspectorPreviewImgLayer" class="absolute inset-0 bg-cover bg-center pointer-events-none transition-opacity duration-150" style="opacity: 0;"></div>
           <div id="inspectorPreviewGradLayer" class="absolute inset-0 bg-gradient-to-t from-[#141742] via-[#141742]/80 to-[#1b1f54]/45 pointer-events-none transition-opacity duration-150"></div>
@@ -317,11 +385,11 @@
               <div class="flex items-center gap-1.5 mb-1.5 flex-wrap">
                 <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-indigoPanel/95 border border-white/20 text-[10px] font-bold uppercase tracking-wider text-white">
                   <span id="previewCatDot" class="w-2 h-2 rounded-full bg-[#ff3b7f]"></span>
-                  <span id="previewCatText" data-i18n="cat.person">People</span>
+                  <span id="previewCatText">People</span>
                 </span>
                 <span id="previewRolePill" class="hidden px-2 py-0.5 rounded-md bg-indigoControl/95 border border-white/45 text-[10px] font-bold uppercase tracking-wider text-white">NPC</span>
               </div>
-              <h3 id="previewEntityName" data-i18n="insp.defaultName" class="font-bold text-base text-white truncate">Entity Name</h3>
+              <h3 id="previewEntityName" class="font-bold text-base text-white truncate" data-i18n="insp.defaultName">Entity Name</h3>
             </div>
             <span id="previewStatusPill" class="shrink-0 px-2.5 py-0.5 rounded-md bg-indigoPanel/95 border border-white/20 text-[11px] font-semibold text-white">Status</span>
           </div>
@@ -329,7 +397,7 @@
 
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label data-i18n="insp.nameLabel" class="block text-[11px] font-bold uppercase tracking-wider text-white/85">Name</label>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-white/85" data-i18n="insp.nameLabel">Name</label>
             <span id="inspNameCount" class="text-[10px] font-semibold text-white/65">0 / 24</span>
           </div>
           <input id="inspNameInput" type="text" maxlength="24" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3 py-2 text-sm font-semibold text-white outline-none transition" />
@@ -337,7 +405,7 @@
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label data-i18n="insp.categoryLabel" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1">Category</label>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1" data-i18n="insp.categoryLabel">Category</label>
             <select id="inspCategorySelect" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-2.5 py-2 text-xs text-white outline-none transition">
               <option value="person" data-i18n="cat.person">People</option>
               <option value="place" data-i18n="cat.place">Places</option>
@@ -348,15 +416,15 @@
           </div>
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label data-i18n="insp.statusLabel" class="block text-[11px] font-bold uppercase tracking-wider text-white/85">Status</label>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-white/85" data-i18n="insp.statusLabel">Status</label>
               <span id="inspStatusCount" class="text-[10px] font-semibold text-white/65">0 / 20</span>
             </div>
-            <input id="inspStatusInput" type="text" maxlength="20" data-i18n-placeholder="insp.statusPlaceholder" placeholder="e.g. Lv. 6 Paladin" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-2.5 py-2 text-xs text-white outline-none transition" />
+            <input id="inspStatusInput" type="text" maxlength="20" placeholder="e.g. Lv. 6 Paladin" data-i18n-placeholder="insp.statusPlaceholder" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-2.5 py-2 text-xs text-white outline-none transition" />
           </div>
         </div>
 
         <div id="inspPersonRoleSection" class="indigo-card rounded-xl p-2.5">
-          <label data-i18n="insp.roleLabel" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">Character Role (NPC / Player)</label>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5" data-i18n="insp.roleLabel">Character Role (NPC / Player)</label>
           <div class="grid grid-cols-2 gap-1.5 bg-indigoPanel p-1 rounded-xl border border-white/20">
             <button id="inspRoleNpcBtn" type="button" data-i18n="role.npc" class="py-1.5 rounded-lg text-xs font-bold indigo-control-active transition">NPC</button>
             <button id="inspRolePlayerBtn" type="button" data-i18n="role.player" class="py-1.5 rounded-lg text-xs font-semibold text-white/80 hover:text-white transition">Player</button>
@@ -364,13 +432,13 @@
         </div>
 
         <div>
-          <label data-i18n="insp.tagsLabel" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1">Tags (comma separated)</label>
-          <input id="inspTagsInput" type="text" data-i18n-placeholder="insp.tagsPlaceholder" placeholder="e.g. Party, Oakhaven, Arc 1, Relic" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3 py-2 text-xs text-white outline-none transition" />
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1" data-i18n="insp.tagsLabel">Tags (comma separated)</label>
+          <input id="inspTagsInput" type="text" placeholder="e.g. Party, Oakhaven, Arc 1, Relic" data-i18n-placeholder="insp.tagsPlaceholder" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3 py-2 text-xs text-white outline-none transition" />
         </div>
 
         <div>
-          <label data-i18n="insp.notesLabel" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1">Notes &amp; Lore</label>
-          <textarea id="inspNotesInput" rows="3" data-i18n-placeholder="insp.notesPlaceholder" placeholder="Motivations, secrets, stat notes, plot hooks..." class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3 py-2 text-xs leading-relaxed text-white outline-none transition resize-y"></textarea>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1" data-i18n="insp.notesLabel">Notes &amp; Lore</label>
+          <textarea id="inspNotesInput" rows="3" placeholder="Motivations, secrets, stat notes, plot hooks..." data-i18n-placeholder="insp.notesPlaceholder" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3 py-2 text-xs leading-relaxed text-white outline-none transition resize-y"></textarea>
         </div>
 
         <div class="pt-2 border-t border-white/20 space-y-2.5">
@@ -380,7 +448,7 @@
           <div id="inspConnList" class="space-y-1.5"></div>
 
           <div class="indigo-card rounded-xl p-3 space-y-2">
-            <div data-i18n="insp.quickLinkTitle" class="text-[11px] font-bold text-white">+ Quick Link</div>
+            <div class="text-[11px] font-bold text-white" data-i18n="insp.quickLinkTitle">+ Quick Link</div>
             <div class="grid grid-cols-2 gap-1 bg-indigoPanel p-0.5 rounded-lg border border-white/20 text-[11px]">
               <button id="tabQuickExisting" type="button" data-i18n="insp.quickExisting" class="py-1 rounded-md indigo-control-active font-semibold">Existing Entity</button>
               <button id="tabQuickNew" type="button" data-i18n="insp.quickNew" class="py-1 rounded-md text-white/80 hover:text-white">Create &amp; Link</button>
@@ -389,7 +457,7 @@
               <select id="quickTargetSelect" class="w-full bg-indigoPanel border border-white/20 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"></select>
             </div>
             <div id="boxQuickNew" class="hidden space-y-1.5">
-              <input id="quickNewNameInput" type="text" maxlength="24" data-i18n-placeholder="insp.quickNewPlaceholder" placeholder="New entity name (max 24)..." class="w-full bg-indigoPanel border border-white/20 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
+              <input id="quickNewNameInput" type="text" maxlength="24" placeholder="New entity name (max 24)..." data-i18n-placeholder="insp.quickNewPlaceholder" class="w-full bg-indigoPanel border border-white/20 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
               <div class="grid grid-cols-2 gap-1.5">
                 <select id="quickNewCatSelect" class="w-full bg-indigoPanel border border-white/20 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none">
                   <option value="person" data-i18n="cat.person">People</option>
@@ -405,7 +473,7 @@
               </div>
             </div>
             <div class="grid grid-cols-5 gap-1.5">
-              <input id="quickLinkLabelInput" type="text" data-i18n-placeholder="insp.quickLabelPlaceholder" placeholder="e.g. In Search Of, Allied" class="col-span-3 bg-indigoPanel border border-white/20 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
+              <input id="quickLinkLabelInput" type="text" placeholder="e.g. In Search Of, Allied" data-i18n-placeholder="insp.quickLabelPlaceholder" class="col-span-3 bg-indigoPanel border border-white/20 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
               <select id="quickLinkToneSelect" class="col-span-2 bg-indigoPanel border border-white/20 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none">
                 <option value="allied" data-i18n="tone.allied">Allied</option>
                 <option value="neutral" data-i18n="tone.neutral">Neutral</option>
@@ -430,7 +498,7 @@
         <div class="pt-2 border-t border-white/20">
           <div class="indigo-card rounded-xl p-3 space-y-2.5">
             <div class="flex items-center justify-between">
-              <span data-i18n="insp.cardBgTitle" class="text-[11px] font-bold uppercase tracking-wider text-white">Custom Card Background</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-white" data-i18n="insp.cardBgTitle">Custom Card Background</span>
               <button id="btnRemoveCardPicture" type="button" data-i18n="insp.removePic" class="hidden text-[11px] font-semibold underline text-white/90 hover:text-white">Remove Picture</button>
             </div>
             <div class="grid grid-cols-2 gap-1.5">
@@ -454,11 +522,13 @@
           </div>
         </div>
 
-        <div class="pt-2 border-t border-white/20">
+        <div class="pt-2 border-t border-white/20 space-y-2">
+          <button id="btnFinishEditBottom" type="button" class="indigo-control-active hover:bg-indigoHover w-full py-2 rounded-xl text-xs font-bold">Done Editing</button>
           <button id="btnDeleteEntity" type="button" data-i18n="insp.deleteEntry" class="indigo-control w-full py-2 rounded-xl text-xs font-semibold">Delete Entry</button>
         </div>
       </div>
 
+      <!-- Relationship Edge Inspector -->
       <div id="edgeInspectorContent" class="hidden flex-1 overflow-y-auto p-4 space-y-4">
         <div class="indigo-card rounded-xl p-3 text-center space-y-2">
           <div id="edgeSourceBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigoPanel border border-white/20 text-xs font-semibold text-white"></div>
@@ -467,12 +537,12 @@
         </div>
 
         <div>
-          <label data-i18n="insp.relLabel" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1">Relationship Label</label>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1" data-i18n="insp.relLabel">Relationship Label</label>
           <input id="edgeLabelInput" type="text" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3 py-2 text-sm text-white outline-none" />
         </div>
 
         <div>
-          <label data-i18n="insp.relTone" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1">Relationship Tone</label>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1" data-i18n="insp.relTone">Relationship Tone</label>
           <select id="edgeToneSelect" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3 py-2 text-xs text-white outline-none">
             <option value="allied" data-i18n="tone.allied">Allied</option>
             <option value="neutral" data-i18n="tone.neutral">Neutral</option>
@@ -483,13 +553,13 @@
         </div>
 
         <div>
-          <label data-i18n="insp.linkNotes" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1">Link Notes</label>
-          <textarea id="edgeNotesInput" rows="3" data-i18n-placeholder="insp.linkNotesPlaceholder" placeholder="Private context about this connection..." class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3 py-2 text-xs text-white outline-none resize-y"></textarea>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1" data-i18n="insp.linkNotes">Link Notes</label>
+          <textarea id="edgeNotesInput" rows="3" placeholder="Private context about this connection..." data-i18n-placeholder="insp.linkNotesPlaceholder" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3 py-2 text-xs text-white outline-none resize-y"></textarea>
         </div>
 
         <div class="space-y-2">
           <div>
-            <label data-i18n="insp.arrowStyle" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1">Arrow Style</label>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1" data-i18n="insp.arrowStyle">Arrow Style</label>
             <div class="grid grid-cols-2 gap-1.5 bg-indigoCard p-1 rounded-xl border border-white/20">
               <button id="btnSingleArrowEdge" type="button" class="py-1.5 rounded-lg text-xs font-bold indigo-control-active flex items-center justify-center gap-1.5 transition">
                 <span>→</span>
@@ -516,26 +586,26 @@
       <div class="px-5 py-3.5 bg-indigoCard border-b border-white/20 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-[#ffb703]"></span>
-          <h3 data-i18n="gate.title" class="font-bold text-sm text-white">Campaign Room Locked</h3>
+          <h3 class="font-bold text-sm text-white" data-i18n="gate.title">Campaign Room Locked</h3>
         </div>
         <span id="gateRoomCodeBadge" class="px-2 py-0.5 rounded-md bg-indigoPanel border border-white/25 font-mono text-xs font-bold text-white">------</span>
       </div>
       <form id="roomGateForm" class="p-5 space-y-4">
-        <p data-i18n="gate.desc" class="text-xs text-white/80 leading-relaxed">
+        <p class="text-xs text-white/80 leading-relaxed" data-i18n="gate.desc">
           Enter the campaign password to unlock and sync with this shared relationship map.
         </p>
-        <div id="gateErrorBox" data-i18n="gate.error" class="hidden rounded-xl bg-[#ff3b7f]/15 border border-[#ff3b7f] px-3 py-2 text-xs text-white font-medium">
+        <div id="gateErrorBox" class="hidden rounded-xl bg-[#ff3b7f]/15 border border-[#ff3b7f] px-3 py-2 text-xs text-white font-medium" data-i18n="gate.error">
           Incorrect campaign password.
         </div>
         <div>
-          <label for="gatePasswordInput" data-i18n="gate.pwLabel" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">
+          <label for="gatePasswordInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5" data-i18n="gate.pwLabel">
             Campaign Password *
           </label>
-          <input id="gatePasswordInput" type="password" required maxlength="64" data-i18n-placeholder="gate.pwPlaceholder" placeholder="Enter room password" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition" />
+          <input id="gatePasswordInput" type="password" required maxlength="64" placeholder="Enter room password" data-i18n-placeholder="gate.pwPlaceholder" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition" />
         </div>
         <div class="flex items-center justify-between gap-2 pt-1">
-          <a href="index.html" data-i18n="gate.homeBtn" class="indigo-control px-3.5 py-2 rounded-xl text-xs font-semibold">← Home</a>
-          <button id="btnUnlockRoomGate" type="submit" data-i18n="gate.unlockBtn" class="indigo-control-active hover:bg-indigoHover px-4 py-2 rounded-xl text-xs font-bold">Unlock Map →</button>
+          <a href="index.html" class="indigo-control px-3.5 py-2 rounded-xl text-xs font-semibold" data-i18n="gate.homeBtn">← Home</a>
+          <button id="btnUnlockRoomGate" type="submit" class="indigo-control-active hover:bg-indigoHover px-4 py-2 rounded-xl text-xs font-bold" data-i18n="gate.unlockBtn">Unlock Map →</button>
         </div>
       </form>
     </div>
@@ -544,21 +614,21 @@
   <div id="newEntryModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="indigo-panel rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
       <div class="px-5 py-3.5 bg-indigoCard border-b border-white/20 flex items-center justify-between">
-        <h3 data-i18n="newModal.title" class="font-bold text-sm text-white">+ New Entry</h3>
+        <h3 class="font-bold text-sm text-white" data-i18n="newModal.title">+ New Entry</h3>
         <button id="btnCloseNewModal" type="button" class="text-white/80 hover:text-white text-sm font-bold">✕</button>
       </div>
       <form id="newEntryForm" class="p-5 space-y-4">
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label data-i18n="newModal.nameLabel" class="block text-xs font-semibold text-white">Name *</label>
+            <label class="block text-xs font-semibold text-white" data-i18n="newModal.nameLabel">Name *</label>
             <span id="newNameCount" class="text-[10px] font-semibold text-white/65">0 / 24</span>
           </div>
-          <input id="newNameInput" required type="text" maxlength="24" data-i18n-placeholder="newModal.namePlaceholder" placeholder="e.g. Lyra Nightbreeze, Whispering Crypt" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3 py-2 text-sm text-white outline-none" />
+          <input id="newNameInput" required type="text" maxlength="24" placeholder="e.g. Lyra Nightbreeze, Whispering Crypt" data-i18n-placeholder="newModal.namePlaceholder" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3 py-2 text-sm text-white outline-none" />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label data-i18n="newModal.catLabel" class="block text-xs font-semibold text-white mb-1">Category</label>
+            <label class="block text-xs font-semibold text-white mb-1" data-i18n="newModal.catLabel">Category</label>
             <select id="newCatSelect" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3 py-2 text-xs text-white outline-none">
               <option value="person" data-i18n="cat.person">People</option>
               <option value="place" data-i18n="cat.place">Places</option>
@@ -569,15 +639,15 @@
           </div>
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label data-i18n="newModal.statusLabel" class="block text-xs font-semibold text-white">Subtitle / Status</label>
+              <label class="block text-xs font-semibold text-white" data-i18n="newModal.statusLabel">Subtitle / Status</label>
               <span id="newStatusCount" class="text-[10px] font-semibold text-white/65">0 / 20</span>
             </div>
-            <input id="newStatusInput" type="text" maxlength="20" data-i18n-placeholder="newModal.statusPlaceholder" placeholder="e.g. Active, Allied, Relic" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3 py-2 text-xs text-white outline-none" />
+            <input id="newStatusInput" type="text" maxlength="20" placeholder="e.g. Active, Allied, Relic" data-i18n-placeholder="newModal.statusPlaceholder" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3 py-2 text-xs text-white outline-none" />
           </div>
         </div>
 
         <div id="newRoleWrapper" class="indigo-card rounded-xl p-2.5">
-          <label data-i18n="insp.roleLabel" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5">Character Role (NPC / Player)</label>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5" data-i18n="insp.roleLabel">Character Role (NPC / Player)</label>
           <div class="grid grid-cols-2 gap-1.5 bg-indigoPanel p-1 rounded-xl border border-white/20">
             <button id="newRoleNpcBtn" type="button" data-i18n="role.npc" class="py-1.5 rounded-lg text-xs font-bold indigo-control-active">NPC</button>
             <button id="newRolePlayerBtn" type="button" data-i18n="role.player" class="py-1.5 rounded-lg text-xs font-semibold text-white/80 hover:text-white">Player</button>
@@ -585,17 +655,17 @@
         </div>
 
         <div>
-          <label data-i18n="newModal.tagsLabel" class="block text-xs font-semibold text-white mb-1">Tags (comma separated)</label>
-          <input id="newTagsInput" type="text" data-i18n-placeholder="newModal.tagsPlaceholder" placeholder="e.g. Party, Oakhaven, Secret" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3 py-2 text-xs text-white outline-none" />
+          <label class="block text-xs font-semibold text-white mb-1" data-i18n="newModal.tagsLabel">Tags (comma separated)</label>
+          <input id="newTagsInput" type="text" placeholder="e.g. Party, Oakhaven, Secret" data-i18n-placeholder="newModal.tagsPlaceholder" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3 py-2 text-xs text-white outline-none" />
         </div>
 
         <div>
-          <label data-i18n="newModal.notesLabel" class="block text-xs font-semibold text-white mb-1">Notes</label>
-          <textarea id="newNotesInput" rows="3" data-i18n-placeholder="newModal.notesPlaceholder" placeholder="Lore, motivations, stats, hooks..." class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3 py-2 text-xs text-white outline-none"></textarea>
+          <label class="block text-xs font-semibold text-white mb-1" data-i18n="newModal.notesLabel">Notes</label>
+          <textarea id="newNotesInput" rows="3" placeholder="Lore, motivations, stats, hooks..." data-i18n-placeholder="newModal.notesPlaceholder" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3 py-2 text-xs text-white outline-none"></textarea>
         </div>
 
         <div class="flex justify-end gap-2 pt-1">
-          <button id="btnCancelNewModal" type="button" data-i18n="mapper.cancel" class="indigo-control px-4 py-2 rounded-xl text-xs font-semibold">Cancel</button>
+          <button id="btnCancelNewModal" type="button" data-i18n="home.btnCancel" class="indigo-control px-4 py-2 rounded-xl text-xs font-semibold">Cancel</button>
           <button type="submit" data-i18n="newModal.submit" class="indigo-control-active hover:bg-indigoHover px-4 py-2 rounded-xl text-xs font-bold">Add to Web</button>
         </div>
       </form>
@@ -605,7 +675,7 @@
   <div id="linkModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="indigo-panel rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
       <div class="px-5 py-3.5 bg-indigoCard border-b border-white/20 flex items-center justify-between">
-        <h3 data-i18n="linkModal.title" class="font-bold text-sm text-white">Forge Relationship</h3>
+        <h3 class="font-bold text-sm text-white" data-i18n="linkModal.title">Forge Relationship</h3>
         <button id="btnCloseLinkModal" type="button" class="text-white/80 hover:text-white text-sm font-bold">✕</button>
       </div>
       <form id="linkModalForm" class="p-5 space-y-4">
@@ -616,8 +686,8 @@
         </div>
 
         <div>
-          <label data-i18n="linkModal.label" class="block text-xs font-semibold text-white mb-1">Relationship Label *</label>
-          <input id="linkModalLabelInput" required type="text" data-i18n-placeholder="linkModal.placeholder" placeholder="e.g. In Search Of, Quest Patron, Allied, Owned By, Works For" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3 py-2 text-sm text-white outline-none" />
+          <label class="block text-xs font-semibold text-white mb-1" data-i18n="linkModal.label">Relationship Label *</label>
+          <input id="linkModalLabelInput" required type="text" placeholder="e.g. In Search Of, Quest Patron, Allied, Owned By, Works For" data-i18n-placeholder="linkModal.placeholder" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3 py-2 text-sm text-white outline-none" />
           <div class="flex flex-wrap gap-1.5 mt-2">
             <button type="button" data-i18n-preset="preset.inSearchOf" data-preset-label="In Search Of" data-preset-tone="quest" class="preset-chip indigo-control px-2 py-0.5 rounded-md text-[11px]">In Search Of</button>
             <button type="button" data-i18n-preset="preset.questPatron" data-preset-label="Quest Patron" data-preset-tone="quest" class="preset-chip indigo-control px-2 py-0.5 rounded-md text-[11px]">Quest Patron</button>
@@ -630,7 +700,7 @@
         </div>
 
         <div>
-          <label data-i18n="linkModal.toneLabel" class="block text-xs font-semibold text-white mb-1">Tone</label>
+          <label class="block text-xs font-semibold text-white mb-1" data-i18n="linkModal.toneLabel">Tone</label>
           <select id="linkModalToneSelect" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl px-3 py-2 text-xs text-white outline-none">
             <option value="allied" data-i18n="tone.allied">Allied</option>
             <option value="neutral" data-i18n="tone.neutral">Neutral</option>
@@ -641,7 +711,7 @@
         </div>
 
         <div class="flex justify-end gap-2 pt-1">
-          <button id="btnCancelLinkModal" type="button" data-i18n="mapper.cancel" class="indigo-control px-4 py-2 rounded-xl text-xs font-semibold">Cancel</button>
+          <button id="btnCancelLinkModal" type="button" data-i18n="home.btnCancel" class="indigo-control px-4 py-2 rounded-xl text-xs font-semibold">Cancel</button>
           <button type="submit" data-i18n="linkModal.submit" class="indigo-control-active hover:bg-indigoHover px-4 py-2 rounded-xl text-xs font-bold">Create Link</button>
         </div>
       </form>
@@ -651,11 +721,11 @@
   <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="indigo-panel rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
       <div>
-        <h4 id="confirmTitle" data-i18n="confirm.title" class="font-bold text-sm text-white">Confirm Action</h4>
-        <p id="confirmMessage" data-i18n="confirm.message" class="text-xs text-white/85 mt-1.5 leading-relaxed">Are you sure?</p>
+        <h4 id="confirmTitle" class="font-bold text-sm text-white" data-i18n="confirm.title">Confirm Action</h4>
+        <p id="confirmMessage" class="text-xs text-white/85 mt-1.5 leading-relaxed" data-i18n="confirm.message">Are you sure?</p>
       </div>
       <div class="flex justify-end gap-2">
-        <button id="btnConfirmCancel" type="button" data-i18n="mapper.cancel" class="indigo-control px-3.5 py-1.5 rounded-xl text-xs font-semibold">Cancel</button>
+        <button id="btnConfirmCancel" type="button" data-i18n="home.btnCancel" class="indigo-control px-3.5 py-1.5 rounded-xl text-xs font-semibold">Cancel</button>
         <button id="btnConfirmOk" type="button" data-i18n="confirm.ok" class="indigo-control-active hover:bg-indigoHover px-3.5 py-1.5 rounded-xl text-xs font-bold">Confirm</button>
       </div>
     </div>
@@ -669,25 +739,27 @@
     (function () {
       'use strict';
 
-      const I18N = window.D1_I18N;
-      const t = (key, vars) => (I18N ? I18N.t(key, vars) : key);
+      const t = (key, vars) => (window.D1_I18N ? window.D1_I18N.t(key, vars) : key);
+      const isZh = () => Boolean(window.D1_I18N && window.D1_I18N.getLang() === 'zh-Hant');
+      const tLocal = (enText, zhText) => (isZh() ? zhText : enText);
 
-      if (I18N) {
-        I18N.applyTranslations(document);
+      if (window.D1_I18N) {
+        window.D1_I18N.applyTranslations(document);
       }
 
       const urlParams = new URLSearchParams(window.location.search);
       const ROOM_CODE = (urlParams.get('room') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
       const STORAGE_KEY = ROOM_CODE ? `dnd_yi_campaign_room_${ROOM_CODE}` : 'dnd_yi_campaign_v1';
 
-      // Layout & Box Constants
+      // Layout & Spacious Box Constants
       const MAX_NAME_LENGTH = 24;
       const MAX_STATUS_LENGTH = 20;
       const MAX_NAME_PILL_WIDTH = 176;
       const MAX_STATUS_PILL_WIDTH = 140;
-      const BOX_PAD_X = 16;
-      const BOX_PAD_Y = 14;
-      const SPRING_REST_LENGTH = 245;
+      const BOX_PAD_X = 28;
+      const BOX_PAD_Y = 24;
+      const SPRING_REST_LENGTH = 330;
+      const SPRING_SLACK_BAND = 150;
 
       // Adaptive D1 Sync Constants
       const TOMBSTONE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -716,12 +788,20 @@
       }
 
       const CATEGORIES = {
-        person:  { color: '#ff3b7f', rgb: '255, 59, 127', glow: 'rgba(255, 59, 127, 0.45)' },
-        place:   { color: '#00d285', rgb: '0, 210, 133',  glow: 'rgba(0, 210, 133, 0.45)' },
-        mission: { color: '#ffb703', rgb: '255, 183, 3',  glow: 'rgba(255, 183, 3, 0.45)' },
-        faction: { color: '#9d4edd', rgb: '157, 78, 221', glow: 'rgba(157, 78, 221, 0.45)' },
-        item:    { color: '#00b4d8', rgb: '0, 180, 216',  glow: 'rgba(0, 180, 216, 0.45)' }
+        person:  { color: '#ff3b7f', rgb: [255, 59, 127], glow: 'rgba(255, 59, 127, 0.34)' },
+        place:   { color: '#00d285', rgb: [0, 210, 133],  glow: 'rgba(0, 210, 133, 0.34)' },
+        mission: { color: '#ffb703', rgb: [255, 183, 3],  glow: 'rgba(255, 183, 3, 0.34)' },
+        faction: { color: '#9d4edd', rgb: [157, 78, 221], glow: 'rgba(157, 78, 221, 0.34)' },
+        item:    { color: '#00b4d8', rgb: [0, 180, 216],  glow: 'rgba(0, 180, 216, 0.34)' }
       };
+
+      function getCategoryLabel(catKey) {
+        return t(`cat.${catKey in CATEGORIES ? catKey : 'person'}`);
+      }
+
+      function getCategorySingular(catKey) {
+        return t(`cat.singular.${catKey in CATEGORIES ? catKey : 'person'}`);
+      }
 
       const TONES = {
         allied:  { stroke: '#60a5fa', dashed: false },
@@ -743,9 +823,17 @@
         pushTimer: null,
         pollTimer: null,
         lastActivityAt: Date.now(),
-        statusMode: ROOM_CODE ? 'syncing' : 'local',
-        statusKey: ROOM_CODE ? 'connecting' : 'local'
+        lastStatusMode: ROOM_CODE ? 'syncing' : 'local',
+        lastStatusKey: ROOM_CODE ? 'mapper.sync.connecting' : 'mapper.sync.local'
       };
+
+      function updateDocumentTitle() {
+        if (syncState.roomTitle) {
+          document.title = t('meta.mapperRoomTitle', { title: syncState.roomTitle });
+        } else {
+          document.title = t('meta.mapperTitle');
+        }
+      }
 
       function markUserActive() {
         const wasIdle = (Date.now() - syncState.lastActivityAt) > IDLE_THRESHOLD_MS;
@@ -755,13 +843,14 @@
         }
       }
 
-      function setSyncStatus(mode, key) {
-        syncState.statusMode = mode;
-        syncState.statusKey = key;
+      function setSyncStatus(mode, labelKey) {
+        syncState.lastStatusMode = mode;
+        syncState.lastStatusKey = labelKey;
         const dot = document.getElementById('syncStatusDot');
         const text = document.getElementById('syncStatusText');
         if (!dot || !text) return;
-        text.textContent = t(`mapper.sync.${key}`);
+        text.setAttribute('data-i18n', labelKey);
+        text.textContent = t(labelKey);
         if (mode === 'synced') {
           dot.style.backgroundColor = '#00d285';
           dot.classList.remove('animate-pulse');
@@ -784,23 +873,23 @@
         const badge = document.getElementById('roomCodeBadge');
         if (ROOM_CODE) {
           badge.textContent = `#${ROOM_CODE}`;
-          setSyncStatus('syncing', 'connecting');
+          setSyncStatus('syncing', 'mapper.sync.connecting');
         } else {
           badge.textContent = 'LOCAL';
-          setSyncStatus('local', 'local');
+          setSyncStatus('local', 'mapper.sync.local');
         }
       }
 
       function showRoomGateModal(errorKey = '') {
         syncState.isLocked = true;
-        setSyncStatus('error', 'locked');
+        setSyncStatus('error', 'mapper.sync.locked');
         document.getElementById('gateRoomCodeBadge').textContent = ROOM_CODE || '------';
         const errBox = document.getElementById('gateErrorBox');
         if (errorKey) {
+          errBox.setAttribute('data-i18n', errorKey);
           errBox.textContent = t(errorKey);
           errBox.classList.remove('hidden');
         } else {
-          errBox.textContent = t('gate.error');
           errBox.classList.add('hidden');
         }
         document.getElementById('roomPasswordGateModal').classList.remove('hidden');
@@ -962,12 +1051,11 @@
         };
       }
 
-      // Debounced single-PUT D1 writer
       function scheduleD1Sync(delayMs = DEBOUNCE_EDIT_MS) {
         if (!syncState.roomCode || syncState.isLocked) return;
         markUserActive();
         syncState.hasPendingPush = true;
-        setSyncStatus('syncing', 'queued');
+        setSyncStatus('syncing', 'mapper.sync.queued');
         clearTimeout(syncState.pushTimer);
         syncState.pushTimer = setTimeout(() => flushD1Sync(false), delayMs);
       }
@@ -982,7 +1070,7 @@
 
         syncState.isPushing = true;
         syncState.hasPendingPush = false;
-        if (!isUnload) setSyncStatus('syncing', 'saving');
+        if (!isUnload) setSyncStatus('syncing', 'mapper.sync.saving');
 
         try {
           const payloadToPush = buildSerializablePayload();
@@ -1015,23 +1103,15 @@
             }
           }
           syncState.cloudAvailable = true;
-          if (!syncState.hasPendingPush) setSyncStatus('synced', 'live');
+          if (!syncState.hasPendingPush) setSyncStatus('synced', 'mapper.sync.live');
         } catch (err) {
           if (!isUnload) {
             syncState.cloudAvailable = false;
             syncState.hasPendingPush = true;
-            setSyncStatus('error', 'retrying');
+            setSyncStatus('error', 'mapper.sync.retrying');
           }
         } finally {
           syncState.isPushing = false;
-        }
-      }
-
-      function updateDocumentTitle() {
-        if (syncState.roomTitle) {
-          document.title = t('meta.mapperRoomTitle', { title: syncState.roomTitle });
-        } else {
-          document.title = t('meta.mapperTitle');
         }
       }
 
@@ -1045,6 +1125,7 @@
         }
 
         const prevPositions = new Map(state.nodes.map(n => [n.id, { x: n.x, y: n.y, vx: n.vx, vy: n.vy }]));
+        const prevEdgeAnchors = new Map(state.edges.map(e => [e.id, { _mx: e._mx, _my: e._my }]));
         const localSnapshot = buildSerializablePayload();
         const { data: merged, changedFromRemote } = mergeCampaignStates(localSnapshot, remoteData);
 
@@ -1074,7 +1155,14 @@
           computeNodeMetrics(n);
         });
 
-        merged.edges.forEach(computeEdgeMetrics);
+        merged.edges.forEach(e => {
+          computeEdgeMetrics(e);
+          const prevA = prevEdgeAnchors.get(e.id);
+          if (prevA && typeof prevA._mx === 'number') {
+            e._mx = prevA._mx;
+            e._my = prevA._my;
+          }
+        });
 
         if (isTypingInInspector && state.selectedEdgeId) {
           const mergedEdge = merged.edges.find(e => e.id === state.selectedEdgeId);
@@ -1095,15 +1183,19 @@
         if (!isTypingInInspector) {
           const validIds = new Set(state.nodes.map(n => n.id));
           if (state.selectedNodeId) {
-            validIds.has(state.selectedNodeId) ? openNodeInspector(state.selectedNodeId, { preserveFocus: true }) : closeInspector();
+            validIds.has(state.selectedNodeId)
+              ? openNodeInspector(state.selectedNodeId, { preserveFocus: true, editMode: state.inspectorEditMode })
+              : closeInspector();
           } else if (state.selectedEdgeId) {
-            state.edges.some(e => e.id === state.selectedEdgeId) ? openEdgeInspector(state.selectedEdgeId, { preserveFocus: true }) : closeInspector();
+            state.edges.some(e => e.id === state.selectedEdgeId)
+              ? openEdgeInspector(state.selectedEdgeId, { preserveFocus: true })
+              : closeInspector();
           }
         }
 
         if (changedFromRemote) {
           syncState.lastActivityAt = Date.now();
-          wakeSimulation(0.35);
+          wakeSimulation();
           if (!options.silent) showToast(t('toast.syncedParty'));
         }
         return { changedFromRemote };
@@ -1142,12 +1234,12 @@
             flushD1Sync(false);
           } else {
             const isIdle = (Date.now() - syncState.lastActivityAt) > IDLE_THRESHOLD_MS;
-            setSyncStatus(isIdle ? 'idle' : 'synced', isIdle ? 'idle' : 'live');
+            setSyncStatus(isIdle ? 'idle' : 'synced', isIdle ? 'mapper.sync.idle' : 'mapper.sync.live');
           }
           return true;
         } catch (err) {
           syncState.cloudAvailable = false;
-          setSyncStatus('error', 'offline');
+          setSyncStatus('error', 'mapper.sync.offline');
           return false;
         } finally {
           syncState.isPulling = false;
@@ -1211,6 +1303,7 @@
         roleFilter: 'all',
         selectedNodeId: null,
         selectedEdgeId: null,
+        inspectorEditMode: false,
         hoveredNodeId: null,
         hoveredEdgeId: null,
         linkMode: false,
@@ -1220,8 +1313,9 @@
         mouseWorld: { x: 0, y: 0 },
         camera: { x: 0, y: 0, scale: 1 },
         cameraAnim: null,
-        simEnergy: 0,
+        lastActionAt: 0,
         isSimAwake: false,
+        edgesSettling: false,
         renderRequested: true,
         draggingNodeId: null,
         dragStartWorld: { x: 0, y: 0 },
@@ -1253,8 +1347,8 @@
         const trimmedStatus = (node.status || '').trim().slice(0, MAX_STATUS_LENGTH);
         if (node.category === 'person') {
           ctx.font = '700 9.5px Inter, sans-serif';
-          const badgeLabel = node.role === 'player' ? t('role.playerBadge') : t('role.npc');
-          maxSubW = Math.max(maxSubW, 54, ctx.measureText(badgeLabel).width + 16);
+          const roleText = node.role === 'player' ? t('role.playerBadge') : t('role.npc');
+          maxSubW = Math.max(maxSubW, Math.max(54, ctx.measureText(roleText).width + 16));
           extraH += 20;
         }
         if (trimmedStatus) {
@@ -1299,8 +1393,8 @@
         state.renderRequested = true;
       }
 
-      function wakeSimulation(energy = 0.65) {
-        state.simEnergy = Math.max(state.simEnergy, energy);
+      function wakeSimulation() {
+        state.lastActionAt = performance.now();
         state.isSimAwake = true;
         requestRender();
       }
@@ -1342,7 +1436,9 @@
           tone: validTones.includes(mappedTone) ? mappedTone : 'neutral',
           bidirectional: Boolean(raw.bidirectional),
           notes: raw.notes || '',
-          updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : Date.now()
+          updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : Date.now(),
+          _mx: null,
+          _my: null
         };
         computeEdgeMetrics(edge);
         return edge;
@@ -1431,12 +1527,14 @@
         overlay.classList.toggle('hidden', !(state.nodes.length === 0 && state.viewMode === 'web'));
       }
 
+      // Smooth proportional 2D bounding-box separation with generous spacing
       function resolveBoxCollisions() {
         const nodes = state.nodes;
         const count = nodes.length;
-        if (count < 2) return;
+        if (count < 2) return false;
+        let hasClash = false;
 
-        for (let pass = 0; pass < 4; pass++) {
+        for (let pass = 0; pass < 3; pass++) {
           for (let i = 0; i < count; i++) {
             const a = nodes[i];
             const boxA = getNodeBoxBounds(a);
@@ -1445,19 +1543,20 @@
               const boxB = getNodeBoxBounds(b);
 
               const overlapX = (boxA.halfW + boxB.halfW) - Math.abs(boxA.cx - boxB.cx);
-              if (overlapX <= 0) continue;
+              if (overlapX <= 0.25) continue;
 
               const overlapY = (boxA.halfH + boxB.halfH) - Math.abs(boxA.cy - boxB.cy);
-              if (overlapY <= 0) continue;
+              if (overlapY <= 0.25) continue;
 
+              hasClash = true;
               let pushX = 0;
               let pushY = 0;
               if (overlapX < overlapY) {
                 const dir = boxA.cx <= boxB.cx ? -1 : 1;
-                pushX = dir * (overlapX * 0.5 + 1.5);
+                pushX = dir * (overlapX * 0.45);
               } else {
                 const dir = boxA.cy <= boxB.cy ? -1 : 1;
-                pushY = dir * (overlapY * 0.5 + 1.5);
+                pushY = dir * (overlapY * 0.45);
               }
 
               const aDrag = state.draggingNodeId === a.id;
@@ -1466,107 +1565,132 @@
               if (aDrag && !bDrag) {
                 b.x -= pushX * 2;
                 b.y -= pushY * 2;
-                b.vx *= 0.4;
-                b.vy *= 0.4;
+                b.vx = b.vx * 0.55 - pushX * 0.16;
+                b.vy = b.vy * 0.55 - pushY * 0.16;
               } else if (bDrag && !aDrag) {
                 a.x += pushX * 2;
                 a.y += pushY * 2;
-                a.vx *= 0.4;
-                a.vy *= 0.4;
+                a.vx = a.vx * 0.55 + pushX * 0.16;
+                a.vy = a.vy * 0.55 + pushY * 0.16;
               } else if (!aDrag && !bDrag) {
                 a.x += pushX;
                 a.y += pushY;
                 b.x -= pushX;
                 b.y -= pushY;
-                if (pushX !== 0) { a.vx *= 0.35; b.vx *= 0.35; }
-                if (pushY !== 0) { a.vy *= 0.35; b.vy *= 0.35; }
+                a.vx = a.vx * 0.6 + pushX * 0.14;
+                a.vy = a.vy * 0.6 + pushY * 0.14;
+                b.vx = b.vx * 0.6 - pushX * 0.14;
+                b.vy = b.vy * 0.6 - pushY * 0.14;
               }
             }
           }
         }
+        return hasClash;
       }
 
-      function stepForceLayout() {
+      // Spacious, anti-sticky physics with zero inter-group attraction and gradual idle coast-down
+      function stepForceLayout(now = performance.now()) {
         const nodes = state.nodes;
         if (nodes.length === 0) {
           state.isSimAwake = false;
-          state.simEnergy = 0;
           return;
         }
 
-        let sumX = 0, sumY = 0;
-        for (let i = 0; i < nodes.length; i++) { sumX += nodes[i].x; sumY += nodes[i].y; }
-        const centerX = sumX / nodes.length;
-        const centerY = sumY / nodes.length;
-
-        for (let i = 0; i < nodes.length; i++) {
-          const a = nodes[i];
-          for (let j = i + 1; j < nodes.length; j++) {
-            const b = nodes[j];
-            let dx = b.x - a.x;
-            let dy = b.y - a.y;
-            let distSq = dx * dx + dy * dy;
-            if (distSq < 1) {
-              dx = Math.cos(i + j + 0.5) * 6;
-              dy = Math.sin(i + j + 0.5) * 6;
-              distSq = dx * dx + dy * dy;
-            }
-            const dist = Math.sqrt(distSq);
-            if (dist < 360) {
-              const force = Math.min(14, 18000 / distSq);
-              const fx = (dx / dist) * force;
-              const fy = (dy / dist) * force;
-              a.vx -= fx; a.vy -= fy;
-              b.vx += fx; b.vy += fy;
-            }
-          }
+        if (state.draggingNodeId) {
+          state.lastActionAt = now;
         }
 
-        const nodeMap = new Map(nodes.map(n => [n.id, n]));
-        state.edges.forEach(edge => {
-          const s = nodeMap.get(edge.source);
-          const tNode = nodeMap.get(edge.target);
-          if (!s || !tNode) return;
-          const dx = tNode.x - s.x;
-          const dy = tNode.y - s.y;
-          const dist = Math.max(1, Math.sqrt(dx * dx + dy * dy));
-          const extraSpan = ((edge._labelW || 60) > 100) ? 30 : 0;
-          const restLen = SPRING_REST_LENGTH + extraSpan;
-          const diff = dist - restLen;
-          const fx = (dx / dist) * diff * 0.015;
-          const fy = (dy / dist) * diff * 0.015;
-          s.vx += fx; s.vy += fy;
-          tNode.vx -= fx; tNode.vy -= fy;
-        });
+        const hasClash = resolveBoxCollisions();
+        if (hasClash) {
+          state.lastActionAt = Math.max(state.lastActionAt, now - 350);
+        }
 
+        const noActionMs = Math.max(0, now - state.lastActionAt);
+        const idleProgress = Math.min(1, Math.max(0, (noActionMs - 450) / 2750));
+        const activityEnvelope = Math.pow(1 - idleProgress, 1.8);
+
+        if (activityEnvelope > 0.01) {
+          for (let i = 0; i < nodes.length; i++) {
+            const a = nodes[i];
+            const mA = a._metrics || computeNodeMetrics(a);
+            for (let j = i + 1; j < nodes.length; j++) {
+              const b = nodes[j];
+              const mB = b._metrics || computeNodeMetrics(b);
+              let dx = b.x - a.x;
+              let dy = b.y - a.y;
+              let distSq = dx * dx + dy * dy;
+              if (distSq < 1) {
+                dx = Math.cos(i + j + 0.5) * 6;
+                dy = Math.sin(i + j + 0.5) * 6;
+                distSq = dx * dx + dy * dy;
+              }
+              const dist = Math.sqrt(distSq);
+              const reach = Math.max(440, mA.halfW + mB.halfW + 130);
+              if (dist < reach) {
+                const force = Math.min(12, 24000 / distSq) * activityEnvelope;
+                const fx = (dx / dist) * force;
+                const fy = (dy / dist) * force;
+                a.vx -= fx; a.vy -= fy;
+                b.vx += fx; b.vy += fy;
+              }
+            }
+          }
+
+          const nodeMap = new Map(nodes.map(n => [n.id, n]));
+          state.edges.forEach(edge => {
+            const s = nodeMap.get(edge.source);
+            const tgt = nodeMap.get(edge.target);
+            if (!s || !tgt) return;
+            const mS = s._metrics || computeNodeMetrics(s);
+            const mT = tgt._metrics || computeNodeMetrics(tgt);
+            const dx = tgt.x - s.x;
+            const dy = tgt.y - s.y;
+            const dist = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+            const extraSpan = ((edge._labelW || 60) > 100) ? 35 : 0;
+            const minSpan = Math.max(SPRING_REST_LENGTH + extraSpan, mS.halfW + mT.halfW + 95);
+            const maxSpan = minSpan + SPRING_SLACK_BAND;
+
+            let diff = 0;
+            let stiffness = 0;
+            if (dist < minSpan) {
+              diff = dist - minSpan;
+              stiffness = 0.014;
+            } else if (dist > maxSpan) {
+              diff = dist - maxSpan;
+              stiffness = 0.0055;
+            }
+
+            if (diff !== 0) {
+              const fx = (dx / dist) * diff * stiffness * activityEnvelope;
+              const fy = (dy / dist) * diff * stiffness * activityEnvelope;
+              s.vx += fx; s.vy += fy;
+              tgt.vx -= fx; tgt.vy -= fy;
+            }
+          });
+        }
+
+        const baseDamping = 0.86 - idleProgress * 0.30;
         let maxSpeed = 0;
+
         nodes.forEach(n => {
           if (n.id === state.draggingNodeId) {
             n.vx = 0;
             n.vy = 0;
             return;
           }
-          if (n.pinned) {
-            n.vx *= 0.5;
-            n.vy *= 0.5;
-          } else {
-            const pullX = (centerX - n.x) * 0.0014;
-            const pullY = (centerY - n.y) * 0.0014;
-            n.vx = (n.vx + pullX) * 0.72;
-            n.vy = (n.vy + pullY) * 0.72;
-          }
+          const nodeDamp = n.pinned ? Math.min(baseDamping, 0.56) : baseDamping;
+          n.vx *= nodeDamp;
+          n.vy *= nodeDamp;
           n.x += n.vx;
           n.y += n.vy;
           const speed = Math.hypot(n.vx, n.vy);
           if (speed > maxSpeed) maxSpeed = speed;
         });
 
-        resolveBoxCollisions();
+        const stillClashing = resolveBoxCollisions();
 
-        state.simEnergy *= 0.94;
-        if (!state.draggingNodeId && maxSpeed < 0.08 && state.simEnergy < 0.02) {
+        if (!state.draggingNodeId && !stillClashing && idleProgress >= 0.92 && maxSpeed < 0.035) {
           nodes.forEach(n => { n.vx = 0; n.vy = 0; });
-          state.simEnergy = 0;
           state.isSimAwake = false;
           saveToStorage({ sync: false });
         }
@@ -1587,12 +1711,12 @@
       function stepCameraAnimation(now) {
         const anim = state.cameraAnim;
         if (!anim) return;
-        const tNorm = Math.min(1, Math.max(0, (now - anim.startTime) / anim.duration));
-        const ease = 1 - Math.pow(1 - tNorm, 3);
+        const p = Math.min(1, Math.max(0, (now - anim.startTime) / anim.duration));
+        const ease = 1 - Math.pow(1 - p, 3);
         state.camera.x = anim.startX + (anim.targetX - anim.startX) * ease;
         state.camera.y = anim.startY + (anim.targetY - anim.startY) * ease;
         state.camera.scale = anim.startScale + (anim.targetScale - anim.startScale) * ease;
-        if (tNorm >= 1) state.cameraAnim = null;
+        if (p >= 1) state.cameraAnim = null;
       }
 
       function zoomCameraBy(factor) {
@@ -1627,26 +1751,6 @@
         const targetY = rect.height * 0.5 - ((minY + maxY) * 0.5) * scale;
         if (instant) { state.camera = { x: targetX, y: targetY, scale }; state.cameraAnim = null; requestRender(); }
         else animateCameraTo(targetX, targetY, scale, 300);
-      }
-
-      function tidyAndUntangleLayout() {
-        if (state.nodes.length === 0) return;
-        const count = state.nodes.length;
-        const radius = Math.max(190, count * 38);
-        state.nodes.forEach((n, idx) => {
-          n.pinned = false;
-          const angle = (idx / count) * Math.PI * 2;
-          n.x = Math.cos(angle) * radius;
-          n.y = Math.sin(angle) * radius;
-          n.vx = 0;
-          n.vy = 0;
-          touchNode(n);
-        });
-        wakeSimulation(1.0);
-        for (let i = 0; i < 45; i++) stepForceLayout();
-        fitAndRecenterCamera(false);
-        saveToStorage({ sync: true, delayMs: DEBOUNCE_EDIT_MS });
-        showToast(t('toast.untangled'));
       }
 
       function screenToWorld(clientX, clientY) {
@@ -1695,6 +1799,7 @@
         ctx.restore();
       }
 
+      // Twitch-free edge label layout with smooth temporal damping
       function buildEdgeLabelLayouts(edges, nodeMap) {
         const layouts = new Map();
         const boxes = [];
@@ -1708,19 +1813,22 @@
         });
 
         edges.forEach(edge => {
-          const s = nodeMap.get(edge.source), tNode = nodeMap.get(edge.target);
-          if (!s || !tNode) return;
+          const s = nodeMap.get(edge.source), tgt = nodeMap.get(edge.target);
+          if (!s || !tgt) return;
           const pairKey = [edge.source, edge.target].sort().join('::');
           const group = pairGroups.get(pairKey) || [edge];
           const idxInGroup = group.indexOf(edge), countInGroup = group.length;
-          const dx = tNode.x - s.x, dy = tNode.y - s.y;
+          const dx = tgt.x - s.x, dy = tgt.y - s.y;
           const dist = Math.max(1, Math.sqrt(dx * dx + dy * dy));
           const nx = -dy / dist, ny = dx / dist;
           const spreadOffset = countInGroup > 1 ? (idxInGroup - (countInGroup - 1) / 2) * 38 * (edge.source < edge.target ? 1 : -1) : 0;
           const item = {
+            edge,
             edgeId: edge.id,
-            mx: (s.x + tNode.x) * 0.5 + nx * spreadOffset,
-            my: (s.y + tNode.y) * 0.5 + ny * spreadOffset,
+            mx: (s.x + tgt.x) * 0.5 + nx * spreadOffset,
+            my: (s.y + tgt.y) * 0.5 + ny * spreadOffset,
+            nx,
+            ny,
             w: edge._labelW || computeEdgeMetrics(edge),
             h: 20
           };
@@ -1729,7 +1837,7 @@
         });
 
         const nodeObstacles = Array.from(nodeMap.values()).map(getNodeBoxBounds);
-        for (let iter = 0; iter < 5; iter++) {
+        for (let iter = 0; iter < 6; iter++) {
           for (let i = 0; i < boxes.length; i++) {
             const box = boxes[i];
             for (let j = i + 1; j < boxes.length; j++) {
@@ -1737,21 +1845,60 @@
               const ox = (box.w * 0.5 + b.w * 0.5 + 10) - Math.abs(box.mx - b.mx);
               const oy = (box.h * 0.5 + b.h * 0.5 + 8) - Math.abs(box.my - b.my);
               if (ox > 0 && oy > 0) {
-                if (ox < oy) { const d = box.mx <= b.mx ? -1 : 1; box.mx += d * (ox * 0.5 + 1); b.mx -= d * (ox * 0.5 + 1); }
-                else { const d = box.my <= b.my ? -1 : 1; box.my += d * (oy * 0.5 + 1); b.my -= d * (oy * 0.5 + 1); }
+                if (ox < oy) {
+                  const d = box.mx <= b.mx ? -1 : 1;
+                  box.mx += d * ox * 0.25;
+                  b.mx -= d * ox * 0.25;
+                } else {
+                  const d = box.my <= b.my ? -1 : 1;
+                  box.my += d * oy * 0.25;
+                  b.my -= d * oy * 0.25;
+                }
               }
             }
             for (let k = 0; k < nodeObstacles.length; k++) {
               const ob = nodeObstacles[k];
-              const ox = (box.w * 0.5 + ob.halfW + 12) - Math.abs(box.mx - ob.cx);
-              const oy = (box.h * 0.5 + ob.halfH + 12) - Math.abs(box.my - ob.cy);
+              const spanX = box.w * 0.5 + ob.halfW + 10;
+              const spanY = box.h * 0.5 + ob.halfH + 10;
+              const ox = spanX - Math.abs(box.mx - ob.cx);
+              const oy = spanY - Math.abs(box.my - ob.cy);
               if (ox > 0 && oy > 0) {
-                if (ox < oy) box.mx += (box.mx <= ob.cx ? -1 : 1) * (ox + 2);
-                else box.my += (box.my <= ob.cy ? -1 : 1) * (oy + 2);
+                const penX = ox / spanX;
+                const penY = oy / spanY;
+                if (penX < penY) {
+                  const d = box.mx <= ob.cx ? -1 : 1;
+                  box.mx += d * ox * 0.45;
+                } else {
+                  const d = box.my <= ob.cy ? -1 : 1;
+                  box.my += d * oy * 0.45;
+                }
               }
             }
           }
         }
+
+        let anySettling = false;
+        boxes.forEach(item => {
+          const e = item.edge;
+          if (typeof e._mx !== 'number' || typeof e._my !== 'number') {
+            e._mx = item.mx;
+            e._my = item.my;
+          } else {
+            const diffX = item.mx - e._mx;
+            const diffY = item.my - e._my;
+            if (Math.hypot(diffX, diffY) < 0.15) {
+              e._mx = item.mx;
+              e._my = item.my;
+            } else {
+              e._mx += diffX * 0.26;
+              e._my += diffY * 0.26;
+              anySettling = true;
+            }
+          }
+          item.mx = e._mx;
+          item.my = e._my;
+        });
+        state.edgesSettling = anySettling;
         return layouts;
       }
 
@@ -1796,56 +1943,55 @@
         edgeHitCache = [];
 
         state.edges.forEach(edge => {
-          const s = nodeMap.get(edge.source), tNode = nodeMap.get(edge.target);
-          if (!s || !tNode) return;
+          const s = nodeMap.get(edge.source), tgt = nodeMap.get(edge.target);
+          if (!s || !tgt) return;
           const layout = edgeLayouts.get(edge.id);
-          const mx = layout ? layout.mx : (s.x + tNode.x) * 0.5;
-          const my = layout ? layout.my : (s.y + tNode.y) * 0.5;
-          const cx = 2 * mx - 0.5 * (s.x + tNode.x);
-          const cy = 2 * my - 0.5 * (s.y + tNode.y);
-          const isCurved = Math.hypot(mx - (s.x + tNode.x) * 0.5, my - (s.y + tNode.y) * 0.5) > 2;
+          const mx = layout ? layout.mx : (s.x + tgt.x) * 0.5;
+          const my = layout ? layout.my : (s.y + tgt.y) * 0.5;
+          const cx = 2 * mx - 0.5 * (s.x + tgt.x);
+          const cy = 2 * my - 0.5 * (s.y + tgt.y);
+          const isCurved = Math.hypot(mx - (s.x + tgt.x) * 0.5, my - (s.y + tgt.y) * 0.5) > 0.6;
 
           const isSelected = state.selectedEdgeId === edge.id;
           const isHovered = state.hoveredEdgeId === edge.id;
           const isFocusRelated = focusEdgeIds.has(edge.id);
-          const isFilterDimmed = hasActiveFilter && (!matchingIds.has(s.id) && !matchingIds.has(tNode.id));
+          const isFilterDimmed = hasActiveFilter && (!matchingIds.has(s.id) && !matchingIds.has(tgt.id));
           const isFocusDimmed = state.selectedNodeId && !isFocusRelated && !isSelected;
 
           const edgeAlpha = (isFilterDimmed || isFocusDimmed) ? 0.16 : ((isSelected || isHovered || isFocusRelated) ? 1 : 0.85);
           const tone = TONES[edge.tone] || TONES.neutral;
           const sCat = CATEGORIES[s.category] || CATEGORIES.person;
-          const tCat = CATEGORIES[tNode.category] || CATEGORIES.person;
+          const tCat = CATEGORIES[tgt.category] || CATEGORIES.person;
 
           ctx.save();
           ctx.globalAlpha = edgeAlpha;
 
-          const grad = ctx.createLinearGradient(s.x, s.y, tNode.x, tNode.y);
+          const grad = ctx.createLinearGradient(s.x, s.y, tgt.x, tgt.y);
           grad.addColorStop(0, sCat.color);
           grad.addColorStop(0.5, tone.stroke);
           grad.addColorStop(1, tCat.color);
 
           ctx.strokeStyle = isSelected ? '#ffffff' : grad;
           ctx.lineWidth = isSelected || isHovered ? 3.2 : (isFocusRelated ? 2.6 : 2);
-          if (tone.dashed) { ctx.setLineDash([6, 6]); ctx.lineDashOffset = -timeSec * 14; }
-          else ctx.setLineDash([]);
+          ctx.setLineDash(tone.dashed ? [6, 6] : []);
 
           ctx.beginPath();
           ctx.moveTo(s.x, s.y);
-          isCurved ? ctx.quadraticCurveTo(cx, cy, tNode.x, tNode.y) : ctx.lineTo(tNode.x, tNode.y);
+          isCurved ? ctx.quadraticCurveTo(cx, cy, tgt.x, tgt.y) : ctx.lineTo(tgt.x, tgt.y);
           ctx.stroke();
           ctx.setLineDash([]);
 
           if ((isSelected || isHovered || isFocusRelated) && !isFilterDimmed) {
             const p = edge.bidirectional ? 0.5 - 0.5 * Math.cos(timeSec * 1.9) : (timeSec * 0.42) % 1;
             const inv = 1 - p;
-            const px = isCurved ? (inv * inv * s.x + 2 * inv * p * cx + p * p * tNode.x) : (s.x + (tNode.x - s.x) * p);
-            const py = isCurved ? (inv * inv * s.y + 2 * inv * p * cy + p * p * tNode.y) : (s.y + (tNode.y - s.y) * p);
+            const px = isCurved ? (inv * inv * s.x + 2 * inv * p * cx + p * p * tgt.x) : (s.x + (tgt.x - s.x) * p);
+            const py = isCurved ? (inv * inv * s.y + 2 * inv * p * cy + p * p * tgt.y) : (s.y + (tgt.y - s.y) * p);
             ctx.fillStyle = '#ffffff';
             ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill();
           }
 
-          const angle = isCurved ? Math.atan2(tNode.y - cy, tNode.x - cx) : Math.atan2(tNode.y - s.y, tNode.x - s.x);
-          const ax = tNode.x - Math.cos(angle) * 28.5, ay = tNode.y - Math.sin(angle) * 28.5;
+          const angle = isCurved ? Math.atan2(tgt.y - cy, tgt.x - cx) : Math.atan2(tgt.y - s.y, tgt.x - s.x);
+          const ax = tgt.x - Math.cos(angle) * 28.5, ay = tgt.y - Math.sin(angle) * 28.5;
           ctx.fillStyle = isSelected ? '#ffffff' : tone.stroke;
           ctx.beginPath();
           ctx.moveTo(ax, ay);
@@ -1855,7 +2001,7 @@
           ctx.fill();
 
           if (edge.bidirectional) {
-            const startAngle = isCurved ? Math.atan2(s.y - cy, s.x - cx) : Math.atan2(s.y - tNode.y, s.x - tNode.x);
+            const startAngle = isCurved ? Math.atan2(s.y - cy, s.x - cx) : Math.atan2(s.y - tgt.y, s.x - tgt.x);
             const sxArrow = s.x - Math.cos(startAngle) * 28.5, syArrow = s.y - Math.sin(startAngle) * 28.5;
             ctx.beginPath();
             ctx.moveTo(sxArrow, syArrow);
@@ -1880,7 +2026,7 @@
           ctx.textBaseline = 'middle';
           ctx.fillText(edge.label, mx, my + 0.5);
 
-          edgeHitCache.push({ id: edge.id, sx: s.x, sy: s.y, tx: tNode.x, ty: tNode.y, cx, cy, isCurved, pillX, pillY, pillW, pillH });
+          edgeHitCache.push({ id: edge.id, sx: s.x, sy: s.y, tx: tgt.x, ty: tgt.y, cx, cy, isCurved, pillX, pillY, pillW, pillH });
           ctx.restore();
         });
 
@@ -1896,28 +2042,28 @@
 
         state.nodes.forEach(node => {
           const cat = CATEGORIES[node.category] || CATEGORIES.person;
+          const [gr, gg, gb] = cat.rgb || [255, 59, 127];
           const m = node._metrics || computeNodeMetrics(node);
           const isSelected = state.selectedNodeId === node.id;
           const isHovered = state.hoveredNodeId === node.id;
           const isLinkSource = state.linkMode && state.linkSourceId === node.id;
           const isPlayer = node.category === 'person' && node.role === 'player';
-          const isHighlighted = isSelected || isHovered || isLinkSource;
+          const isEmphasized = isSelected || isHovered || isLinkSource;
 
           const isFilterDimmed = hasActiveFilter && !matchingIds.has(node.id);
           const isFocusDimmed = state.selectedNodeId && !focusNodeIds.has(node.id);
           ctx.save();
           ctx.globalAlpha = (isFilterDimmed || isFocusDimmed) ? 0.22 : 1;
 
-          const glowRadius = isHighlighted ? 68 : 56;
-          const auraGrad = ctx.createRadialGradient(node.x, node.y, 18, node.x, node.y, glowRadius);
-          auraGrad.addColorStop(0, `rgba(${cat.rgb}, ${isHighlighted ? 0.72 : 0.56})`);
-          auraGrad.addColorStop(0.4, `rgba(${cat.rgb}, ${isHighlighted ? 0.34 : 0.24})`);
-          auraGrad.addColorStop(0.75, `rgba(${cat.rgb}, ${isHighlighted ? 0.11 : 0.07})`);
-          auraGrad.addColorStop(1, `rgba(${cat.rgb}, 0)`);
+          // Radial glow of the node's own category colour
+          const glowRadius = isEmphasized ? 62 : 52;
+          const auraGrad = ctx.createRadialGradient(node.x, node.y, 10, node.x, node.y, glowRadius);
+          auraGrad.addColorStop(0, `rgba(${gr}, ${gg}, ${gb}, ${isEmphasized ? 0.68 : 0.54})`);
+          auraGrad.addColorStop(0.45, `rgba(${gr}, ${gg}, ${gb}, ${isEmphasized ? 0.30 : 0.22})`);
+          auraGrad.addColorStop(0.78, `rgba(${gr}, ${gg}, ${gb}, 0.07)`);
+          auraGrad.addColorStop(1, `rgba(${gr}, ${gg}, ${gb}, 0)`);
           ctx.fillStyle = auraGrad;
-          ctx.beginPath();
-          ctx.arc(node.x, node.y, glowRadius, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(node.x, node.y, glowRadius, 0, Math.PI * 2); ctx.fill();
 
           if (isPlayer) {
             ctx.beginPath(); ctx.arc(node.x, node.y, 27.5, 0, Math.PI * 2);
@@ -1926,7 +2072,7 @@
 
           ctx.save();
           ctx.shadowColor = cat.color;
-          ctx.shadowBlur = isHighlighted ? 22 : 14;
+          ctx.shadowBlur = isEmphasized ? 24 : 16;
           ctx.beginPath(); ctx.arc(node.x, node.y, 23, 0, Math.PI * 2);
           ctx.fillStyle = cat.color; ctx.fill();
           ctx.restore();
@@ -1957,17 +2103,17 @@
 
           let nextSubY = pillY + pillH + 4;
           if (node.category === 'person') {
-            ctx.font = '700 9.5px Inter, sans-serif';
-            const badgeText = isPlayer ? t('role.playerBadge') : t('role.npc');
-            const badgeW = Math.max(54, ctx.measureText(badgeText).width + 16);
-            drawRoundedRectPath(ctx, node.x - badgeW * 0.5, nextSubY, badgeW, 16, 8);
+            const roleBadgeLabel = isPlayer ? t('role.playerBadge') : t('role.npc');
+            const rolePillW = Math.max(54, m.halfW - BOX_PAD_X > 27 ? Math.min(82, m.pillW * 0.72) : 54);
+            drawRoundedRectPath(ctx, node.x - rolePillW * 0.5, nextSubY, rolePillW, 16, 8);
             ctx.fillStyle = isPlayer ? '#3b2f0b' : '#1b1f54';
             ctx.fill();
             ctx.lineWidth = 1;
             ctx.strokeStyle = isPlayer ? '#ffd166' : 'rgba(255, 255, 255, 0.45)';
             ctx.stroke();
+            ctx.font = '700 9.5px Inter, sans-serif';
             ctx.fillStyle = isPlayer ? '#ffd166' : '#ffffff';
-            ctx.fillText(badgeText, node.x, nextSubY + 8.5);
+            ctx.fillText(roleBadgeLabel, node.x, nextSubY + 8.5, rolePillW - 8);
             nextSubY += 20;
           }
 
@@ -2006,9 +2152,9 @@
           const e = edgeHitCache[i];
           if (wx >= e.pillX - 4 && wx <= e.pillX + e.pillW + 4 && wy >= e.pillY - 4 && wy <= e.pillY + e.pillH + 4) return e.id;
           for (let s = 1; s < 16; s++) {
-            const tNorm = s / 16, inv = 1 - tNorm;
-            const px = e.isCurved ? (inv * inv * e.sx + 2 * inv * tNorm * e.cx + tNorm * tNorm * e.tx) : (e.sx + (e.tx - e.sx) * tNorm);
-            const py = e.isCurved ? (inv * inv * e.sy + 2 * inv * tNorm * e.cy + tNorm * tNorm * e.ty) : (e.sy + (e.ty - e.sy) * tNorm);
+            const p = s / 16, inv = 1 - p;
+            const px = e.isCurved ? (inv * inv * e.sx + 2 * inv * p * e.cx + p * p * e.tx) : (e.sx + (e.tx - e.sx) * p);
+            const py = e.isCurved ? (inv * inv * e.sy + 2 * inv * p * e.cy + p * p * e.ty) : (e.sy + (e.ty - e.sy) * p);
             if (Math.hypot(wx - px, wy - py) <= 8) return e.id;
           }
         }
@@ -2022,7 +2168,13 @@
         if (!grid) return;
 
         if (headerBar) headerBar.classList.toggle('hidden', state.nodes.length > 0);
-        const filtered = state.nodes.filter(nodeMatchesFilters);
+        // Players always on top, sorted alphabetically A–Z
+        const filtered = state.nodes.filter(nodeMatchesFilters).sort((a, b) => {
+          const aIsPlayer = a.category === 'person' && a.role === 'player';
+          const bIsPlayer = b.category === 'person' && b.role === 'player';
+          if (aIsPlayer !== bIsPlayer) return aIsPlayer ? -1 : 1;
+          return (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' });
+        });
         if (countLabel) countLabel.textContent = t('dir.showingCount', { filtered: filtered.length, total: state.nodes.length });
 
         if (filtered.length === 0) {
@@ -2037,12 +2189,9 @@
         const nodeMap = new Map(state.nodes.map(n => [n.id, n]));
         grid.innerHTML = filtered.map(node => {
           const cat = CATEGORIES[node.category] || CATEGORIES.person;
-          const catLabel = t('cat.' + (CATEGORIES[node.category] ? node.category : 'person'));
           const isPlayer = node.category === 'person' && node.role === 'player';
-          const roleLabel = isPlayer ? t('role.player') : t('role.npc');
           const relatedEdges = state.edges.filter(e => e.source === node.id || e.target === node.id);
           const connCount = relatedEdges.length;
-          const linkCountText = connCount === 1 ? t('dir.linkSingle', { count: connCount }) : t('dir.linkPlural', { count: connCount });
           const isExpanded = state.expandedCardIds.has(node.id);
           const opacity = typeof node.bgOpacity === 'number' ? node.bgOpacity : 0.35;
           const gradOpacity = Math.max(0.18, 0.92 - opacity * 0.72);
@@ -2074,6 +2223,10 @@
                   </button>`;
               }).join('');
 
+          const linkCountLabel = connCount === 1
+            ? t('dir.linkSingle', { count: connCount })
+            : t('dir.linkPlural', { count: connCount });
+
           return `
             <div data-card-id="${escapeAttr(node.id)}" class="dir-entity-card relative rounded-2xl overflow-hidden border border-white/25 hover:border-white bg-indigoPanel cursor-pointer transition shadow-lg flex flex-col justify-between self-start">
               <div class="relative flex flex-col justify-between min-h-[195px] bg-indigoCard overflow-hidden">
@@ -2084,9 +2237,9 @@
                     <div class="flex items-center gap-1.5 flex-wrap">
                       <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-indigoPanel/95 border border-white/20 text-[10px] font-bold uppercase tracking-wider text-white">
                         <span class="w-2 h-2 rounded-full" style="background-color: ${cat.color};"></span>
-                        <span>${escapeHtml(catLabel)}</span>
+                        <span>${escapeHtml(getCategoryLabel(node.category))}</span>
                       </span>
-                      ${node.category === 'person' ? `<span class="px-2 py-0.5 rounded-md ${isPlayer ? 'bg-[#3b2f0b] border-[#ffd166] text-[#ffd166]' : 'bg-indigoControl border-white/40 text-white'} border text-[10px] font-bold uppercase tracking-wider">${escapeHtml(roleLabel)}</span>` : ''}
+                      ${node.category === 'person' ? `<span class="px-2 py-0.5 rounded-md ${isPlayer ? 'bg-[#3b2f0b] border-[#ffd166] text-[#ffd166]' : 'bg-indigoControl border-white/40 text-white'} border text-[10px] font-bold uppercase tracking-wider">${escapeHtml(isPlayer ? t('role.player') : t('role.npc'))}</span>` : ''}
                     </div>
                     ${node.status ? `<span class="px-2 py-0.5 rounded-md bg-indigoPanel/95 border border-white/20 text-[10px] font-semibold text-white truncate max-w-[115px]">${escapeHtml(node.status)}</span>` : ''}
                   </div>
@@ -2096,7 +2249,7 @@
                 <div class="relative z-10 px-4 pb-3 pt-2 flex items-center justify-between gap-2 border-t border-white/15">
                   <div class="flex flex-wrap gap-1 min-w-0">${tagsHtml}</div>
                   <button type="button" data-toggle-links-id="${escapeAttr(node.id)}" class="dir-expand-links-btn indigo-control px-2.5 py-1 rounded-lg text-[11px] font-bold text-white shrink-0 flex items-center gap-1">
-                    <span>${escapeHtml(linkCountText)}</span>
+                    <span>${escapeHtml(linkCountLabel)}</span>
                     <span class="dir-expand-chevron text-[9px] leading-none ${isExpanded ? 'is-open' : ''}">▼</span>
                   </button>
                 </div>
@@ -2142,15 +2295,125 @@
         });
       }
 
+      // Read-only Entity Details View updater
+      function updateNodeReadOnlyView(node) {
+        const cat = CATEGORIES[node.category] || CATEGORIES.person;
+        const isPlayer = node.category === 'person' && node.role === 'player';
+        const opacity = typeof node.bgOpacity === 'number' ? node.bgOpacity : 0.35;
+
+        document.getElementById('inspectorCatDot').style.backgroundColor = cat.color;
+        document.getElementById('viewCatDot').style.backgroundColor = cat.color;
+        document.getElementById('viewCatText').textContent = getCategoryLabel(node.category);
+        document.getElementById('viewEntityName').textContent = node.name || t('insp.unnamed');
+
+        const statusPill = document.getElementById('viewStatusPill');
+        if (node.status) {
+          statusPill.textContent = node.status;
+          statusPill.classList.remove('hidden');
+        } else {
+          statusPill.classList.add('hidden');
+        }
+
+        const headerRoleBadge = document.getElementById('inspectorHeaderRoleBadge');
+        const viewRolePill = document.getElementById('viewRolePill');
+        if (node.category === 'person') {
+          const text = isPlayer ? t('role.playerBadge') : t('role.npc');
+          headerRoleBadge.textContent = text;
+          headerRoleBadge.classList.remove('hidden');
+          viewRolePill.textContent = text;
+          viewRolePill.classList.remove('hidden');
+        } else {
+          headerRoleBadge.classList.add('hidden');
+          viewRolePill.classList.add('hidden');
+        }
+
+        const imgLayer = document.getElementById('viewPreviewImgLayer');
+        const gradLayer = document.getElementById('viewPreviewGradLayer');
+        if (node.bgImage) {
+          imgLayer.style.backgroundImage = `url('${node.bgImage.replace(/'/g, "\\'")}')`;
+          imgLayer.style.opacity = String(opacity);
+          gradLayer.style.opacity = String(Math.max(0.15, 0.95 - opacity * 0.78));
+        } else {
+          imgLayer.style.backgroundImage = 'none';
+          imgLayer.style.opacity = '0';
+          gradLayer.style.opacity = '1';
+        }
+
+        const tagsRow = document.getElementById('viewTagsRow');
+        const tags = Array.isArray(node.tags) ? node.tags.filter(Boolean) : [];
+        if (tags.length > 0) {
+          tagsRow.innerHTML = tags.map(tag =>
+            `<span class="px-2 py-0.5 rounded-md bg-indigoPanel/95 border border-white/20 text-[10px] font-semibold text-white">#${escapeHtml(tag)}</span>`
+          ).join('');
+          tagsRow.classList.remove('hidden');
+        } else {
+          tagsRow.innerHTML = '';
+          tagsRow.classList.add('hidden');
+        }
+
+        const notesEl = document.getElementById('viewNotesText');
+        if (node.notes && node.notes.trim()) {
+          notesEl.textContent = node.notes;
+          notesEl.className = 'text-xs leading-relaxed text-white/95 whitespace-pre-wrap break-words';
+        } else {
+          notesEl.textContent = t('dir.noNotes');
+          notesEl.className = 'text-xs leading-relaxed text-white/55 italic';
+        }
+
+        document.getElementById('btnEnterModifyModeText').textContent = tLocal('Modify', '編輯');
+        renderReadOnlyConnections(node.id);
+      }
+
+      function renderReadOnlyConnections(nodeId) {
+        const listEl = document.getElementById('viewConnList');
+        const countEl = document.getElementById('viewConnCount');
+        const relatedEdges = state.edges.filter(e => e.source === nodeId || e.target === nodeId);
+        countEl.textContent = String(relatedEdges.length);
+        const nodeMap = new Map(state.nodes.map(n => [n.id, n]));
+
+        if (relatedEdges.length === 0) {
+          listEl.innerHTML = `<div class="text-xs text-white/65 bg-indigoCard/60 rounded-xl px-3 py-2.5 border border-white/15">${escapeHtml(t('dir.noLinks'))}</div>`;
+          return;
+        }
+
+        listEl.innerHTML = relatedEdges.map(edge => {
+          const isOutgoing = edge.source === nodeId;
+          const other = nodeMap.get(isOutgoing ? edge.target : edge.source);
+          if (!other) return '';
+          const otherCat = CATEGORIES[other.category] || CATEGORIES.person;
+          const tone = TONES[edge.tone] || TONES.neutral;
+          return `
+            <button type="button" data-view-jump-id="${escapeAttr(other.id)}" class="view-jump-node-btn w-full indigo-card hover:bg-indigoHover rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-left transition">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${otherCat.color};"></span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-white truncate">${escapeHtml(other.name)}</div>
+                  <div class="text-[11px] text-white/80 flex items-center gap-1 truncate">
+                    <span>${edge.bidirectional ? '↔' : (isOutgoing ? '→' : '←')}</span>
+                    <span class="font-semibold" style="color: ${tone.stroke};">${escapeHtml(edge.label)}</span>
+                  </div>
+                </div>
+              </div>
+              <span class="text-[11px] text-white/50 shrink-0">›</span>
+            </button>`;
+        }).join('');
+
+        listEl.querySelectorAll('.view-jump-node-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tid = btn.getAttribute('data-view-jump-id');
+            if (tid) openNodeInspector(tid);
+          });
+        });
+      }
+
       function updateInspectorPreviewCard(node) {
         const cat = CATEGORIES[node.category] || CATEGORIES.person;
-        const catKey = CATEGORIES[node.category] ? node.category : 'person';
         const isPlayer = node.category === 'person' && node.role === 'player';
         const opacity = typeof node.bgOpacity === 'number' ? node.bgOpacity : 0.35;
 
         document.getElementById('inspectorCatDot').style.backgroundColor = cat.color;
         document.getElementById('previewCatDot').style.backgroundColor = cat.color;
-        document.getElementById('previewCatText').textContent = t('cat.' + catKey);
+        document.getElementById('previewCatText').textContent = getCategoryLabel(node.category);
         document.getElementById('previewEntityName').textContent = node.name || t('insp.unnamed');
 
         const statusPill = document.getElementById('previewStatusPill');
@@ -2246,6 +2509,7 @@
               state.edges = state.edges.filter(e => e.id !== eid);
               saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
               renderInspectorConnections(nodeId);
+              renderReadOnlyConnections(nodeId);
               showToast(t('toast.connRemoved'));
             });
           });
@@ -2255,33 +2519,11 @@
         const prevVal = targetSelect.value;
         targetSelect.innerHTML = otherNodes.length === 0
           ? `<option value="">${escapeHtml(t('insp.noOtherEntries'))}</option>`
-          : otherNodes.map(n => {
-              const singularKey = 'cat.singular.' + (CATEGORIES[n.category] ? n.category : 'person');
-              return `<option value="${escapeAttr(n.id)}">${escapeHtml(n.name)} (${escapeHtml(t(singularKey))})</option>`;
-            }).join('');
+          : otherNodes.map(n => `<option value="${escapeAttr(n.id)}">${escapeHtml(n.name)} (${escapeHtml(getCategorySingular(n.category))})</option>`).join('');
         if (prevVal && otherNodes.some(n => n.id === prevVal)) targetSelect.value = prevVal;
       }
 
-      function openNodeInspector(nodeId, options = { preserveFocus: false }) {
-        const node = state.nodes.find(n => n.id === nodeId);
-        if (!node) return;
-        const wasAlreadyOpen = state.selectedNodeId === node.id && !document.getElementById('inspectorDrawer').classList.contains('hidden');
-        state.selectedNodeId = node.id;
-        state.selectedEdgeId = null;
-        requestRender();
-
-        const drawer = document.getElementById('inspectorDrawer');
-        document.getElementById('inspectorHeaderLabel').textContent = t('insp.entityTitle');
-        document.getElementById('nodeInspectorContent').classList.remove('hidden');
-        document.getElementById('edgeInspectorContent').classList.add('hidden');
-        drawer.classList.remove('hidden');
-
-        if (!wasAlreadyOpen && !options.preserveFocus) {
-          drawer.style.pointerEvents = 'none';
-          clearTimeout(drawer._touchGuardTimer);
-          drawer._touchGuardTimer = setTimeout(() => { drawer.style.pointerEvents = ''; }, 240);
-        }
-
+      function populateNodeEditFields(node, preserveCardUrlRow = false) {
         document.getElementById('inspNameInput').value = (node.name || '').slice(0, MAX_NAME_LENGTH);
         document.getElementById('inspNameCount').textContent = `${document.getElementById('inspNameInput').value.length} / ${MAX_NAME_LENGTH}`;
         document.getElementById('inspCategorySelect').value = node.category;
@@ -2294,14 +2536,77 @@
         if (node.category === 'person') {
           roleSection.classList.remove('hidden');
           updateInspectorRoleButtons(node.role || 'npc');
-        } else roleSection.classList.add('hidden');
+        } else {
+          roleSection.classList.add('hidden');
+        }
 
-        if (!options.preserveFocus) {
+        if (!preserveCardUrlRow) {
           document.getElementById('cardBgUrlRow').classList.add('hidden');
         }
         document.getElementById('cardBgUrlInput').value = node.bgImage && !node.bgImage.startsWith('data:') ? node.bgImage : '';
+        document.getElementById('btnDoneModify').textContent = tLocal('Done', '完成');
+        document.getElementById('btnFinishEditBottom').textContent = tLocal('Done Editing', '完成編輯');
         updateInspectorPreviewCard(node);
         renderInspectorConnections(node.id);
+      }
+
+      function setNodeInspectorEditMode(isEdit) {
+        const node = state.nodes.find(n => n.id === state.selectedNodeId);
+        if (!node) return;
+        state.inspectorEditMode = Boolean(isEdit);
+
+        const viewEl = document.getElementById('nodeInspectorViewContent');
+        const editEl = document.getElementById('nodeInspectorEditContent');
+        const doneBtn = document.getElementById('btnDoneModify');
+        const headerLabel = document.getElementById('inspectorHeaderLabel');
+
+        if (state.inspectorEditMode) {
+          headerLabel.textContent = t('insp.entityTitle');
+          viewEl.classList.add('hidden');
+          editEl.classList.remove('hidden');
+          doneBtn.classList.remove('hidden');
+          populateNodeEditFields(node, false);
+        } else {
+          headerLabel.textContent = tLocal('Entity Details', '條目詳情');
+          editEl.classList.add('hidden');
+          viewEl.classList.remove('hidden');
+          doneBtn.classList.add('hidden');
+          updateNodeReadOnlyView(node);
+        }
+      }
+
+      function openNodeInspector(nodeId, options = { preserveFocus: false, editMode: false }) {
+        const node = state.nodes.find(n => n.id === nodeId);
+        if (!node) return;
+        const wasAlreadyOpen = state.selectedNodeId === node.id && !document.getElementById('inspectorDrawer').classList.contains('hidden');
+        state.selectedNodeId = node.id;
+        state.selectedEdgeId = null;
+        state.inspectorEditMode = Boolean(options.editMode);
+        requestRender();
+
+        const drawer = document.getElementById('inspectorDrawer');
+        document.getElementById('edgeInspectorContent').classList.add('hidden');
+        drawer.classList.remove('hidden');
+
+        if (!wasAlreadyOpen && !options.preserveFocus) {
+          drawer.style.pointerEvents = 'none';
+          clearTimeout(drawer._touchGuardTimer);
+          drawer._touchGuardTimer = setTimeout(() => { drawer.style.pointerEvents = ''; }, 240);
+        }
+
+        if (state.inspectorEditMode) {
+          document.getElementById('inspectorHeaderLabel').textContent = t('insp.entityTitle');
+          document.getElementById('nodeInspectorViewContent').classList.add('hidden');
+          document.getElementById('nodeInspectorEditContent').classList.remove('hidden');
+          document.getElementById('btnDoneModify').classList.remove('hidden');
+          populateNodeEditFields(node, Boolean(options.preserveFocus));
+        } else {
+          document.getElementById('inspectorHeaderLabel').textContent = tLocal('Entity Details', '條目詳情');
+          document.getElementById('nodeInspectorEditContent').classList.add('hidden');
+          document.getElementById('nodeInspectorViewContent').classList.remove('hidden');
+          document.getElementById('btnDoneModify').classList.add('hidden');
+          updateNodeReadOnlyView(node);
+        }
       }
 
       function openEdgeInspector(edgeId, options = { preserveFocus: false }) {
@@ -2310,12 +2615,15 @@
         const wasAlreadyOpen = state.selectedEdgeId === edge.id && !document.getElementById('inspectorDrawer').classList.contains('hidden');
         state.selectedEdgeId = edge.id;
         state.selectedNodeId = null;
+        state.inspectorEditMode = false;
         requestRender();
 
         const drawer = document.getElementById('inspectorDrawer');
         document.getElementById('inspectorHeaderLabel').textContent = t('insp.edgeTitle');
         document.getElementById('inspectorHeaderRoleBadge').classList.add('hidden');
-        document.getElementById('nodeInspectorContent').classList.add('hidden');
+        document.getElementById('btnDoneModify').classList.add('hidden');
+        document.getElementById('nodeInspectorViewContent').classList.add('hidden');
+        document.getElementById('nodeInspectorEditContent').classList.add('hidden');
         document.getElementById('edgeInspectorContent').classList.remove('hidden');
         drawer.classList.remove('hidden');
 
@@ -2354,6 +2662,7 @@
       function closeInspector() {
         state.selectedNodeId = null;
         state.selectedEdgeId = null;
+        state.inspectorEditMode = false;
         document.getElementById('inspectorDrawer').classList.add('hidden');
         requestRender();
       }
@@ -2363,7 +2672,7 @@
         if (!text) return;
         if (state.linkSourceId) {
           const src = state.nodes.find(n => n.id === state.linkSourceId);
-          text.innerHTML = t('mapper.linkSelectTarget', { name: escapeHtml(src ? src.name : '') });
+          text.innerHTML = t('mapper.linkSelectTarget', { name: escapeHtml(src ? src.name : 'Source') });
         } else {
           text.innerHTML = t('mapper.linkSelectSource');
         }
@@ -2474,7 +2783,7 @@
             return;
           }
           markUserActive();
-          setSyncStatus('syncing', 'syncing');
+          setSyncStatus('syncing', 'mapper.sync.syncing');
           if (syncState.hasPendingPush) {
             clearTimeout(syncState.pushTimer);
             await flushD1Sync(false);
@@ -2531,6 +2840,7 @@
                 ? 'cat-pill px-2.5 py-1 rounded-lg text-xs font-semibold indigo-control-active flex items-center gap-1.5 shrink-0'
                 : 'cat-pill px-2.5 py-1 rounded-lg text-xs font-medium text-white/85 hover:text-white hover:bg-indigoHover flex items-center gap-1.5 shrink-0';
             });
+            updateResponsiveFilterBar();
             if (state.viewMode === 'directory') renderDirectory();
             requestRender();
           });
@@ -2553,7 +2863,6 @@
         document.getElementById('btnZoomIn').addEventListener('click', () => zoomCameraBy(1.24));
         document.getElementById('btnZoomOut').addEventListener('click', () => zoomCameraBy(0.8));
         document.getElementById('btnZoomFit').addEventListener('click', () => fitAndRecenterCamera(false));
-        document.getElementById('btnTidyLayout').addEventListener('click', tidyAndUntangleLayout);
 
         const openNewEntryModal = () => {
           document.getElementById('newEntryForm').reset();
@@ -2598,16 +2907,16 @@
           const rect = canvas.getBoundingClientRect();
           const created = sanitizeNode({
             name, category, role: category === 'person' ? state.newModalRole : undefined, status, tags, notes,
-            x: (rect.width * 0.5 - state.camera.x) / state.camera.scale + (Math.random() - 0.5) * 90,
-            y: (rect.height * 0.5 - state.camera.y) / state.camera.scale + (Math.random() - 0.5) * 90,
+            x: (rect.width * 0.5 - state.camera.x) / state.camera.scale + (Math.random() - 0.5) * 110,
+            y: (rect.height * 0.5 - state.camera.y) / state.camera.scale + (Math.random() - 0.5) * 110,
             updatedAt: Date.now()
           });
 
           state.nodes.push(created);
-          wakeSimulation(0.85);
+          wakeSimulation();
           saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
           document.getElementById('newEntryModal').classList.add('hidden');
-          openNodeInspector(created.id);
+          openNodeInspector(created.id, { editMode: false });
           showToast(t('toast.addedEntry', { name: created.name }));
         });
 
@@ -2620,14 +2929,14 @@
 
         document.querySelectorAll('.preset-chip').forEach(chip => {
           chip.addEventListener('click', () => {
-            document.getElementById('linkModalLabelInput').value = chip.getAttribute('data-preset-label') || '';
+            document.getElementById('linkModalLabelInput').value = chip.getAttribute('data-preset-label') || chip.textContent || '';
             document.getElementById('linkModalToneSelect').value = chip.getAttribute('data-preset-tone') || 'allied';
           });
         });
 
         document.querySelectorAll('.quick-preset-chip').forEach(chip => {
           chip.addEventListener('click', () => {
-            document.getElementById('quickLinkLabelInput').value = chip.getAttribute('data-preset-label') || '';
+            document.getElementById('quickLinkLabelInput').value = chip.getAttribute('data-preset-label') || chip.textContent || '';
             document.getElementById('quickLinkToneSelect').value = chip.getAttribute('data-preset-tone') || 'allied';
           });
         });
@@ -2644,11 +2953,14 @@
             tone,
             updatedAt: Date.now()
           }));
-          wakeSimulation(0.65);
+          wakeSimulation();
           saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
           document.getElementById('linkModal').classList.add('hidden');
           exitLinkMode();
-          if (state.selectedNodeId) renderInspectorConnections(state.selectedNodeId);
+          if (state.selectedNodeId) {
+            renderInspectorConnections(state.selectedNodeId);
+            renderReadOnlyConnections(state.selectedNodeId);
+          }
           showToast(t('toast.relForged'));
         });
 
@@ -2683,7 +2995,7 @@
               state.nodes.forEach(n => { delete state.deleted[n.id]; });
               state.edges.forEach(ed => { delete state.deleted[ed.id]; });
               closeInspector();
-              wakeSimulation(0.8);
+              wakeSimulation();
               saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
               fitAndRecenterCamera(false);
               showToast(t('toast.imported', { count: state.nodes.length }));
@@ -2694,6 +3006,9 @@
         });
 
         document.getElementById('btnCloseInspector').addEventListener('click', closeInspector);
+        document.getElementById('btnEnterModifyMode').addEventListener('click', () => setNodeInspectorEditMode(true));
+        document.getElementById('btnDoneModify').addEventListener('click', () => setNodeInspectorEditMode(false));
+        document.getElementById('btnFinishEditBottom').addEventListener('click', () => setNodeInspectorEditMode(false));
 
         document.getElementById('inspNameInput').addEventListener('input', (e) => {
           const node = state.nodes.find(n => n.id === state.selectedNodeId);
@@ -2704,7 +3019,7 @@
           computeNodeMetrics(node);
           touchNode(node);
           updateInspectorPreviewCard(node);
-          wakeSimulation(0.25);
+          wakeSimulation();
           saveToStorage({ sync: true, delayMs: DEBOUNCE_EDIT_MS });
         });
 
@@ -2718,7 +3033,7 @@
           computeNodeMetrics(node);
           touchNode(node);
           updateInspectorPreviewCard(node);
-          wakeSimulation(0.25);
+          wakeSimulation();
           saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
         });
 
@@ -2730,6 +3045,7 @@
           touchNode(node);
           updateInspectorRoleButtons('npc');
           updateInspectorPreviewCard(node);
+          wakeSimulation();
           saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
         });
 
@@ -2741,6 +3057,7 @@
           touchNode(node);
           updateInspectorRoleButtons('player');
           updateInspectorPreviewCard(node);
+          wakeSimulation();
           saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
         });
 
@@ -2753,7 +3070,7 @@
           computeNodeMetrics(node);
           touchNode(node);
           updateInspectorPreviewCard(node);
-          wakeSimulation(0.25);
+          wakeSimulation();
           saveToStorage({ sync: true, delayMs: DEBOUNCE_EDIT_MS });
         });
 
@@ -2855,8 +3172,8 @@
               name: newName,
               category: newCat,
               role: newCat === 'person' ? document.getElementById('quickNewRoleSelect').value : undefined,
-              x: srcNode.x + Math.cos(angle) * SPRING_REST_LENGTH,
-              y: srcNode.y + Math.sin(angle) * SPRING_REST_LENGTH,
+              x: srcNode.x + Math.cos(angle) * (SPRING_REST_LENGTH + 40),
+              y: srcNode.y + Math.sin(angle) * (SPRING_REST_LENGTH + 40),
               updatedAt: Date.now()
             });
             state.nodes.push(created);
@@ -2872,9 +3189,10 @@
             updatedAt: Date.now()
           }));
           document.getElementById('quickLinkLabelInput').value = '';
-          wakeSimulation(0.75);
+          wakeSimulation();
           saveToStorage({ sync: true, delayMs: DEBOUNCE_STRUCTURAL_MS });
           renderInspectorConnections(srcNode.id);
+          renderReadOnlyConnections(srcNode.id);
           showToast(t('toast.quickLinkAdded'));
         });
 
@@ -3002,7 +3320,7 @@
               node.x = world.x;
               node.y = world.y;
               node.pinned = true;
-              wakeSimulation(0.35);
+              wakeSimulation();
             }
             return;
           }
@@ -3037,13 +3355,13 @@
           if (wasDraggingNode && state.pointerMoved) {
             const movedNode = state.nodes.find(n => n.id === draggedId);
             if (movedNode) touchNode(movedNode);
-            wakeSimulation(0.3);
+            wakeSimulation();
             saveToStorage({ sync: true, delayMs: DEBOUNCE_EDIT_MS });
             return;
           }
           if (!state.pointerMoved && !state.linkMode) {
             const world = screenToWorld(e.clientX, e.clientY);
-            if (draggedId) { openNodeInspector(draggedId); return; }
+            if (draggedId) { openNodeInspector(draggedId, { editMode: false }); return; }
             const hitEdgeId = hitTestEdge(world.x, world.y);
             if (hitEdgeId) { openEdgeInspector(hitEdgeId); return; }
             closeInspector();
@@ -3090,20 +3408,17 @@
 
         canvas.addEventListener('touchend', (e) => { if (e.touches.length < 2) pinchStartDist = 0; });
 
-        // Re-translate dynamic UI & canvas elements on EN <-> 繁 language change
         window.addEventListener('d1:langchange', () => {
           updateDocumentTitle();
-          setSyncStatus(syncState.statusMode, syncState.statusKey);
-          state.nodes.forEach(computeNodeMetrics);
-          updateResponsiveFilterBar();
+          setSyncStatus(syncState.lastStatusMode, syncState.lastStatusKey);
           if (state.linkMode) updateLinkModeBannerText();
+          state.nodes.forEach(n => computeNodeMetrics(n));
+          updateResponsiveFilterBar();
+          if (state.viewMode === 'directory') renderDirectory();
           if (state.selectedNodeId) {
-            openNodeInspector(state.selectedNodeId, { preserveFocus: true });
+            openNodeInspector(state.selectedNodeId, { preserveFocus: true, editMode: state.inspectorEditMode });
           } else if (state.selectedEdgeId) {
             openEdgeInspector(state.selectedEdgeId, { preserveFocus: true });
-          }
-          if (state.viewMode === 'directory') {
-            renderDirectory();
           }
           requestRender();
         });
@@ -3124,9 +3439,9 @@
       }
 
       function hasActiveVisualAnimation() {
-        if (state.isSimAwake || state.cameraAnim || state.draggingNodeId || state.isPanning || state.linkMode) return true;
+        if (state.isSimAwake || state.edgesSettling || state.cameraAnim || state.draggingNodeId || state.isPanning || state.linkMode) return true;
         if (state.selectedNodeId || state.selectedEdgeId || state.hoveredEdgeId) return true;
-        return state.edges.some(e => e.tone === 'secret');
+        return false;
       }
 
       function mainLoop(now) {
@@ -3136,7 +3451,7 @@
         }
         if (state.viewMode === 'web') {
           if (state.isSimAwake) {
-            stepForceLayout();
+            stepForceLayout(now);
             state.renderRequested = true;
           }
           if (state.renderRequested || hasActiveVisualAnimation()) {
@@ -3149,6 +3464,7 @@
 
       async function bootMapper() {
         initRoomHeaderBadge();
+        updateDocumentTitle();
         loadFromLocalStorage();
         updateCategoryCounts();
         updateEmptyOverlay();
@@ -3160,7 +3476,7 @@
           await pullLatestFromD1({ silent: true, forceFull: true });
           startCollaboratorPolling();
         }
-        wakeSimulation(0.5);
+        wakeSimulation();
         fitAndRecenterCamera(true);
         requestAnimationFrame(mainLoop);
       }
