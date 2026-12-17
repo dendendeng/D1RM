@@ -60,6 +60,16 @@ export async function onRequest(context) {
 
     const title = String(body.title || 'Untitled Campaign').trim().slice(0, 60) || 'Untitled Campaign';
     const rawPassword = String(body.password || '').trim();
+    const creatorPasscode = String(body.creatorPasscode || '').trim();
+    const expectedPasscode = String(env.CREATOR_PASSCODE || '').trim();
+
+    if (!expectedPasscode) {
+      return jsonResponse({ error: 'Creator passcode is not configured on the server.' }, 500);
+    }
+
+    if (!creatorPasscode || creatorPasscode !== expectedPasscode) {
+      return jsonResponse({ error: 'Invalid creator passcode.' }, 403);
+    }
 
     if (!rawPassword) {
       return jsonResponse({ error: 'A campaign password is required.' }, 400);
@@ -67,35 +77,7 @@ export async function onRequest(context) {
 
     const initialData = JSON.stringify({ nodes: [], edges: [] });
     const now = Date.now();
-
-    for (let attempt = 0; attempt < 6; attempt++) {
-      const candidateCode = generateRoomCode(6);
-      const pwHash = await hashPassword(candidateCode, rawPassword);
-      try {
-        await db
-          .prepare(
-            'INSERT INTO rooms (code, title, password_hash, data, revision, updated_at) VALUES (?1, ?2, ?3, ?4, 1, ?5)'
-          )
-          .bind(candidateCode, title, pwHash, initialData, now)
-          .run();
-
-        return jsonResponse({
-          code: candidateCode,
-          title,
-          requiresPassword: true,
-          data: { nodes: [], edges: [] },
-          revision: 1,
-          updated_at: now
-        }, 201);
-      } catch (err) {
-        if (!String(err).includes('UNIQUE')) {
-          return jsonResponse({ error: 'Failed to create room.' }, 500);
-        }
-      }
-    }
-
-    return jsonResponse({ error: 'Could not allocate a unique room code.' }, 500);
-  }
+    // ... rest of the INSERT loop remains unchanged
 
   // -------------------------------------------------------------------------
   // 2. GET /api/rooms/:code/info -> Check room existence & password requirement

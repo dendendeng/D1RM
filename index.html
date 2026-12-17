@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-Hant" class="dark">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8" />  
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="color-scheme" content="dark" />
+  <meta name="color-scheme" content="dark" /> 
   <title data-i18n="meta.homeTitle">D壹 - Collaborative Campaign Relationship Mapper</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -445,7 +445,15 @@
                 <button type="button" data-toggle-pw="campaignPasswordInput" data-i18n="home.show" class="toggle-pw-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-white/70 hover:text-white px-1.5 py-0.5">Show</button>
               </div>
             </div>
-
+            <div>
+              <label for="creatorPasscodeInput" class="block text-[11px] font-bold uppercase tracking-wider text-white/85 mb-1.5" data-i18n="home.creatorPasscodeLabel">
+                Creator Passcode *
+              </label>
+              <div class="relative">
+                <input id="creatorPasscodeInput" type="password" required maxlength="64" placeholder="Enter passcode from host" data-i18n-placeholder="home.creatorPasscodePlaceholder" class="w-full bg-indigoCard border border-white/20 focus:border-white rounded-xl pl-3.5 pr-12 py-2.5 text-sm text-white outline-none transition" />
+                <button type="button" data-toggle-pw="creatorPasscodeInput" data-i18n="home.show" class="toggle-pw-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-white/70 hover:text-white px-1.5 py-0.5">Show</button>
+              </div>
+            </div>
             <button id="btnCreateRoom" type="submit" class="w-full indigo-control-active hover:bg-indigoHover py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
               <span data-i18n="home.btnCreate">Create &amp; Enter Mapper</span>
               <span>→</span>
@@ -1551,10 +1559,17 @@
         const btn = document.getElementById('btnCreateRoom');
         const title = document.getElementById('campaignTitleInput').value.trim() || t('brand.untitled');
         const password = document.getElementById('campaignPasswordInput').value.trim();
+        const creatorPasscode = document.getElementById('creatorPasscodeInput').value.trim();
 
         if (!password) {
           showAlert(t('home.alertSetPwFirst'));
           document.getElementById('campaignPasswordInput').focus();
+          return;
+        }
+
+        if (!creatorPasscode) {
+          showAlert(t('home.alertSetCreatorPasscode'));
+          document.getElementById('creatorPasscodeInput').focus();
           return;
         }
 
@@ -1565,10 +1580,30 @@
           const res = await fetch('/api/rooms', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ title, password })
+            body: JSON.stringify({ title, password, creatorPasscode })
           });
 
-          if (!res.ok) throw new Error('API returned ' + res.status);
+          if (res.status === 403 || res.status === 401) {
+            showAlert(t('home.alertWrongCreatorPasscode'));
+            const passInput = document.getElementById('creatorPasscodeInput');
+            passInput.focus();
+            passInput.select();
+            return;
+          }
+
+          if (!res.ok) {
+            let errMsg = '';
+            try {
+              const errBody = await res.json();
+              errMsg = errBody.error || '';
+            } catch (_) {}
+            if (errMsg.includes('not configured')) {
+              showAlert(t('home.alertCreatorNotConfigured'));
+            } else {
+              showAlert(errMsg || `Server error (${res.status})`);
+            }
+            return;
+          }
 
           const created = await res.json();
           const code = extractRoomCode(created.code);

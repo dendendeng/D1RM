@@ -74,6 +74,11 @@
       'home.alertRoomNotExist': 'Room "{code}" does not exist. Check the code or create a new campaign map.',
       'home.alertWrongPw': 'Incorrect password for room "{code}".',
       'home.alertSetPwFirst': 'Please set a campaign password before creating the room.',
+      'home.creatorPasscodeLabel': 'Creator Passcode *',
+      'home.creatorPasscodePlaceholder': 'Enter passcode from host',
+      'home.alertSetCreatorPasscode': 'Please enter the creator passcode to create a new room.',
+      'home.alertWrongCreatorPasscode': 'Invalid creator passcode. Please ask the host for access.',
+      'home.alertCreatorNotConfigured': 'Creator passcode is not configured on the server.',
 
       // Mapper Header & Sync
       'mapper.homeTitle': 'Back to Home (Create / Join Rooms)',
@@ -320,6 +325,11 @@
       'home.alertRoomNotExist': '房間「{code}」不存在。請檢查代碼或建立新的戰役地圖。',
       'home.alertWrongPw': '房間「{code}」的密碼錯誤。',
       'home.alertSetPwFirst': '建立房間前請先設定戰役密碼。',
+      'home.creatorPasscodeLabel': '建立者通行碼 *',
+      'home.creatorPasscodePlaceholder': '輸入管理員提供的建立通行碼',
+      'home.alertSetCreatorPasscode': '請輸入建立者通行碼以建立新房間。',
+      'home.alertWrongCreatorPasscode': '建立者通行碼錯誤，請向管理員索取正確通行碼。',
+      'home.alertCreatorNotConfigured': '伺服器尚未設定建立者通行碼。',
 
       // Mapper Header & Sync
       'mapper.homeTitle': '返回首頁（建立 / 加入房間）',
