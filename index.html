@@ -318,7 +318,7 @@
         Chart Your Campaign Web Together
       </h1>
       <p class="text-xs sm:text-sm text-white/75 leading-relaxed" data-i18n="home.heroDesc">
-        Create a password-protected campaign room or join your party with a room code. Every new entry, link, note, and node position syncs automatically to Cloudflare D1 when edited.
+        Create a password-protected campaign room or join your party with a room code. Every new entry, link, note, and node position syncs automatically to cloud when edited.
       </p>
     </div>
 
@@ -565,46 +565,91 @@
       }
 
       /* =====================================================================
-         1. RANDOMIZED 3D GLASS-TOKEN SHOWCASE (1A + 2A + 3C)
+         1. RANDOMIZED 3D GLASS-TOKEN SHOWCASE (1A + 2A + 3C — EN & ZH-HANT)
          ===================================================================== */
-      const ENTITY_POOLS = {
-        npc: [
-          'Bramwell "Iron-Eye" Vance',
-          'Lady Seraphina Ashwood',
-          'Fizzlewick Puddlejumper',
-          'Brother Malakor',
-          'Mirella Duskweaver',
-          'Vaelen the Hollow'
-        ],
-        player: [
-          'Melancholy Dandelion',
-          'LuLu',
-          'Finn Wolfhardt',
-          'Karabo',
-          'Viggo',
-          'Vesper'
-        ],
-        mission: [
-          'A Debt Paid in Blood',
-          'The Curse of the Crimson Crown',
-          'Whispers in the Briarwood',
-          'The Clockwork Conspiracy',
-          'Echoes of the Sunken Vault'
-        ],
-        faction: [
-          'The Obsidian Order',
-          'The Ironbound Vanguard',
-          'Keepers of the Verdant Flame',
-          'The Dawnbringers',
-          'The Harpers'
-        ],
-        location: [
-          'Bryn Shander',
-          'Thornwood',
-          'Spine of the World',
-          'The Sunken Foundry',
-          'The Mermaid Tavern'
-        ]
+      function getShowcaseLang() {
+        return window.D1_I18N && window.D1_I18N.getLang() === 'zh-Hant' ? 'zh-Hant' : 'en';
+      }
+
+      const ENTITY_POOLS_BY_LANG = {
+        en: {
+          npc: [
+            'Bramwell "Iron-Eye" Vance',
+            'Lady Seraphina Ashwood',
+            'Fizzlewick Puddlejumper',
+            'Brother Malakor',
+            'Mirella Duskweaver',
+            'Vaelen the Hollow'
+          ],
+          player: [
+            'Melancholy Dandelion',
+            'LuLu',
+            'Finn Wolfhardt',
+            'Karabo',
+            'Viggo',
+            'Vesper'
+          ],
+          mission: [
+            'A Debt Paid in Blood',
+            'The Curse of the Crimson Crown',
+            'Whispers in the Briarwood',
+            'The Clockwork Conspiracy',
+            'Echoes of the Sunken Vault'
+          ],
+          faction: [
+            'The Obsidian Order',
+            'The Ironbound Vanguard',
+            'Keepers of the Verdant Flame',
+            'The Dawnbringers',
+            'The Harpers'
+          ],
+          location: [
+            'Bryn Shander',
+            'Thornwood',
+            'Spine of the World',
+            'The Sunken Foundry',
+            'The Mermaid Tavern'
+          ]
+        },
+        'zh-Hant': {
+          npc: [
+            '「鐵眼」布拉姆威爾·萬斯',
+            '塞拉菲娜·灰林女爵',
+            '菲茲維克·跳水坑',
+            '馬拉科修士',
+            '暮織者米蕾拉',
+            '空洞者維倫'
+          ],
+          player: [
+            '憂鬱蒲公英',
+            '露露',
+            '芬恩·沃夫哈特',
+            '卡拉波',
+            '域高',
+            '西格里·托維爾'
+          ],
+          mission: [
+            '血債血償',
+            '猩紅王冠的詛咒',
+            '荊棘林的低語',
+            '發條陰謀',
+            '沉沒寶庫的迴響'
+          ],
+          faction: [
+            '黑曜石教團',
+            '鐵誓先鋒軍',
+            '翠焰守護者',
+            '破曉使者',
+            '豎琴手同盟'
+          ],
+          location: [
+            '布林·山德',
+            '荊棘林',
+            '世界之脊',
+            '沉沒鑄造廠',
+            '美人魚酒館'
+          ]
+        }
       };
 
       const ENTITY_STYLES = {
@@ -612,51 +657,121 @@
           palette: 'pink',
           icon: 'person',
           goldHalo: false,
-          role: 'NPC',
+          roleKey: 'role.npc',
           pillTheme: 'pill-theme-npc'
         },
         player: {
           palette: 'pink',
           icon: 'person',
           goldHalo: true,
-          role: 'PLAYER',
+          roleKey: 'role.playerBadge',
           pillTheme: 'pill-theme-player'
         },
         mission: {
           palette: 'gold',
           icon: 'flag',
           goldHalo: false,
-          role: '',
+          roleKey: '',
           pillTheme: 'pill-theme-mission'
         },
         faction: {
           palette: 'violet',
           icon: 'shield',
           goldHalo: false,
-          role: '',
+          roleKey: '',
           pillTheme: 'pill-theme-faction'
         },
         location: {
           palette: 'emerald',
           icon: 'pin',
           goldHalo: false,
-          role: '',
+          roleKey: '',
           pillTheme: 'pill-theme-place'
         }
       };
 
       // Logic-matched D&D relationship templates across all 5 categories
       const RELATIONSHIP_TEMPLATES = [
-        { source: 'npc', target: 'location', verbs: ['Located In', 'Hiding In', 'Frequents', 'Seen At'] },
-        { source: 'player', target: 'location', verbs: ['Exploring', 'Traveling To', 'Camped Near', 'Investigating'] },
-        { source: 'npc', target: 'mission', verbs: ['Asking Help', 'Quest Giver', 'Knows Clue To', 'Hired Party For'] },
-        { source: 'player', target: 'mission', verbs: ['Pursuing', 'Accepted Quest', 'Tracking Leads', 'Sworn To'] },
-        { source: 'player', target: 'faction', verbs: ['Member of', 'Allied With', 'Hunted By', 'Infiltrating'] },
-        { source: 'npc', target: 'faction', verbs: ['Agent of', 'Rival of', 'Sworn To', 'Betrayed'] },
-        { source: 'npc', target: 'player', verbs: ['Owes Debt To', 'Trusted Ally', 'Suspects', 'Mentor To'] },
-        { source: 'faction', target: 'location', verbs: ['Controls', 'Patrols', 'Secret Base In', 'Guards'] },
-        { source: 'mission', target: 'location', verbs: ['Set In', 'Leads To', 'Hidden Beneath'] },
-        { source: 'faction', target: 'mission', verbs: ['Sponsoring', 'Opposing', 'Uncovering'] }
+        {
+          source: 'npc',
+          target: 'location',
+          verbs: {
+            en: ['Located In', 'Hiding In', 'Frequents', 'Seen At'],
+            'zh-Hant': ['位於', '藏身於', '經常出沒於', '曾現身於']
+          }
+        },
+        {
+          source: 'player',
+          target: 'location',
+          verbs: {
+            en: ['Exploring', 'Traveling To', 'Camped Near', 'Investigating'],
+            'zh-Hant': ['探索中', '前往', '紮營於', '調查中']
+          }
+        },
+        {
+          source: 'npc',
+          target: 'mission',
+          verbs: {
+            en: ['Asking Help', 'Quest Giver', 'Knows Clue To', 'Hired Party For'],
+            'zh-Hant': ['尋求協助', '任務委託人', '掌握線索', '僱傭小隊']
+          }
+        },
+        {
+          source: 'player',
+          target: 'mission',
+          verbs: {
+            en: ['Pursuing', 'Accepted Quest', 'Tracking Leads', 'Sworn To'],
+            'zh-Hant': ['追查中', '已接取任務', '追蹤線索', '立誓完成']
+          }
+        },
+        {
+          source: 'player',
+          target: 'faction',
+          verbs: {
+            en: ['Member of', 'Allied With', 'Hunted By', 'Infiltrating'],
+            'zh-Hant': ['隸屬於', '同盟關係', '被追捕', '潛入調查']
+          }
+        },
+        {
+          source: 'npc',
+          target: 'faction',
+          verbs: {
+            en: ['Agent of', 'Rival of', 'Sworn To', 'Betrayed'],
+            'zh-Hant': ['旗下密探', '敵對勢力', '效忠於', '背叛了']
+          }
+        },
+        {
+          source: 'npc',
+          target: 'player',
+          verbs: {
+            en: ['Owes Debt To', 'Trusted Ally', 'Suspects', 'Mentor To'],
+            'zh-Hant': ['欠下人情', '值得信賴的盟友', '懷疑', '導師']
+          }
+        },
+        {
+          source: 'faction',
+          target: 'location',
+          verbs: {
+            en: ['Controls', 'Patrols', 'Secret Base In', 'Guards'],
+            'zh-Hant': ['控制', '巡邏於', '秘密據點位於', '駐守']
+          }
+        },
+        {
+          source: 'mission',
+          target: 'location',
+          verbs: {
+            en: ['Set In', 'Leads To', 'Hidden Beneath'],
+            'zh-Hant': ['發生於', '線索指向', '隱藏於地底']
+          }
+        },
+        {
+          source: 'faction',
+          target: 'mission',
+          verbs: {
+            en: ['Sponsoring', 'Opposing', 'Uncovering'],
+            'zh-Hant': ['暗中資助', '極力阻撓', '追查真相']
+          }
+        }
       ];
 
       const TOKEN_PALETTES = {
@@ -815,30 +930,41 @@
 
         const SVG_W = 740;
         const SVG_H = 228;
-        const GLIDE_DURATION = 940; // ms for smooth blur-glide
+        const GLIDE_DURATION = 940;
 
-        let usedNames = new Set();
+        let usedKeys = new Set();
         let lastTemplateIdx = -1;
         let lastTiltLeftLow = true;
 
-        function pickRandom(arr) {
-          return arr[Math.floor(Math.random() * arr.length)];
+        function pickUniqueIndex(category) {
+          const basePool = ENTITY_POOLS_BY_LANG.en[category] || ENTITY_POOLS_BY_LANG.en.npc;
+          const allIndices = basePool.map((_, idx) => idx);
+          const candidates = allIndices.filter(idx => !usedKeys.has(`${category}:${idx}`));
+          const poolToPick = candidates.length > 0 ? candidates : allIndices;
+          const chosenIdx = poolToPick[Math.floor(Math.random() * poolToPick.length)];
+          const key = `${category}:${chosenIdx}`;
+          usedKeys.add(key);
+          if (usedKeys.size > 12) {
+            const first = usedKeys.values().next().value;
+            usedKeys.delete(first);
+          }
+          return chosenIdx;
         }
 
-        function pickUniqueName(category) {
-          const pool = ENTITY_POOLS[category] || ENTITY_POOLS.npc;
-          const candidates = pool.filter(n => !usedNames.has(n));
-          const chosen = candidates.length > 0 ? pickRandom(candidates) : pickRandom(pool);
-          usedNames.add(chosen);
-          if (usedNames.size > 12) {
-            const first = usedNames.values().next().value;
-            usedNames.delete(first);
-          }
-          return chosen;
+        function getLocalizedEntityName(nodeData) {
+          const lang = getShowcaseLang();
+          const langPool = (ENTITY_POOLS_BY_LANG[lang] || ENTITY_POOLS_BY_LANG.en)[nodeData.category] || [];
+          return langPool[nodeData.nameIdx] || ENTITY_POOLS_BY_LANG.en[nodeData.category][nodeData.nameIdx] || '';
+        }
+
+        function getLocalizedVerb(scene) {
+          const lang = getShowcaseLang();
+          const tpl = RELATIONSHIP_TEMPLATES[scene.templateIdx] || RELATIONSHIP_TEMPLATES[0];
+          const verbList = tpl.verbs[lang] || tpl.verbs.en;
+          return verbList[scene.verbIdx] || tpl.verbs.en[scene.verbIdx] || '';
         }
 
         function generateRandomScene() {
-          // Pick a relationship template distinct from the previous one
           let tIdx = Math.floor(Math.random() * RELATIONSHIP_TEMPLATES.length);
           if (tIdx === lastTemplateIdx) {
             tIdx = (tIdx + 1) % RELATIONSHIP_TEMPLATES.length;
@@ -846,45 +972,44 @@
           lastTemplateIdx = tIdx;
 
           const tpl = RELATIONSHIP_TEMPLATES[tIdx];
-          const verb = pickRandom(tpl.verbs);
+          const verbIdx = Math.floor(Math.random() * tpl.verbs.en.length);
+
           const sourceEntity = {
             category: tpl.source,
-            name: pickUniqueName(tpl.source),
+            nameIdx: pickUniqueIndex(tpl.source),
             ...ENTITY_STYLES[tpl.source]
           };
           const targetEntity = {
             category: tpl.target,
-            name: pickUniqueName(tpl.target),
+            nameIdx: pickUniqueIndex(tpl.target),
             ...ENTITY_STYLES[tpl.target]
           };
 
-          // Randomize left-to-right vs right-to-left arrow direction
           const direction = Math.random() < 0.65 ? 'right' : 'left';
           const leftEntity = direction === 'right' ? sourceEntity : targetEntity;
           const rightEntity = direction === 'right' ? targetEntity : sourceEntity;
 
-          // Randomize spatial formation (alternating tilt bias + random organic jitter)
           const leftIsLower = Math.random() < 0.72 ? !lastTiltLeftLow : lastTiltLeftLow;
           lastTiltLeftLow = leftIsLower;
 
-          const leftX = 22.5 + Math.random() * 4.5;   // 22.5% .. 27.0%
-          const rightX = 73.0 + Math.random() * 4.5;  // 73.0% .. 77.5%
+          const leftX = 22.5 + Math.random() * 4.5;
+          const rightX = 73.0 + Math.random() * 4.5;
 
           const leftY = leftIsLower
-            ? (54 + Math.random() * 7)   // 54% .. 61%
-            : (33 + Math.random() * 7);  // 33% .. 40%
+            ? (54 + Math.random() * 7)
+            : (33 + Math.random() * 7);
 
           const rightY = leftIsLower
-            ? (33 + Math.random() * 7)   // 33% .. 40%
-            : (54 + Math.random() * 7);  // 54% .. 61%
+            ? (33 + Math.random() * 7)
+            : (54 + Math.random() * 7);
 
-          // Randomize ambient purple background tether style
-          const ambientMode = Math.floor(Math.random() * 3); // 0: none, 1: left tail, 2: bottom incoming arrow
+          const ambientMode = Math.floor(Math.random() * 3);
 
           return {
             left: { ...leftEntity, x: leftX, y: leftY },
             right: { ...rightEntity, x: rightX, y: rightY },
-            relationship: verb,
+            templateIdx: tIdx,
+            verbIdx,
             direction,
             ambientMode
           };
@@ -896,35 +1021,35 @@
           const roleEl = side === 'left' ? roleLeftEl : roleRightEl;
 
           tokenEl.innerHTML = buildGlassTokenSvg(`${side}-${uidSuffix}`, nodeData.palette, nodeData.icon, nodeData.goldHalo);
-          nameEl.textContent = nodeData.name;
+          nameEl.textContent = getLocalizedEntityName(nodeData);
           nameEl.className = `glass-name-pill ${nodeData.pillTheme} -mt-1`;
 
-          if (nodeData.role) {
-            roleEl.textContent = nodeData.role;
+          if (nodeData.roleKey) {
+            roleEl.textContent = t(nodeData.roleKey);
             roleEl.className = `glass-role-pill ${nodeData.pillTheme}`;
           } else {
             roleEl.className = 'glass-role-pill hidden';
           }
         }
 
-        function evalCubicBezier(t, p0, p1, p2, p3) {
-          const u = 1 - t;
-          const tt = t * t;
+        function evalCubicBezier(tVal, p0, p1, p2, p3) {
+          const u = 1 - tVal;
+          const tt = tVal * tVal;
           const uu = u * u;
           const uuu = uu * u;
-          const ttt = tt * t;
+          const ttt = tt * tVal;
           return {
-            x: uuu * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + ttt * p3.x,
-            y: uuu * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + ttt * p3.y
+            x: uuu * p0.x + 3 * uu * tVal * p1.x + 3 * u * tt * p2.x + ttt * p3.x,
+            y: uuu * p0.y + 3 * uu * tVal * p1.y + 3 * u * tt * p2.y + ttt * p3.y
           };
         }
 
-        function easeInOutCubic(t) {
-          return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        function easeInOutCubic(tVal) {
+          return tVal < 0.5 ? 4 * tVal * tVal * tVal : 1 - Math.pow(-2 * tVal + 2, 3) / 2;
         }
 
-        // Animation State
         let currentScene = generateRandomScene();
+        let displayedScene = currentScene;
         let animState = {
           active: false,
           startTime: 0,
@@ -942,10 +1067,15 @@
         let liveAmbientMode = currentScene.ambientMode;
         let renderCounter = 0;
 
-        // Paint initial scene immediately
-        applyNodeVisuals('left', currentScene.left, ++renderCounter);
-        applyNodeVisuals('right', currentScene.right, ++renderCounter);
-        pillCenterEl.textContent = currentScene.relationship;
+        applyNodeVisuals('left', displayedScene.left, ++renderCounter);
+        applyNodeVisuals('right', displayedScene.right, ++renderCounter);
+        pillCenterEl.textContent = getLocalizedVerb(displayedScene);
+
+        window.addEventListener('d1:langchange', () => {
+          applyNodeVisuals('left', displayedScene.left, ++renderCounter);
+          applyNodeVisuals('right', displayedScene.right, ++renderCounter);
+          pillCenterEl.textContent = getLocalizedVerb(displayedScene);
+        });
 
         function startBlurGlideTransition() {
           const nextScene = generateRandomScene();
@@ -963,7 +1093,6 @@
         }
 
         function updateConnectingStream(lxPct, lyPct, rxPct, ryPct, direction, ambientMode, streamBlurPx, streamOpacity) {
-          // Convert anchor % to SVG coordinates; puck center sits ~16px above anchor center
           const lx = (lxPct / 100) * SVG_W;
           const ly = (lyPct / 100) * SVG_H - 16;
           const rx = (rxPct / 100) * SVG_W;
@@ -1007,7 +1136,6 @@
           curveFilamentEl.setAttribute('d', filD);
           curvePulseEl.setAttribute('d', mainD);
 
-          // Arrowhead oriented along curve approach tangent
           const nearEnd = evalCubicBezier(0.90, p0, p1, p2, p3);
           const angle = Math.atan2(p3.y - nearEnd.y, p3.x - nearEnd.x);
           const tipX = p3.x + Math.cos(angle) * 13;
@@ -1024,12 +1152,10 @@
             `${(backX + perpX).toFixed(1)},${(backY + perpY).toFixed(1)} ${tipX.toFixed(1)},${tipY.toFixed(1)} ${(backX - perpX).toFixed(1)},${(backY - perpY).toFixed(1)} ${notchX.toFixed(1)},${notchY.toFixed(1)}`
           );
 
-          // Position center relationship capsule at exact Bézier midpoint
           const mid = evalCubicBezier(0.5, p0, p1, p2, p3);
           pillCenterEl.style.left = `${(mid.x / SVG_W) * 100}%`;
           pillCenterEl.style.top = `${(mid.y / SVG_H) * 100}%`;
 
-          // Position luminous sparks along the live curve
           const sparkTs = [0.16, 0.31, 0.67, 0.81, 0.88];
           const sparkOffsets = [7, -6, 6, -7, 8];
           for (let i = 0; i < sparkEls.length; i++) {
@@ -1038,7 +1164,6 @@
             sparkEls[i].setAttribute('cy', (pt.y + sparkOffsets[i]).toFixed(1));
           }
 
-          // Update subtle ambient purple background trail
           if (ambientMode === 1) {
             const startX = Math.max(18, lx - 115);
             const startY = Math.min(SVG_H - 12, ly + 72);
@@ -1068,7 +1193,6 @@
             ambientArrowEl.style.opacity = '0';
           }
 
-          // Apply smooth blur-out / unblur during glide
           const blurFilter = streamBlurPx > 0.05 ? `blur(${streamBlurPx.toFixed(2)}px)` : 'none';
           pillCenterEl.style.filter = blurFilter;
           pillCenterEl.style.opacity = streamOpacity.toFixed(3);
@@ -1087,7 +1211,6 @@
             const rawT = Math.min(1, (now - animState.startTime) / GLIDE_DURATION);
             const eased = easeInOutCubic(rawT);
 
-            // Curved trajectory interpolation for each persistent node
             const arcBell = Math.sin(Math.PI * rawT);
             liveLeft.x = animState.fromLeft.x + (animState.toScene.left.x - animState.fromLeft.x) * eased;
             liveLeft.y = animState.fromLeft.y + (animState.toScene.left.y - animState.fromLeft.y) * eased + arcBell * 3.8 * animState.arcSignLeft;
@@ -1095,20 +1218,19 @@
             liveRight.x = animState.fromRight.x + (animState.toScene.right.x - animState.fromRight.x) * eased;
             liveRight.y = animState.fromRight.y + (animState.toScene.right.y - animState.fromRight.y) * eased + arcBell * 3.8 * animState.arcSignRight;
 
-            // Blur-out to peak blur at t=0.5, then unblur smoothly to 0px at t=1.0
             const blurEnvelope = Math.sin(Math.PI * rawT);
             blurPx = blurEnvelope * 9.5;
             scale = 1 - blurEnvelope * 0.13;
             opacity = 1 - blurEnvelope * 0.56;
 
-            // Morph token, name, role badge & relationship text right at peak blur (midpoint)
             if (!animState.swapped && rawT >= 0.5) {
               animState.swapped = true;
-              applyNodeVisuals('left', animState.toScene.left, ++renderCounter);
-              applyNodeVisuals('right', animState.toScene.right, ++renderCounter);
-              pillCenterEl.textContent = animState.toScene.relationship;
-              liveDirection = animState.toScene.direction;
-              liveAmbientMode = animState.toScene.ambientMode;
+              displayedScene = animState.toScene;
+              applyNodeVisuals('left', displayedScene.left, ++renderCounter);
+              applyNodeVisuals('right', displayedScene.right, ++renderCounter);
+              pillCenterEl.textContent = getLocalizedVerb(displayedScene);
+              liveDirection = displayedScene.direction;
+              liveAmbientMode = displayedScene.ambientMode;
             }
 
             if (rawT >= 1) {

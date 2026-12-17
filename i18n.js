@@ -34,7 +34,7 @@
       // Home (index.html)
       'home.badge': 'Multi-User Collaborative Worldbuilding',
       'home.heroTitle': 'Chart Your Campaign Web Together',
-      'home.heroDesc': 'Create a password-protected campaign room or join your party with a room code. Every new entry, link, note, and node position syncs automatically to Cloudflare D1 when edited.',
+      'home.heroDesc': 'Create a password-protected campaign room or join your party with a room code. Every new entry, link, note, and node position syncs automatically to cloud when edited.',
       'home.createBadge': 'New Room',
       'home.createTitle': 'Create Campaign Map',
       'home.createDesc': 'Generate a fresh relationship canvas protected by a room password and a unique 6-character invite code.',
@@ -280,7 +280,7 @@
       // Home (index.html)
       'home.badge': '多人協作世界觀建構',
       'home.heroTitle': '共同繪製你的戰役關係網',
-      'home.heroDesc': '建立設有密碼保護的戰役房間，或輸入房間代碼加入隊伍。每次編輯的新條目、連結、筆記與節點位置都會自動同步至 Cloudflare D1。',
+      'home.heroDesc': '建立設有密碼保護的戰役房間，或輸入房間代碼加入隊伍。每次編輯的新條目、連結、筆記與節點位置都會自動同步至雲端。',
       'home.createBadge': '建立新房',
       'home.createTitle': '建立戰役地圖',
       'home.createDesc': '建立一個全新的關係圖譜畫布，並受房間密碼與專屬 6 位邀請碼保護。',
