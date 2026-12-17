@@ -77,7 +77,35 @@ export async function onRequest(context) {
 
     const initialData = JSON.stringify({ nodes: [], edges: [] });
     const now = Date.now();
-    // ... rest of the INSERT loop remains unchanged
+
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const candidateCode = generateRoomCode(6);
+      const pwHash = await hashPassword(candidateCode, rawPassword);
+      try {
+        await db
+          .prepare(
+            'INSERT INTO rooms (code, title, password_hash, data, revision, updated_at) VALUES (?1, ?2, ?3, ?4, 1, ?5)'
+          )
+          .bind(candidateCode, title, pwHash, initialData, now)
+          .run();
+
+        return jsonResponse({
+          code: candidateCode,
+          title,
+          requiresPassword: true,
+          data: { nodes: [], edges: [] },
+          revision: 1,
+          updated_at: now
+        }, 201);
+      } catch (err) {
+        if (!String(err).includes('UNIQUE')) {
+          return jsonResponse({ error: 'Failed to create room.' }, 500);
+        }
+      }
+    }
+
+    return jsonResponse({ error: 'Could not allocate a unique room code.' }, 500);
+  }
 
   // -------------------------------------------------------------------------
   // 2. GET /api/rooms/:code/info -> Check room existence & password requirement
